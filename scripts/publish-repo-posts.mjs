@@ -10,6 +10,7 @@ const directories = [
   '2026-11-16-dns-domain-records-authoritative-server',
   '2026-11-16-https-tls-certificates',
   '2026-11-16-local-rag-ollama',
+  '2026-11-29-skills-vs-agents',
 ];
 
 function resolveImages(content, directory) {

@@ -124,6 +124,13 @@ export const MarkdownRenderer = memo(function MarkdownRenderer({ content, dirNam
       // The components below still validate external media URLs before rendering.
       rehypePlugins={[rehypeRaw]}
       components={{
+        p: ({ children, node, ...props }) => {
+          // ImageViewer renders a figure, which cannot be nested inside a p.
+          const hasImage = node?.children.some(child =>
+            child.type === 'element' && child.tagName === 'img',
+          );
+          return hasImage ? <div {...props}>{children}</div> : <p {...props}>{children}</p>;
+        },
         img: ({ src, alt, width, height }) => {
           const resolved = rewriteImageSrc(src, dirName, assetBasePath);
           // When an explicit size is authored (e.g. <img width="110">), render a

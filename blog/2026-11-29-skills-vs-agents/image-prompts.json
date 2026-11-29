@@ -1,0 +1,17 @@
+{
+  "created": "2026-11-29",
+  "method": "image_gen",
+  "images": [
+    {
+      "file": "skill-agent-composition.png",
+      "heading": "스킬은 방법을 담고, 에이전트는 작업을 수행한다",
+      "prompt": "Create a polished Korean technical blog explanatory infographic, landscape 3:2, 1536x1024 quality. Target heading: \"스킬은 방법을 담고, 에이전트는 작업을 수행한다\". Core message: An agent applies a reusable skill and uses tools to produce a result; skill and agent are complementary, not competing alternatives. Simple flat technical presentation with ample whitespace, warm off-white background, charcoal text, one muted blue accent, thin precise lines, large clear Korean sans serif type, no logos, no robots, no 3D, no gradients, no badges. Exact title at top: \"방법을 읽고, 작업을 수행한다\". Below, three large cards in one horizontal row: left \"스킬\" with smaller \"지침 · 스크립트 · 참고 자료\", center blue-accented \"에이전트\" with smaller \"판단 · 실행 · 확인\", right \"결과\" with smaller \"문서 · 코드 · 검수 의견\". Arrow left to center labelled \"참고\"; arrow center to right labelled \"생성\". A fourth smaller card centered under agent labelled \"도구\" and sublabel \"파일 · 검색 · 명령 실행\"; two opposing distinct small arrows between agent and tools, upper direction agent down to tools label \"호출\", reverse upward label \"응답\". Keep arrows outside cards, no crossings or touching text. The agent is the main focal point. Very minimal, four nodes only. Omit product names, file paths, measurements, permissions claims, and any extra annotations. Large labels legible when downscaled to mobile content width. The exact Korean text and arrow directions must be correct."
+    },
+    {
+      "file": "writer-reviewer-flow.png",
+      "heading": "내가 분리한 것은 작성과 검수의 책임이었다",
+      "prompt": "Create a Korean technical blog infographic, landscape 3:2, 1536x1024 quality. Target heading: \"내가 분리한 것은 작성과 검수의 책임이었다\". Core message: A parent agent coordinates a writer and an independent reviewer sequentially; revisions return to the writer and completion requires a mechanical check. Exact title at top: \"작성 → 검수 → 완료 확인\". Main horizontal row of FOUR spacious cards from left to right: \"부모\" subtitle \"요청 · 근거 전달\"; \"작성\" subtitle \"문서 갱신\"; \"검수\" subtitle \"원문과 대조\"; \"완료 확인\" subtitle \"승인 · 최신 해시\". Arrows 1→2 labelled \"위임\", 2→3 labelled \"부모가 결과 전달\", 3→4 labelled \"통과\". A return arrow BELOW the row from 검수 back to 작성 pointing left, labelled \"반려: 부모가 수정 요청\". A short bottom caption in large readable text: \"같은 문서를 동시에 수정하지 않는다\". This is a coordinated process, not autonomous recursive agent delegation; no extra arrows. Restrained flat infographic, off-white background, dark charcoal Korean sans serif, muted blue accent for 검수, thin lines, wide margins, strong typographic hierarchy. NO logos, decorative people, robots, 3D, gradients, crowded paragraph text, or code. Exact Korean spelling and arrow endpoints, readable on mobile. Generous space for loop label below cards."
+    }
+  ],
+  "review": "한글 라벨, 호출·응답 화살표, 작성→검수 순서와 반려 방향을 확인했다. 실제 완료 조건은 본문 상태 표에서 설명한다."
+}
