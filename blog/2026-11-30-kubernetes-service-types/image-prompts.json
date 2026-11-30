@@ -1,0 +1,41 @@
+{
+  "headingReview": [
+    [
+      "쿠버네티스 Service 타입 비교",
+      "불필요",
+      "공통 기준은 도입과 표에 제시"
+    ],
+    [
+      "세 타입은 어떤 주소를 제공할까",
+      "불필요",
+      "주소와 환경은 표가 적합"
+    ],
+    [
+      "같은 Pod에 다른 주소로 접속하기",
+      "필요",
+      "Node IP 또는 ClusterIP가 같은 Pod 포트로 연결되는 관계",
+      "NodePort 설정 앞"
+    ],
+    [
+      "외부 주소를 기다릴 때 확인할 것",
+      "불필요",
+      "status 필드와 이벤트로 설명"
+    ],
+    [
+      "Ingress와 Headless Service는 언제 쓸까",
+      "불필요",
+      "각 질문에 한 문단"
+    ],
+    [
+      "연결이 끊긴 지점을 찾는 순서",
+      "불필요",
+      "실행 순서 목록으로 충분"
+    ]
+  ],
+  "images": [
+    {
+      "filename": "nodeport-paths.png",
+      "prompt": "대상 제목 ‘같은 Pod에 다른 주소로 접속하기’ 안의 NodePort 예시. 핵심 메시지: 같은 웹 Pod를 노드 바깥에서는 nodePort로, 클러스터 안에서는 Service port로 부르고 두 주소는 같은 Pod의 targetPort로 연결된다. Make a clean technical diagram, 3:2 landscape, flat paper #f5f5f5 background, dark navy #2d3142 type and slim rounded outlines, rust #bf4520 emphasis on the final Pod. Only three large rounded rectangular nodes. Top left box has two centered lines 'Node IP' and 'nodePort 30080'. Bottom left box has two lines 'ClusterIP' and 'port 8080'. On the right a single larger box has two lines 'Pod IP' and 'targetPort 80'. Draw a thin dark rightward arrow from each left node using neat orthogonal bends to separate left-edge ports of the right box, pointing into the right box. No arrow between left boxes. Top headline in very legible Korean: '같은 Pod로 연결되는 두 주소'. No other text, symbols, network zones, icons, shadows, gradients, watermarks or numbers. Large bold sans serif labels with roomy spacing readable on mobile. Explain logical connections, not packet hops."
+    }
+  ]
+}

@@ -11,6 +11,7 @@ const directories = [
   '2026-11-16-https-tls-certificates',
   '2026-11-16-local-rag-ollama',
   '2026-11-29-skills-vs-agents',
+  '2026-11-30-kubernetes-service-types',
 ];
 
 function resolveImages(content, directory) {
