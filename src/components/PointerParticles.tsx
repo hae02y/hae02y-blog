@@ -17,6 +17,41 @@ type Particle = {
 
 const MAX_PARTICLES = 144;
 const TRAIL_SPACING = 7;
+const RIBBON_MS = 380;
+const MAX_RIBBON_POINTS = 48;
+type RibbonPoint = {
+  x: number; y: number;
+  nx: number; ny: number;
+  phase: number; energy: number; born: number;
+};
+
+function paintRibbon(ctx: CanvasRenderingContext2D, points: RibbonPoint[], now: number, side: number, color: string) {
+  if (points.length < 2) return;
+  ctx.beginPath();
+  // Trace both edges of a tapered band; the two colors undulate out of phase.
+  for (const edge of [1, -1]) {
+    for (let j = 0; j < points.length; j++) {
+      const index = edge === 1 ? j : points.length - 1 - j;
+      const p = points[index];
+      const age = Math.max(0, (now - p.born) / RIBBON_MS);
+      const bloom = Math.sin(Math.PI * age);
+      const wave = Math.sin(p.phase + age * 3 + side * 0.9);
+      const spread = (4 + p.energy * 23) * (0.35 + bloom) * (0.78 + wave * 0.24);
+      const tailTaper = Math.min(1, index / 8);
+      const halfWidth = tailTaper * (1 - age) * (0.6 + (1.8 + p.energy * 2.8) * bloom);
+      const offset = side * spread + edge * halfWidth;
+      const x = p.x + p.nx * offset;
+      const y = p.y + p.ny * offset;
+      if (j === 0 && edge === 1) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+  }
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.globalAlpha = 0.72 * Math.max(0, 1 - (now - points[points.length - 1].born) / RIBBON_MS);
+  ctx.fill();
+}
+
 const CLICKS_TO_WINK = 5;
 const CLICK_GAP_MS = 650;
 const RIPPLE_MS = 460;
@@ -33,7 +68,9 @@ export default function PointerParticles() {
     const mouseAvailable = window.matchMedia('(any-hover: hover) and (any-pointer: fine)');
     let enabled = false;
     let particles: Particle[] = [];
-    let previous: { x: number; y: number } | null = null;
+    let previous: { x: number; y: number; time: number } | null = null;
+    let ribbon: RibbonPoint[] = [];
+    let phase = 0;
     let frame: number | null = null;
     let lastFrame = 0;
     let width = 0;
@@ -41,6 +78,7 @@ export default function PointerParticles() {
     let fill = '';
     let outline = '';
     let accent = '';
+    let violet = '';
     let lastPress = -Infinity;
     let streak = 0;
     let ripple: { x: number; y: number; born: number; level: number } | null = null;
@@ -73,6 +111,7 @@ export default function PointerParticles() {
       fill = style.getPropertyValue('--particle-fill').trim();
       outline = style.getPropertyValue('--particle-outline').trim();
       accent = style.getPropertyValue('--particle-accent').trim();
+      violet = style.getPropertyValue('--trail-violet').trim();
     };
 
     const clear = () => {
@@ -80,6 +119,8 @@ export default function PointerParticles() {
       frame = null;
       lastFrame = 0;
       previous = null;
+      ribbon = [];
+      phase = 0;
       particles = [];
       ripple = null;
       resetCamel();
@@ -102,6 +143,9 @@ export default function PointerParticles() {
       const elapsed = lastFrame ? Math.min((now - lastFrame) / 1000, 0.034) : 1 / 60;
       lastFrame = now;
       context.clearRect(0, 0, width, height);
+      ribbon = ribbon.filter(point => now - point.born < RIBBON_MS);
+      paintRibbon(context, ribbon, now, 1, accent);
+      paintRibbon(context, ribbon, now, -1, violet);
       context.fillStyle = fill;
       context.strokeStyle = outline;
       context.lineWidth = 0.5;
@@ -154,7 +198,7 @@ export default function PointerParticles() {
       }
       context.globalAlpha = 1;
 
-      if (particles.length || ripple) frame = requestAnimationFrame(draw);
+      if (particles.length || ribbon.length || ripple) frame = requestAnimationFrame(draw);
       else lastFrame = 0;
     };
 
@@ -166,8 +210,9 @@ export default function PointerParticles() {
     const onMove = (event: PointerEvent) => {
       if (!enabled || document.hidden || event.pointerType !== 'mouse') return;
       const { clientX: x, clientY: y } = event;
+      const now = performance.now();
       if (!previous) {
-        previous = { x, y };
+        previous = { x, y, time: now };
         return;
       }
       const dx = x - previous.x;
@@ -175,21 +220,31 @@ export default function PointerParticles() {
       const distance = Math.hypot(dx, dy);
       if (distance < TRAIL_SPACING) return;
       const count = Math.min(Math.floor(distance / TRAIL_SPACING), 10);
-      const now = performance.now();
+      const dt = now - previous.time;
+      const energy = Math.min(1, distance / Math.max(dt, 8) / 1.6);
+      const nx = -dy / distance;
+      const ny = dx / distance;
       for (let i = 1; i <= count; i++) {
         const progress = i / count;
-        particles.push({
-          x: previous.x + dx * progress + (Math.random() - 0.5) * 5,
-          y: previous.y + dy * progress + (Math.random() - 0.5) * 5,
-          vx: -dx / distance * 12 + (Math.random() - 0.5) * 16,
-          vy: -dy / distance * 12 + (Math.random() - 0.5) * 16,
-          radius: 0.9 + Math.random() * 0.9,
-          born: now,
-          lifetime: 400 + Math.random() * 260,
-          sparkle: Math.random() < 0.25,
-        });
+        const px = previous.x + dx * progress;
+        const py = previous.y + dy * progress;
+        phase += distance / count / 22;
+        ribbon.push({ x: px, y: py, nx, ny, energy, phase, born: now - (1 - progress) * Math.min(dt, 40) });
+        // Shed glints from both flanks, outward from the local direction of travel.
+        for (const side of [-1, 1]) {
+          const offset = side * (3 + Math.random() * (5 + 12 * energy));
+          const drift = side * (12 + Math.random() * (24 + energy * 56));
+          particles.push({
+            x: px + nx * offset, y: py + ny * offset,
+            vx: nx * drift - dx / distance * 15, vy: ny * drift - dy / distance * 15,
+            radius: 0.9 + Math.random() * (0.8 + energy),
+            born: now, lifetime: 360 + Math.random() * 260,
+            sparkle: Math.random() < 0.38,
+          });
+        }
       }
-      previous = { x, y };
+      if (ribbon.length > MAX_RIBBON_POINTS) ribbon.splice(0, ribbon.length - MAX_RIBBON_POINTS);
+      previous = { x, y, time: now };
       animate();
     };
 
