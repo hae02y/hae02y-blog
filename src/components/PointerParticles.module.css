@@ -1,6 +1,7 @@
 .canvas {
   --particle-fill: #475569;
   --particle-outline: #f8fafc;
+  --particle-accent: #007c79;
   position: fixed;
   inset: 0;
   width: 100%;
@@ -12,6 +13,22 @@
 :global([data-theme='dark']) .canvas {
   --particle-fill: #e2e8f0;
   --particle-outline: #334155;
+  --particle-accent: #80ead4;
+}
+
+@media screen and (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .camelCursor {
+    --camel-cursor: url('/cursors/camel.png') 2 17, auto;
+  }
+
+  .camelCursor.winking {
+    --camel-cursor: url('/cursors/camel-wink.png') 2 17, auto;
+  }
+
+  .camelCursor,
+  .camelCursor * {
+    cursor: var(--camel-cursor) !important;
+  }
 }
 
 @media print, (prefers-reduced-motion: reduce), (any-hover: none) {

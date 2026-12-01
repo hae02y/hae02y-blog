@@ -12,10 +12,14 @@ type Particle = {
   radius: number;
   born: number;
   lifetime: number;
+  sparkle: boolean;
 };
 
 const MAX_PARTICLES = 144;
 const TRAIL_SPACING = 7;
+const CLICKS_TO_WINK = 5;
+const CLICK_GAP_MS = 650;
+const RIPPLE_MS = 460;
 
 export default function PointerParticles() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -36,11 +40,39 @@ export default function PointerParticles() {
     let height = 0;
     let fill = '';
     let outline = '';
+    let accent = '';
+    let lastPress = -Infinity;
+    let streak = 0;
+    let ripple: { x: number; y: number; born: number; level: number } | null = null;
+    let camelTimers: number[] = [];
+    const root = document.documentElement;
+
+    const resetCamel = () => {
+      camelTimers.forEach(id => window.clearTimeout(id));
+      camelTimers = [];
+      root.classList.remove(styles.camelCursor, styles.winking);
+      streak = 0;
+      lastPress = -Infinity;
+    };
+
+    const showCamel = () => {
+      root.classList.add(styles.camelCursor);
+      const wink = () => root.classList.add(styles.winking);
+      const openEyes = () => root.classList.remove(styles.winking);
+      camelTimers = [
+        window.setTimeout(wink, 230),
+        window.setTimeout(openEyes, 700),
+        window.setTimeout(wink, 1590),
+        window.setTimeout(openEyes, 1980),
+        window.setTimeout(resetCamel, 3000),
+      ];
+    };
 
     const readPalette = () => {
       const style = getComputedStyle(canvas);
       fill = style.getPropertyValue('--particle-fill').trim();
       outline = style.getPropertyValue('--particle-outline').trim();
+      accent = style.getPropertyValue('--particle-accent').trim();
     };
 
     const clear = () => {
@@ -49,6 +81,8 @@ export default function PointerParticles() {
       lastFrame = 0;
       previous = null;
       particles = [];
+      ripple = null;
+      resetCamel();
       context.clearRect(0, 0, width, height);
     };
 
@@ -81,16 +115,46 @@ export default function PointerParticles() {
         const drag = Math.pow(0.97, elapsed * 60);
         particle.vx *= drag;
         particle.vy *= drag;
-        context.globalAlpha = 0.75 * remaining * remaining;
+        context.globalAlpha = Math.min(1, remaining * 1.5) * remaining;
         context.beginPath();
-        context.arc(particle.x, particle.y, particle.radius * (0.6 + remaining * 0.4), 0, Math.PI * 2);
+        const { x, y } = particle;
+        const size = particle.radius * (0.6 + remaining * 0.4);
+        context.fillStyle = particle.sparkle ? accent : fill;
+        if (particle.sparkle) {
+          context.moveTo(x, y - 2.2 * size);
+          context.quadraticCurveTo(x, y, x + 1.5 * size, y);
+          context.quadraticCurveTo(x, y, x, y + 2.2 * size);
+          context.quadraticCurveTo(x, y, x - 1.5 * size, y);
+          context.quadraticCurveTo(x, y, x, y - 2.2 * size);
+        } else {
+          context.arc(x, y, size, 0, Math.PI * 2);
+        }
         context.fill();
         context.stroke();
       }
+      if (ripple) {
+        const t = (now - ripple.born) / RIPPLE_MS;
+        if (t >= 1) ripple = null;
+        else {
+          const radius = 4 + (1 - (1 - t) ** 3) * (12 + ripple.level * 3);
+          context.globalAlpha = (1 - t) ** 2;
+          context.strokeStyle = accent;
+          context.lineWidth = 1.5;
+          context.beginPath();
+          context.arc(ripple.x, ripple.y, radius, 0, Math.PI * 2);
+          context.stroke();
+          // Each quick click lights one more segment around the outer ring.
+          for (let i = 0; i < ripple.level; i++) {
+            const start = -Math.PI / 2 + i * 2 * Math.PI / CLICKS_TO_WINK + t * 0.45;
+            context.beginPath();
+            context.arc(ripple.x, ripple.y, radius + 4, start, start + 0.75);
+            context.stroke();
+          }
+        }
+      }
       context.globalAlpha = 1;
 
-      // No animation loop remains after the last dot fades.
-      if (particles.length) frame = requestAnimationFrame(draw);
+      if (particles.length || ripple) frame = requestAnimationFrame(draw);
       else lastFrame = 0;
     };
 
@@ -122,6 +186,7 @@ export default function PointerParticles() {
           radius: 0.9 + Math.random() * 0.9,
           born: now,
           lifetime: 400 + Math.random() * 260,
+          sparkle: Math.random() < 0.25,
         });
       }
       previous = { x, y };
@@ -131,6 +196,10 @@ export default function PointerParticles() {
     const onPress = (event: PointerEvent) => {
       if (!enabled || document.hidden || event.pointerType !== 'mouse' || event.button !== 0) return;
       const now = performance.now();
+      streak = now - lastPress <= CLICK_GAP_MS ? Math.min(streak + 1, CLICKS_TO_WINK) : 1;
+      lastPress = now;
+      ripple = { x: event.clientX, y: event.clientY, born: now, level: streak };
+      if (streak === CLICKS_TO_WINK && !camelTimers.length) showCamel();
       for (let i = 0; i < 24; i++) {
         const angle = i / 24 * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
         const speed = 35 + Math.random() * 95;
@@ -142,13 +211,14 @@ export default function PointerParticles() {
           radius: 1 + Math.random() * 1.2,
           born: now,
           lifetime: 550 + Math.random() * 300,
+          sparkle: i % 3 === 0,
         });
       }
       animate();
     };
 
     const onLeave = (event: PointerEvent) => {
-      if (!event.relatedTarget) previous = null;
+      if (!event.relatedTarget) clear();
     };
 
     const syncPreferences = () => {
