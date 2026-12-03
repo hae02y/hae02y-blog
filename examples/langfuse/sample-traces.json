@@ -1,0 +1,82 @@
+[
+  {
+    "run": "timeout",
+    "traceId": "4dccb181c6b5e4a9bc00f805fb2b2939",
+    "observations": [
+      {
+        "id": "4411fe17cdeea0a0",
+        "parentObservationId": null,
+        "type": "SPAN",
+        "name": "certificate-question",
+        "level": "ERROR",
+        "latency": 180.106,
+        "statusMessage": "TimeoutError: timed out"
+      },
+      {
+        "id": "0a484408110d3722",
+        "parentObservationId": "4411fe17cdeea0a0",
+        "type": "GENERATION",
+        "name": "ollama-chat",
+        "level": "ERROR",
+        "latency": 180.101,
+        "statusMessage": "TimeoutError: timed out",
+        "model": "qwen3:1.7b",
+        "input": [
+          {
+            "role": "system",
+            "content": "TLS 인증서 질문에 한국어 두 문장으로 답하세요."
+          },
+          {
+            "role": "user",
+            "content": "인증서의 DNS 이름이 *.example.com 하나뿐이면 example.com에도 유효한가요?"
+          }
+        ],
+        "output": null,
+        "usageDetails": {},
+        "done_reason": null
+      }
+    ]
+  },
+  {
+    "run": "completed",
+    "traceId": "d48c9c6cb5b69554053688512c44ad83",
+    "observations": [
+      {
+        "id": "5edd13f8c7699b2f",
+        "parentObservationId": null,
+        "type": "SPAN",
+        "name": "certificate-question",
+        "level": "DEFAULT",
+        "latency": 54.213,
+        "statusMessage": ""
+      },
+      {
+        "id": "30d362f338205f3e",
+        "parentObservationId": "5edd13f8c7699b2f",
+        "type": "GENERATION",
+        "name": "ollama-chat",
+        "level": "DEFAULT",
+        "latency": 54.205,
+        "statusMessage": "",
+        "model": "qwen3:1.7b",
+        "input": [
+          {
+            "role": "system",
+            "content": "TLS 인증서 질문에 한국어 두 문장으로 답하세요."
+          },
+          {
+            "role": "user",
+            "content": "인증서의 DNS 이름이 *.example.com 하나뿐이면 example.com에도 유효한가요?"
+          }
+        ],
+        "output": "은의 DNS 이름이 *.example.com 하나뿐이라면, example.com에도 유효한 인증서는 될 수 없습니다. 왜냐하면 인증서의 DNS 이름은 서버의 주소를 나타내기 위해 사용되며, *.example.com은 예외적으로 예상하지 않는 DNS 이름을 의미하기 때문입니다. 따라서 example.com에 유효한 인증서는 일반적으로 불가능합니다.",
+        "usageDetails": {
+          "input": 61,
+          "output": 94,
+          "total": 155
+        },
+        "done_reason": "stop"
+      }
+    ]
+  }
+]
