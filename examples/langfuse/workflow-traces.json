@@ -1,0 +1,108 @@
+[
+  {
+    "mode": "normal",
+    "trace_id": "422e88e08ab05876ebb634c06c285da3",
+    "observations": [
+      {
+        "id": "c219317e5e879390",
+        "parentObservationId": null,
+        "type": "SPAN",
+        "name": "certificate-workflow-normal",
+        "level": "DEFAULT",
+        "latency": 23.474,
+        "input": "지금 blog.hae02y.me 서버 인증서의 DNS 이름은 무엇인가요?",
+        "output": {
+          "status": "observed",
+          "certificate": {
+            "host": "blog.hae02y.me",
+            "observed_at": "2026-12-06T08:53:09.865756+00:00",
+            "dns_names": [
+              "blog.hae02y.me"
+            ]
+          },
+          "explanation": "blog.hae02y.me"
+        }
+      },
+      {
+        "id": "7b48d9da464f9bb9",
+        "parentObservationId": "c219317e5e879390",
+        "type": "TOOL",
+        "name": "read-certificate",
+        "level": "DEFAULT",
+        "latency": 0.033,
+        "input": {
+          "host": "blog.hae02y.me",
+          "port": 443,
+          "mode": "normal"
+        },
+        "output": {
+          "host": "blog.hae02y.me",
+          "observed_at": "2026-12-06T08:53:09.865756+00:00",
+          "dns_names": [
+            "blog.hae02y.me"
+          ]
+        }
+      },
+      {
+        "id": "140c007648aec6c2",
+        "parentObservationId": "c219317e5e879390",
+        "type": "GENERATION",
+        "name": "explain-certificate",
+        "level": "DEFAULT",
+        "latency": 23.439,
+        "input": [
+          {
+            "role": "system",
+            "content": "인증서 조회 결과에 있는 DNS 이름만 사용해 한국어 한 문장으로 답하세요."
+          },
+          {
+            "role": "user",
+            "content": "지금 blog.hae02y.me 서버 인증서의 DNS 이름은 무엇인가요?\n{\"host\": \"blog.hae02y.me\", \"observed_at\": \"2026-12-06T08:53:09.865756+00:00\", \"dns_names\": [\"blog.hae02y.me\"]}"
+          }
+        ],
+        "output": "blog.hae02y.me",
+        "model": "qwen3:1.7b",
+        "usage": {
+          "input": 129,
+          "output": 8,
+          "total": 137
+        },
+        "done_reason": "stop"
+      }
+    ]
+  },
+  {
+    "mode": "empty-trust",
+    "trace_id": "73fd3bc8fd6d9f49afcb90458dc2832c",
+    "observations": [
+      {
+        "id": "c95156b38090caf3",
+        "parentObservationId": null,
+        "type": "SPAN",
+        "name": "certificate-workflow-empty-trust",
+        "level": "DEFAULT",
+        "latency": 0.08,
+        "input": "지금 blog.hae02y.me 서버 인증서의 DNS 이름은 무엇인가요?",
+        "output": {
+          "status": "lookup_failed",
+          "error_type": "SSLCertVerificationError"
+        }
+      },
+      {
+        "id": "9d462ce390b115b0",
+        "parentObservationId": "c95156b38090caf3",
+        "type": "TOOL",
+        "name": "read-certificate",
+        "level": "ERROR",
+        "latency": 0.08,
+        "input": {
+          "host": "blog.hae02y.me",
+          "port": 443,
+          "mode": "empty-trust"
+        },
+        "output": null,
+        "error": "SSLCertVerificationError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1010)"
+      }
+    ]
+  }
+]

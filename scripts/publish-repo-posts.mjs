@@ -14,6 +14,7 @@ const directories = [
   '2026-11-30-kubernetes-service-types',
   '2026-12-03-langfuse-first-llm-trace',
   '2026-12-06-langfuse-rag-context',
+  '2026-12-06-langfuse-certificate-workflow',
 ];
 
 function resolveImages(content, directory) {
@@ -73,6 +74,47 @@ if (!process.env.DATABASE_URL) {
         await client.query('ROLLBACK');
         throw error;
       }
+    }
+
+    // Apply only the reviewed sentences to existing posts. Keep editor changes elsewhere.
+    await client.query('BEGIN');
+    try {
+      const claim = await client.query(
+        'INSERT INTO repo_post_publications (slug) VALUES ($1) ON CONFLICT DO NOTHING RETURNING slug',
+        ['langfuse-series:review-volumes-1-2'],
+      );
+      if (claim.rowCount) {
+        const edits = [
+          [
+            'langfuse-first-llm-trace',
+            '검색기가 찾은 문장과 모델이 실제로 읽은 문장이 같았는지, 이번에 열어 본 바로 그 INPUT에서 대조할 수 있다.',
+            '검색 결과의 원문이 모델 요청에도 들어갔는지, 같은 트레이스의 INPUT에서 대조할 수 있다. [2편에서 검색 결과와 실제 모델 입력 비교하기](/blog/langfuse-rag-context/)',
+          ],
+          [
+            'langfuse-rag-context',
+            '에서 로컬 모델은 첫 문장에서 “쓸 수 없다”고 답했다.',
+            '에서 로컬 모델은 첫 문장에서 기본 도메인과 이름이 일치하지 않는다는 결론을 냈다.',
+          ],
+          [
+            'langfuse-rag-context',
+            '문서를 검색하는 것과 실행 시점의 상태를 도구로 조회하는 것은 그때부터 다른 문제다.',
+            '3편에서는 같은 블로그 서버에 직접 TLS 연결을 열고, 인증서 조회가 실패한 요청에 모델 호출이 남는지도 확인했다. [3편에서 인증서 조회 워크플로 따라가기](/blog/langfuse-certificate-workflow/)',
+          ],
+        ];
+        for (const [slug, before, after] of edits) {
+          // Exactly one matching passage is required. Leave diverged editorial copy intact.
+          const changed = await client.query(
+            `UPDATE posts SET content = replace(content, $2, $3), updated_at = now()
+             WHERE type = 'blog' AND slug = $1 AND cardinality(string_to_array(content, $2)) = 2`,
+            [slug, before, after],
+          );
+          console.log(`publish-repo-posts: ${slug} reviewed passage ${changed.rowCount ? 'updated' : 'skipped'}`);
+        }
+      }
+      await client.query('COMMIT');
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
     }
 
     // Add the requested illustration once without replacing later editor changes.
