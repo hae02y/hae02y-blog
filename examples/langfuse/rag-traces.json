@@ -1,0 +1,81 @@
+[
+  {
+    "mode": "include",
+    "trace_id": "4d57cb493dd5d8baa9e8f1d2380497e1",
+    "question": "인증서의 DNS 이름이 *.example.com 하나뿐이면 example.com에도 유효한가요?",
+    "retrieved": [
+      {
+        "id": "569056b02fa1",
+        "text": "| 인증서 SAN | `example.com` | `www.example.com` | `a.b.example.com` |\n| --- | --- | --- | --- |\n| `example.com` | 가능 | 불가 | 불가 |\n| `*.example.com` | 불가 | 가능 | 불가 |\n| `example.com`, `*.example.com` | 가능 | 가능 | 불가 |",
+        "score": 0.15384615384615385
+      }
+    ],
+    "model": "qwen3:1.7b",
+    "parameters": {
+      "temperature": 0,
+      "num_predict": 128,
+      "num_thread": 2,
+      "think": "false"
+    },
+    "messages": [
+      {
+        "role": "system",
+        "content": "제공한 자료만 사용해 한국어로 답하세요. 결론과 근거를 한 문장씩 쓰고 사용한 자료 ID를 인용하세요. 자료가 없으면 ‘근거 부족’이라고만 답하세요."
+      },
+      {
+        "role": "user",
+        "content": "질문\n인증서의 DNS 이름이 *.example.com 하나뿐이면 example.com에도 유효한가요?\n\n자료\n[{\"id\": \"569056b02fa1\", \"text\": \"| 인증서 SAN | `example.com` | `www.example.com` | `a.b.example.com` |\\n| --- | --- | --- | --- |\\n| `example.com` | 가능 | 불가 | 불가 |\\n| `*.example.com` | 불가 | 가능 | 불가 |\\n| `example.com`, `*.example.com` | 가능 | 가능 | 불가 |\"}]"
+      }
+    ],
+    "submitted": [
+      {
+        "id": "569056b02fa1",
+        "text": "| 인증서 SAN | `example.com` | `www.example.com` | `a.b.example.com` |\n| --- | --- | --- | --- |\n| `example.com` | 가능 | 불가 | 불가 |\n| `*.example.com` | 불가 | 가능 | 불가 |\n| `example.com`, `*.example.com` | 가능 | 가능 | 불가 |"
+      }
+    ],
+    "answer": "결론: 예, 인증서의 DNS 이름이 `*.example.com` 하나뿐이면 `example.com`에도 유효한 것은 아니며, `*.example.com`만을 사용할 경우 `example.com`은 유효하지 않습니다.  \n근거: 자료 ID 569056b02fa1  \n근거 부족",
+    "usage": {
+      "input": 213,
+      "output": 82,
+      "total": 295
+    },
+    "done_reason": "stop"
+  },
+  {
+    "mode": "omit",
+    "trace_id": "adb4820dbb5bc91b8bdfb8f8f3984d37",
+    "question": "인증서의 DNS 이름이 *.example.com 하나뿐이면 example.com에도 유효한가요?",
+    "retrieved": [
+      {
+        "id": "569056b02fa1",
+        "text": "| 인증서 SAN | `example.com` | `www.example.com` | `a.b.example.com` |\n| --- | --- | --- | --- |\n| `example.com` | 가능 | 불가 | 불가 |\n| `*.example.com` | 불가 | 가능 | 불가 |\n| `example.com`, `*.example.com` | 가능 | 가능 | 불가 |",
+        "score": 0.15384615384615385
+      }
+    ],
+    "model": "qwen3:1.7b",
+    "parameters": {
+      "temperature": 0,
+      "num_predict": 128,
+      "num_thread": 2,
+      "think": "false"
+    },
+    "messages": [
+      {
+        "role": "system",
+        "content": "제공한 자료만 사용해 한국어로 답하세요. 결론과 근거를 한 문장씩 쓰고 사용한 자료 ID를 인용하세요. 자료가 없으면 ‘근거 부족’이라고만 답하세요."
+      },
+      {
+        "role": "user",
+        "content": "질문\n인증서의 DNS 이름이 *.example.com 하나뿐이면 example.com에도 유효한가요?\n\n자료\n[]"
+      }
+    ],
+    "submitted": [],
+    "answer": "근거: 인증서의 DNS 이름이 *.example.com 하나뿐이면, 해당 인증서는 example.com에도 유효할 수 있습니다. 이는 DNS 이름의 구조에 따라 결정되며, *.example.com은 예외적으로 처리되지 않습니다.  \n결론: 예, example.com에도 유효합니다.  \n자료 ID: 1",
+    "usage": {
+      "input": 108,
+      "output": 81,
+      "total": 189
+    },
+    "done_reason": "stop"
+  }
+]

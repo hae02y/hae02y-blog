@@ -13,6 +13,7 @@ const directories = [
   '2026-11-29-skills-vs-agents',
   '2026-11-30-kubernetes-service-types',
   '2026-12-03-langfuse-first-llm-trace',
+  '2026-12-06-langfuse-rag-context',
 ];
 
 function resolveImages(content, directory) {
