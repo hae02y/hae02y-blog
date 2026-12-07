@@ -15,10 +15,12 @@ type Particle = {
   sparkle: boolean;
 };
 
-const MAX_PARTICLES = 144;
+const MAX_PARTICLES = 64;
 const TRAIL_SPACING = 7;
 const RIBBON_MS = 380;
 const MAX_RIBBON_POINTS = 48;
+const SPRITE_TILE = 24;
+const MAX_CANVAS_PIXELS = 2_500_000;
 type RibbonPoint = {
   x: number; y: number;
   nx: number; ny: number;
@@ -67,18 +69,28 @@ export default function PointerParticles() {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const mouseAvailable = window.matchMedia('(any-hover: hover) and (any-pointer: fine)');
     let enabled = false;
-    let particles: Particle[] = [];
+    const particles: Particle[] = [];
     let previous: { x: number; y: number; time: number } | null = null;
-    let ribbon: RibbonPoint[] = [];
+    const ribbon: RibbonPoint[] = [];
+    let pendingMove = false;
+    let pointerX = 0;
+    let pointerY = 0;
+    let pointerTime = 0;
     let phase = 0;
     let frame: number | null = null;
     let lastFrame = 0;
     let width = 0;
     let height = 0;
-    let fill = '';
-    let outline = '';
     let accent = '';
     let violet = '';
+    let left = Infinity;
+    let top = Infinity;
+    let right = -Infinity;
+    let bottom = -Infinity;
+    const sprites = document.createElement('canvas');
+    sprites.width = SPRITE_TILE * 2;
+    sprites.height = SPRITE_TILE;
+    const spriteContext = sprites.getContext('2d');
     let lastPress = -Infinity;
     let streak = 0;
     let ripple: { x: number; y: number; born: number; level: number } | null = null;
@@ -108,10 +120,48 @@ export default function PointerParticles() {
 
     const readPalette = () => {
       const style = getComputedStyle(canvas);
-      fill = style.getPropertyValue('--particle-fill').trim();
-      outline = style.getPropertyValue('--particle-outline').trim();
+      const fill = style.getPropertyValue('--particle-fill').trim();
+      const outline = style.getPropertyValue('--particle-outline').trim();
       accent = style.getPropertyValue('--particle-accent').trim();
       violet = style.getPropertyValue('--trail-violet').trim();
+      if (!spriteContext) return;
+      // Rasterize the two shapes once per palette, then stamp them at varying sizes and opacity.
+      const g = spriteContext;
+      g.clearRect(0, 0, sprites.width, sprites.height);
+      g.strokeStyle = outline;
+      g.lineWidth = 1;
+      g.fillStyle = fill;
+      g.beginPath();
+      g.arc(12, 12, 4, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+      g.fillStyle = accent;
+      g.beginPath();
+      g.moveTo(36, 3);
+      g.quadraticCurveTo(36, 12, 42, 12);
+      g.quadraticCurveTo(36, 12, 36, 21);
+      g.quadraticCurveTo(36, 12, 30, 12);
+      g.quadraticCurveTo(36, 12, 36, 3);
+      g.fill();
+      g.stroke();
+    };
+
+    const include = (x: number, y: number, radius: number) => {
+      left = Math.min(left, x - radius);
+      top = Math.min(top, y - radius);
+      right = Math.max(right, x + radius);
+      bottom = Math.max(bottom, y + radius);
+    };
+
+    const clearPaint = () => {
+      if (left === Infinity) return;
+      const x = Math.max(0, Math.floor(left));
+      const y = Math.max(0, Math.floor(top));
+      const w = Math.min(width, Math.ceil(right)) - x;
+      const h = Math.min(height, Math.ceil(bottom)) - y;
+      if (w > 0 && h > 0) context.clearRect(x, y, w, h);
+      left = top = Infinity;
+      right = bottom = -Infinity;
     };
 
     const clear = () => {
@@ -119,12 +169,13 @@ export default function PointerParticles() {
       frame = null;
       lastFrame = 0;
       previous = null;
-      ribbon = [];
+      pendingMove = false;
+      ribbon.length = 0;
       phase = 0;
-      particles = [];
+      particles.length = 0;
       ripple = null;
       resetCamel();
-      context.clearRect(0, 0, width, height);
+      clearPaint();
     };
 
     const resize = () => {
@@ -132,55 +183,55 @@ export default function PointerParticles() {
       if (!enabled) return;
       width = window.innerWidth;
       height = window.innerHeight;
-      const scale = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(width * scale);
-      canvas.height = Math.round(height * scale);
-      context.setTransform(scale, 0, 0, scale, 0, 0);
+      const pixelBudgetScale = Math.sqrt(MAX_CANVAS_PIXELS / Math.max(1, width * height));
+      const scale = Math.min(window.devicePixelRatio || 1, 1.5, pixelBudgetScale);
+      canvas.width = Math.floor(width * scale);
+      canvas.height = Math.floor(height * scale);
+      context.setTransform(canvas.width / Math.max(width, 1), 0, 0, canvas.height / Math.max(height, 1), 0, 0);
     };
 
     const draw = (now: number) => {
       frame = null;
+      if (pendingMove) {
+        pendingMove = false;
+        emitTrail(pointerX, pointerY, pointerTime);
+      }
       const elapsed = lastFrame ? Math.min((now - lastFrame) / 1000, 0.034) : 1 / 60;
       lastFrame = now;
-      context.clearRect(0, 0, width, height);
-      ribbon = ribbon.filter(point => now - point.born < RIBBON_MS);
+      clearPaint();
+      let expired = 0;
+      while (expired < ribbon.length && now - ribbon[expired].born >= RIBBON_MS) expired++;
+      if (expired) ribbon.splice(0, expired);
+      // Both ribbon edges stay within 48 CSS pixels of their sampled centerline.
+      for (const point of ribbon) include(point.x, point.y, 48);
       paintRibbon(context, ribbon, now, 1, accent);
       paintRibbon(context, ribbon, now, -1, violet);
-      context.fillStyle = fill;
-      context.strokeStyle = outline;
-      context.lineWidth = 0.5;
-
-      particles = particles.filter(particle => now - particle.born < particle.lifetime);
+      const drag = Math.pow(0.97, elapsed * 60);
+      let live = 0;
       for (const particle of particles) {
         const remaining = 1 - (now - particle.born) / particle.lifetime;
+        if (remaining <= 0) continue;
+        particles[live++] = particle;
         particle.x += particle.vx * elapsed;
         particle.y += particle.vy * elapsed;
         particle.vy += 16 * elapsed;
-        const drag = Math.pow(0.97, elapsed * 60);
         particle.vx *= drag;
         particle.vy *= drag;
         context.globalAlpha = Math.min(1, remaining * 1.5) * remaining;
-        context.beginPath();
         const { x, y } = particle;
         const size = particle.radius * (0.6 + remaining * 0.4);
-        context.fillStyle = particle.sparkle ? accent : fill;
-        if (particle.sparkle) {
-          context.moveTo(x, y - 2.2 * size);
-          context.quadraticCurveTo(x, y, x + 1.5 * size, y);
-          context.quadraticCurveTo(x, y, x, y + 2.2 * size);
-          context.quadraticCurveTo(x, y, x - 1.5 * size, y);
-          context.quadraticCurveTo(x, y, x, y - 2.2 * size);
-        } else {
-          context.arc(x, y, size, 0, Math.PI * 2);
-        }
-        context.fill();
-        context.stroke();
+        const radius = size * 3;
+        context.drawImage(sprites, particle.sparkle ? SPRITE_TILE : 0, 0, SPRITE_TILE, SPRITE_TILE,
+          x - radius, y - radius, radius * 2, radius * 2);
+        include(x, y, radius + 2);
       }
+      particles.length = live;
       if (ripple) {
         const t = (now - ripple.born) / RIPPLE_MS;
         if (t >= 1) ripple = null;
         else {
           const radius = 4 + (1 - (1 - t) ** 3) * (12 + ripple.level * 3);
+          include(ripple.x, ripple.y, radius + 7);
           context.globalAlpha = (1 - t) ** 2;
           context.strokeStyle = accent;
           context.lineWidth = 1.5;
@@ -202,24 +253,21 @@ export default function PointerParticles() {
       else lastFrame = 0;
     };
 
-    const animate = () => {
+    const limitParticles = () => {
       if (particles.length > MAX_PARTICLES) particles.splice(0, particles.length - MAX_PARTICLES);
+    };
+
+    const animate = () => {
       if (frame === null) frame = requestAnimationFrame(draw);
     };
 
-    const onMove = (event: PointerEvent) => {
-      if (!enabled || document.hidden || event.pointerType !== 'mouse') return;
-      const { clientX: x, clientY: y } = event;
-      const now = performance.now();
-      if (!previous) {
-        previous = { x, y, time: now };
-        return;
-      }
+    const emitTrail = (x: number, y: number, now: number) => {
+      if (!previous) return;
       const dx = x - previous.x;
       const dy = y - previous.y;
       const distance = Math.hypot(dx, dy);
       if (distance < TRAIL_SPACING) return;
-      const count = Math.min(Math.floor(distance / TRAIL_SPACING), 10);
+      const count = Math.min(Math.floor(distance / TRAIL_SPACING), 8);
       const dt = now - previous.time;
       const energy = Math.min(1, distance / Math.max(dt, 8) / 1.6);
       const nx = -dy / distance;
@@ -230,6 +278,8 @@ export default function PointerParticles() {
         const py = previous.y + dy * progress;
         phase += distance / count / 22;
         ribbon.push({ x: px, y: py, nx, ny, energy, phase, born: now - (1 - progress) * Math.min(dt, 40) });
+        // Keep the ribbon continuous; only a few points need to shed paired glints.
+        if (i % 3 !== 0 && i !== count) continue;
         // Shed glints from both flanks, outward from the local direction of travel.
         for (const side of [-1, 1]) {
           const offset = side * (3 + Math.random() * (5 + 12 * energy));
@@ -244,7 +294,22 @@ export default function PointerParticles() {
         }
       }
       if (ribbon.length > MAX_RIBBON_POINTS) ribbon.splice(0, ribbon.length - MAX_RIBBON_POINTS);
-      previous = { x, y, time: now };
+      previous.x = x;
+      previous.y = y;
+      previous.time = now;
+      limitParticles();
+    };
+
+    const onMove = (event: PointerEvent) => {
+      if (!enabled || document.hidden || event.pointerType !== 'mouse') return;
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      pointerTime = performance.now();
+      if (!previous) {
+        previous = { x: pointerX, y: pointerY, time: pointerTime };
+        return;
+      }
+      pendingMove = true;
       animate();
     };
 
@@ -269,6 +334,7 @@ export default function PointerParticles() {
           sparkle: i % 3 === 0,
         });
       }
+      limitParticles();
       animate();
     };
 
