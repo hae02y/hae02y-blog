@@ -1,5 +1,13 @@
 import type { Element, Root, RootContent } from 'hast';
 
+export type ArticleSection = { id: string; label: string; parent?: string };
+
+declare module 'hast' {
+  interface ElementData {
+    articleSections?: ArticleSection[];
+  }
+}
+
 function plainText(node: RootContent): string {
   if (node.type === 'text') return node.value;
   if (node.type !== 'element') return '';
@@ -8,7 +16,7 @@ function plainText(node: RootContent): string {
 }
 
 // Assign fragments in document order and retain IDs already written by the author.
-export function headingLinks() {
+export function headingLinks(options: { articleLayout?: boolean } = {}) {
   return (tree: Root) => {
     const used = new Set<string>();
     const headings: Element[] = [];
@@ -20,6 +28,8 @@ export function headingLinks() {
       if (node.type === 'root' || node.type === 'element') node.children.forEach(collect);
     }
     collect(tree);
+    const sections: ArticleSection[] = [];
+    let parent: string | undefined;
     for (const heading of headings) {
       const label = plainText(heading).trim();
       if (!label) continue;
@@ -38,6 +48,24 @@ export function headingLinks() {
         properties: { href: '#' + encodeURIComponent(id), className: ['section-permalink'], ariaLabel: label + ' · 이 절 링크' },
         children: [],
       });
+      if (options.articleLayout) {
+        const isSubsection = heading.tagName === 'h3';
+        sections.push({ id, label, parent: isSubsection ? parent : undefined });
+        if (!isSubsection) parent = id;
+      }
+    }
+    if (options.articleLayout) {
+      const body: Element = {
+        type: 'element', tagName: 'div', properties: { className: ['brunch-content'] },
+        children: tree.children.filter(node => node.type !== 'doctype'),
+      };
+      tree.children = [body];
+      if (sections.length >= 2) {
+        tree.children.unshift({
+          type: 'element', tagName: 'nav', properties: {}, children: [],
+          data: { articleSections: sections },
+        });
+      }
     }
   };
 }

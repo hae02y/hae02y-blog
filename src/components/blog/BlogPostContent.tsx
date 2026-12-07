@@ -50,8 +50,8 @@ export default function BlogPostContent({ post, dirName, navigation, relatedPost
 
         <div className="brunch-divider"><span /></div>
 
-        <div className="brunch-content">
-          <MarkdownRenderer content={post.content} dirName={dirName} />
+        <div className="brunch-reading-layout">
+          <MarkdownRenderer articleLayout content={post.content} dirName={dirName} />
         </div>
 
         <footer className="brunch-footer">

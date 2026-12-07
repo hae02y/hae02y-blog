@@ -58,8 +58,8 @@ export default function InsightPostContent({ page, readingTime }: InsightPostCon
 
         <div className="brunch-divider"><span /></div>
 
-        <div className="brunch-content">
-          <MarkdownRenderer content={page.content} assetBasePath={page.assetBasePath} />
+        <div className="brunch-reading-layout">
+          <MarkdownRenderer articleLayout content={page.content} assetBasePath={page.assetBasePath} />
         </div>
 
         <footer className="brunch-footer">

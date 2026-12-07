@@ -9,6 +9,7 @@ import { useTheme } from 'next-themes';
 import ImageViewer from '@/components/blog/ImageViewer';
 import MermaidDiagram from '@/components/blog/MermaidDiagram';
 import { headingLinks } from '@/lib/heading-links';
+import ArticleToc from '@/components/blog/ArticleToc';
 
 function rewriteImageSrc(src: string | undefined, dirName?: string, assetBasePath?: string): string {
   if (!src) return '';
@@ -113,18 +114,22 @@ const CodeBlock = memo(function CodeBlock({ children, className }: { children: s
 
 interface MarkdownRendererProps {
   content: string;
+  articleLayout?: boolean;
   dirName?: string;
   assetBasePath?: string;
 }
 
-export const MarkdownRenderer = memo(function MarkdownRenderer({ content, dirName, assetBasePath }: MarkdownRendererProps) {
+export const MarkdownRenderer = memo(function MarkdownRenderer({ content, dirName, assetBasePath, articleLayout }: MarkdownRendererProps) {
   return (
     <ReactMarkdown
       remarkPlugins={[remarkGfm]}
       // Allow authored posts to use figure/figcaption, video and iframe markup.
       // The components below still validate external media URLs before rendering.
-      rehypePlugins={[rehypeRaw, headingLinks]}
+      rehypePlugins={[rehypeRaw, [headingLinks, { articleLayout }]]}
       components={{
+        nav: ({ node, children, ...props }) => node?.data?.articleSections
+          ? <ArticleToc sections={node.data.articleSections} />
+          : <nav {...props}>{children}</nav>,
         p: ({ children, node, ...props }) => {
           // ImageViewer renders a figure, which cannot be nested inside a p.
           const hasImage = node?.children.some(child =>
