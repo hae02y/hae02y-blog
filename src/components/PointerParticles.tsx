@@ -16,8 +16,12 @@ type Particle = {
 };
 
 const MAX_PARTICLES = 64;
-const TRAIL_SPACING = 7;
-const RIBBON_MS = 380;
+const TRAIL_SPACING = 10;
+const TRAIL_START_SPEED = 1.35; // CSS pixels per millisecond
+const TRAIL_STOP_SPEED = 1.1;
+const MIN_SAMPLE_MS = 8;
+const IDLE_GAP_MS = 90;
+const RIBBON_MS = 220;
 const MAX_RIBBON_POINTS = 48;
 const SPRITE_TILE = 24;
 const MAX_CANVAS_PIXELS = 2_500_000;
@@ -38,9 +42,9 @@ function paintRibbon(ctx: CanvasRenderingContext2D, points: RibbonPoint[], now: 
       const age = Math.max(0, (now - p.born) / RIBBON_MS);
       const bloom = Math.sin(Math.PI * age);
       const wave = Math.sin(p.phase + age * 3 + side * 0.9);
-      const spread = (4 + p.energy * 23) * (0.35 + bloom) * (0.78 + wave * 0.24);
+      const spread = (3 + p.energy * 11) * (0.35 + bloom) * (0.78 + wave * 0.24);
       const tailTaper = Math.min(1, index / 8);
-      const halfWidth = tailTaper * (1 - age) * (0.6 + (1.8 + p.energy * 2.8) * bloom);
+      const halfWidth = tailTaper * (1 - age) * (0.4 + (1 + p.energy * 1.5) * bloom);
       const offset = side * spread + edge * halfWidth;
       const x = p.x + p.nx * offset;
       const y = p.y + p.ny * offset;
@@ -50,7 +54,7 @@ function paintRibbon(ctx: CanvasRenderingContext2D, points: RibbonPoint[], now: 
   }
   ctx.closePath();
   ctx.fillStyle = color;
-  ctx.globalAlpha = 0.72 * Math.max(0, 1 - (now - points[points.length - 1].born) / RIBBON_MS);
+  ctx.globalAlpha = 0.4 * Math.max(0, 1 - (now - points[points.length - 1].born) / RIBBON_MS);
   ctx.fill();
 }
 
@@ -73,6 +77,7 @@ export default function PointerParticles() {
     let previous: { x: number; y: number; time: number } | null = null;
     const ribbon: RibbonPoint[] = [];
     let pendingMove = false;
+    let trailing = false;
     let pointerX = 0;
     let pointerY = 0;
     let pointerTime = 0;
@@ -170,6 +175,7 @@ export default function PointerParticles() {
       lastFrame = 0;
       previous = null;
       pendingMove = false;
+      trailing = false;
       ribbon.length = 0;
       phase = 0;
       particles.length = 0;
@@ -203,6 +209,7 @@ export default function PointerParticles() {
         pendingMove = false;
         emitTrail(pointerX, pointerY, pointerTime);
       }
+      if (!canvas.width) return;
       const elapsed = lastFrame ? Math.min((now - lastFrame) / 1000, 0.034) : 1 / 60;
       lastFrame = now;
       clearPaint();
@@ -265,29 +272,42 @@ export default function PointerParticles() {
     };
 
     const animate = () => {
-      if (!canvas.width) sizeCanvas();
       if (frame === null) frame = requestAnimationFrame(draw);
     };
 
     const emitTrail = (x: number, y: number, now: number) => {
       if (!previous) return;
+      const dt = now - previous.time;
+      if (dt < MIN_SAMPLE_MS) return;
+      const startX = previous.x;
+      const startY = previous.y;
       const dx = x - previous.x;
       const dy = y - previous.y;
+      // Keep tracking quiet moves so they cannot accumulate into a false flick.
+      previous.x = x;
+      previous.y = y;
+      previous.time = now;
       const distance = Math.hypot(dx, dy);
-      if (distance < TRAIL_SPACING) return;
-      const count = Math.min(Math.floor(distance / TRAIL_SPACING), 8);
-      const dt = now - previous.time;
-      const energy = Math.min(1, distance / Math.max(dt, 8) / 1.6);
+      const speed = distance / dt;
+      if (dt > IDLE_GAP_MS || speed < (trailing ? TRAIL_STOP_SPEED : TRAIL_START_SPEED)) {
+        trailing = false;
+        return;
+      }
+      if (!trailing) ribbon.length = 0;
+      trailing = true;
+      if (!canvas.width) sizeCanvas();
+      const count = Math.max(1, Math.min(Math.floor(distance / TRAIL_SPACING), 8));
+      const energy = Math.min(1, speed / 3);
       const nx = -dy / distance;
       const ny = dx / distance;
       for (let i = 1; i <= count; i++) {
         const progress = i / count;
-        const px = previous.x + dx * progress;
-        const py = previous.y + dy * progress;
+        const px = startX + dx * progress;
+        const py = startY + dy * progress;
         phase += distance / count / 22;
         ribbon.push({ x: px, y: py, nx, ny, energy, phase, born: now - (1 - progress) * Math.min(dt, 40) });
         // Keep the ribbon continuous; only a few points need to shed paired glints.
-        if (i % 3 !== 0 && i !== count) continue;
+        if (i !== count) continue;
         // Shed glints from both flanks, outward from the local direction of travel.
         for (const side of [-1, 1]) {
           const offset = side * (3 + Math.random() * (5 + 12 * energy));
@@ -295,16 +315,13 @@ export default function PointerParticles() {
           particles.push({
             x: px + nx * offset, y: py + ny * offset,
             vx: nx * drift - dx / distance * 15, vy: ny * drift - dy / distance * 15,
-            radius: 0.9 + Math.random() * (0.8 + energy),
-            born: now, lifetime: 360 + Math.random() * 260,
+            radius: 0.6 + Math.random() * (0.5 + energy * 0.4),
+            born: now, lifetime: 140 + Math.random() * 120,
             sparkle: Math.random() < 0.38,
           });
         }
       }
       if (ribbon.length > MAX_RIBBON_POINTS) ribbon.splice(0, ribbon.length - MAX_RIBBON_POINTS);
-      previous.x = x;
-      previous.y = y;
-      previous.time = now;
       limitParticles();
     };
 
@@ -312,7 +329,7 @@ export default function PointerParticles() {
       if (!enabled || document.hidden || event.pointerType !== 'mouse') return;
       pointerX = event.clientX;
       pointerY = event.clientY;
-      pointerTime = performance.now();
+      pointerTime = event.timeStamp;
       if (!previous) {
         previous = { x: pointerX, y: pointerY, time: pointerTime };
         return;
@@ -323,6 +340,7 @@ export default function PointerParticles() {
 
     const onPress = (event: PointerEvent) => {
       if (!enabled || document.hidden || event.pointerType !== 'mouse' || event.button !== 0) return;
+      if (!canvas.width) sizeCanvas();
       const now = performance.now();
       streak = now - lastPress <= CLICK_GAP_MS ? Math.min(streak + 1, CLICKS_TO_WINK) : 1;
       lastPress = now;
