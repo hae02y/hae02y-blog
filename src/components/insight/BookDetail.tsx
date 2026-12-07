@@ -1,6 +1,4 @@
-'use client';
-
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import type { BookDetail as BookDetailType } from '@/lib/books';
 import { MarkdownRenderer } from '@/lib/markdown-renderer';
 
@@ -14,7 +12,6 @@ function formatDate(date?: string): string | undefined {
 }
 
 export default function BookDetail({ book }: BookDetailProps) {
-  const router = useRouter();
   const rounded = book.rating ? Math.round(book.rating) : 0;
 
   return (
@@ -97,12 +94,12 @@ export default function BookDetail({ book }: BookDetailProps) {
         )}
 
         <footer className="mt-10">
-          <button
-            onClick={() => router.push('/Insight/books/')}
+          <Link
+            href="/Insight/books/"
             className="font-mono text-xs uppercase tracking-[0.2em] text-black/45 transition hover:text-black dark:text-white/45 dark:hover:text-white"
           >
             ← 서재로 돌아가기
-          </button>
+          </Link>
         </footer>
       </main>
       <div className="h-[72px]" />

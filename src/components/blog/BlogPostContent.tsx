@@ -1,8 +1,6 @@
-'use client';
-
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import type { BlogPost, BlogPostMeta, BlogPostNavigation } from '@/lib/posts';
+import type { BlogPost, RelatedPost, BlogPostNavigation } from '@/lib/posts';
+import ArticleByline from './ArticleByline';
 import { MarkdownRenderer } from '@/lib/markdown-renderer';
 import Comments from '@/components/Comments';
 import ReadingProgress from './ReadingProgress';
@@ -12,12 +10,10 @@ interface BlogPostContentProps {
   post: BlogPost;
   dirName?: string;
   navigation: BlogPostNavigation;
-  relatedPosts: BlogPostMeta[];
+  relatedPosts: RelatedPost[];
 }
 
 export default function BlogPostContent({ post, dirName, navigation, relatedPosts }: BlogPostContentProps) {
-  const router = useRouter();
-
   const dateFormatter = new Intl.DateTimeFormat('ko-KR', {
     year: 'numeric',
     month: 'long',
@@ -32,7 +28,9 @@ export default function BlogPostContent({ post, dirName, navigation, relatedPost
         <header className="brunch-header">
           <div className="brunch-header-inner">
             <div className="brunch-meta">
-              <time dateTime={post.date}>{dateFormatter.format(new Date(post.date))}</time>
+              <ArticleByline names={post.authors} />
+              {post.date && <><span className="brunch-meta-dot" />
+                <time dateTime={post.date}>{dateFormatter.format(new Date(post.date))}</time></>}
               <span className="brunch-meta-dot" />
               <span>{post.readingTime}분 분량</span>
             </div>
@@ -120,9 +118,9 @@ export default function BlogPostContent({ post, dirName, navigation, relatedPost
               </Link>
             ))}
           </div>
-          <button onClick={() => router.push('/blog/')} className="brunch-back">
+          <Link href="/blog/" className="brunch-back">
             ← TECH 목록으로 돌아가기
-          </button>
+          </Link>
           {post.comments && (
             <div className="brunch-comments">
               <Comments />

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { siteConfig } from '@/config/site';
-import { getAllPosts } from '@/lib/posts';
+import { getRecentPostCards } from '@/lib/posts';
 import HomeClient from './HomeClient';
 
 export const metadata: Metadata = {
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  const recentPosts = (await getAllPosts()).slice(0, 6);
+  const recentPosts = await getRecentPostCards();
 
   return (
     <main className="mx-auto max-w-5xl px-4 pb-20 text-[var(--primary)]">
@@ -42,7 +42,7 @@ export default async function Home() {
         <div className="grid gap-x-10 gap-y-8 md:grid-cols-2">
           {recentPosts.map(post => (
             <article key={post.slug}>
-              <time dateTime={post.date} className="font-mono text-xs text-[var(--secondary)]">{post.date}</time>
+              {post.date && <time dateTime={post.date} className="font-mono text-xs text-[var(--secondary)]">{post.date}</time>}
               <h3 className="mb-2 mt-2 text-lg">
                 <Link href={`/blog/${post.slug}/`} className="hover:underline underline-offset-4">{post.title}</Link>
               </h3>

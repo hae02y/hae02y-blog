@@ -1,6 +1,5 @@
-'use client';
-
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import ArticleByline from '@/components/blog/ArticleByline';
 import type { DocPage } from '@/lib/docs';
 import { MarkdownRenderer } from '@/lib/markdown-renderer';
 import ReadingProgress from '@/components/blog/ReadingProgress';
@@ -12,7 +11,6 @@ interface InsightPostContentProps {
 }
 
 export default function InsightPostContent({ page, readingTime }: InsightPostContentProps) {
-  const router = useRouter();
   const hasHeroImage = Boolean(page.heroImage);
   const dateFormatter = new Intl.DateTimeFormat('ko-KR', {
     year: 'numeric',
@@ -35,6 +33,8 @@ export default function InsightPostContent({ page, readingTime }: InsightPostCon
           <div className="brunch-header-inner">
             <div className="brunch-meta">
               <span>ESSAY</span>
+              <span className="brunch-meta-dot" />
+              <ArticleByline names={page.authors} />
               {page.date && (
                 <>
                   <span className="brunch-meta-dot" />
@@ -79,9 +79,9 @@ export default function InsightPostContent({ page, readingTime }: InsightPostCon
               </a>
             </div>
           </div>
-          <button onClick={() => router.push('/Insight/')} className="brunch-back">
+          <Link href="/Insight/" className="brunch-back">
             ← ESSAY 목록으로 돌아가기
-          </button>
+          </Link>
         </footer>
       </article>
     </>

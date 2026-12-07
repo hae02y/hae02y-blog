@@ -178,9 +178,7 @@ export default function PointerParticles() {
       clearPaint();
     };
 
-    const resize = () => {
-      clear();
-      if (!enabled) return;
+    const sizeCanvas = () => {
       width = window.innerWidth;
       height = window.innerHeight;
       const pixelBudgetScale = Math.sqrt(MAX_CANVAS_PIXELS / Math.max(1, width * height));
@@ -188,6 +186,15 @@ export default function PointerParticles() {
       canvas.width = Math.floor(width * scale);
       canvas.height = Math.floor(height * scale);
       context.setTransform(canvas.width / Math.max(width, 1), 0, 0, canvas.height / Math.max(height, 1), 0, 0);
+    };
+
+    const releaseCanvas = () => {
+      clear();
+      canvas.width = canvas.height = 0;
+    };
+
+    const resize = () => {
+      if (canvas.width) releaseCanvas();
     };
 
     const draw = (now: number) => {
@@ -258,6 +265,7 @@ export default function PointerParticles() {
     };
 
     const animate = () => {
+      if (!canvas.width) sizeCanvas();
       if (frame === null) frame = requestAnimationFrame(draw);
     };
 
@@ -344,9 +352,7 @@ export default function PointerParticles() {
 
     const syncPreferences = () => {
       enabled = !reducedMotion.matches && mouseAvailable.matches;
-      clear();
-      if (enabled) resize();
-      else canvas.width = canvas.height = 0;
+      releaseCanvas();
     };
 
     readPalette();
@@ -361,7 +367,7 @@ export default function PointerParticles() {
     window.addEventListener('resize', resize);
     window.addEventListener('scroll', clear, { passive: true });
     window.addEventListener('blur', clear);
-    document.addEventListener('visibilitychange', clear);
+    document.addEventListener('visibilitychange', releaseCanvas);
 
     return () => {
       clear();
@@ -374,9 +380,9 @@ export default function PointerParticles() {
       window.removeEventListener('resize', resize);
       window.removeEventListener('scroll', clear);
       window.removeEventListener('blur', clear);
-      document.removeEventListener('visibilitychange', clear);
+      document.removeEventListener('visibilitychange', releaseCanvas);
     };
   }, []);
 
-  return <canvas ref={canvasRef} className={styles.canvas} data-pointer-particles aria-hidden="true" />;
+  return <canvas ref={canvasRef} width={0} height={0} className={styles.canvas} data-pointer-particles aria-hidden="true" />;
 }

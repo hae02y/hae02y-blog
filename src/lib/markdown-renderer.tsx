@@ -8,6 +8,7 @@ import { Highlight, themes } from 'prism-react-renderer';
 import { useTheme } from 'next-themes';
 import ImageViewer from '@/components/blog/ImageViewer';
 import MermaidDiagram from '@/components/blog/MermaidDiagram';
+import { headingLinks } from '@/lib/heading-links';
 
 function rewriteImageSrc(src: string | undefined, dirName?: string, assetBasePath?: string): string {
   if (!src) return '';
@@ -122,7 +123,7 @@ export const MarkdownRenderer = memo(function MarkdownRenderer({ content, dirNam
       remarkPlugins={[remarkGfm]}
       // Allow authored posts to use figure/figcaption, video and iframe markup.
       // The components below still validate external media URLs before rendering.
-      rehypePlugins={[rehypeRaw]}
+      rehypePlugins={[rehypeRaw, headingLinks]}
       components={{
         p: ({ children, node, ...props }) => {
           // ImageViewer renders a figure, which cannot be nested inside a p.
@@ -204,8 +205,8 @@ export const MarkdownRenderer = memo(function MarkdownRenderer({ content, dirNam
         blockquote: ({ children }) => (
           <blockquote className="brunch-blockquote">{children}</blockquote>
         ),
-        a: ({ href, children }) => (
-          <a href={href} target={href?.startsWith('http') ? '_blank' : undefined} rel={href?.startsWith('http') ? 'noopener noreferrer' : undefined}>
+        a: ({ href, children, className, 'aria-label': label }) => (
+          <a href={href} className={className} aria-label={label} target={href?.startsWith('http') ? '_blank' : undefined} rel={href?.startsWith('http') ? 'noopener noreferrer' : undefined}>
             {children}
           </a>
         ),

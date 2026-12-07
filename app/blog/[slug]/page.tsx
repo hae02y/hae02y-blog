@@ -1,8 +1,8 @@
 import { notFound } from 'next/navigation';
-import { getAdjacentPosts, getPostBySlug, getRelatedPosts } from '@/lib/posts';
+import { getPostBySlug, getPostLinks } from '@/lib/posts';
 import BlogPostContent from '@/components/blog/BlogPostContent';
 import { siteConfig } from '@/config/site';
-import { absoluteUrl, serializeJsonLd, socialImages } from '@/lib/seo';
+import { absoluteUrl, articleAuthors, articleImages, serializeJsonLd } from '@/lib/seo';
 import type { Metadata } from 'next';
 import './brunch.css';
 
@@ -13,19 +13,20 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   const post = await getPostBySlug(slug);
   if (!post) return {};
   const url = absoluteUrl(`/blog/${post.slug}/`);
-  const images = socialImages(post.image, `${post.title} 대표 이미지`);
+  const images = articleImages(post.image, post.content, post.title);
 
   return {
     title: post.title,
+    authors: articleAuthors(post.authors).map(author => ({ name: author.name, url: author.url })),
     description: post.description,
     keywords: [...post.tags, '정해영', 'hae02y', '기술블로그'],
     openGraph: {
       title: post.title,
       description: post.description,
       type: 'article',
-      publishedTime: new Date(post.date).toISOString(),
+      publishedTime: post.date ? new Date(post.date).toISOString() : undefined,
       modifiedTime: post.updatedAt,
-      authors: ['정해영'],
+      authors: articleAuthors(post.authors).map(author => author.name),
       tags: post.tags,
       url,
       siteName: siteConfig.title,
@@ -49,9 +50,9 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
   const post = await getPostBySlug(slug);
   if (!post) notFound();
 
-  const [navigation, relatedPosts] = await Promise.all([getAdjacentPosts(slug), getRelatedPosts(slug)]);
+  const { navigation, relatedPosts } = await getPostLinks(post);
   const url = absoluteUrl(`/blog/${post.slug}/`);
-  const image = socialImages(post.image, `${post.title} 대표 이미지`)[0].url;
+  const image = articleImages(post.image, post.content, post.title)[0].url;
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
@@ -60,16 +61,11 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
     headline: post.title,
     description: post.description,
     image: [image],
-    datePublished: new Date(post.date).toISOString(),
+    datePublished: post.date ? new Date(post.date).toISOString() : undefined,
     dateModified: post.updatedAt,
     inLanguage: 'ko-KR',
     keywords: post.tags,
-    author: {
-      '@type': 'Person',
-      '@id': `${siteConfig.url}#person`,
-      name: siteConfig.author.name,
-      url: `${siteConfig.url}/about/`,
-    },
+    author: articleAuthors(post.authors),
     publisher: {
       '@type': 'Person',
       '@id': `${siteConfig.url}#person`,

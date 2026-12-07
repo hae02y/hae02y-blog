@@ -26,7 +26,7 @@ export function generateMetadata({ params }: { params: { page: string } }): Meta
 
 export default async function BlogPageN({ params }: { params: { page: string } }) {
   const pageNum = Number(params.page);
-  if (Number.isNaN(pageNum) || pageNum < 1) notFound();
+  if (!Number.isSafeInteger(pageNum) || pageNum < 1) notFound();
 
   const { posts, totalPages, currentPage } = await getPaginatedPosts(pageNum);
   if (posts.length === 0) notFound();

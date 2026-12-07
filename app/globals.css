@@ -4,6 +4,11 @@
 @tailwind components;
 @tailwind utilities;
 
+:is(h2, h3)[id] { scroll-margin-top: 5rem; }
+.section-permalink { margin-inline-start: .4em; opacity: .55; font-size: .75em; }
+.section-permalink::after { content: '#'; }
+.section-permalink:hover, .section-permalink:focus-visible { opacity: 1; }
+
 @layer base {
     :root {
         --primary: #000000;
@@ -479,6 +484,6 @@
     font-family: 'Pretendard';
     font-weight: 45 920;
     font-style: normal;
-    font-display: block;
+    font-display: swap;
     src: url('/font/pretendard/woff2/PretendardVariable.woff2') format('woff2-variations');
 }

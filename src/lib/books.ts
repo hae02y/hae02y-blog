@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { eq } from 'drizzle-orm';
 import { getDb, schema } from '@/db';
 import type { BookRow } from '@/db/schema';
@@ -31,7 +32,7 @@ function normalizeStatus(value: string | null): BookStatus {
   return value === 'reading' ? 'reading' : 'finished';
 }
 
-function rowToMeta(row: BookRow): BookMeta {
+function rowToMeta(row: Omit<BookRow, 'content'>): BookMeta {
   const date = row.readDate || undefined;
   return {
     slug: row.slug,
@@ -64,19 +65,19 @@ function compareMeta(a: BookMeta, b: BookMeta): number {
   return a.title.localeCompare(b.title, 'ko');
 }
 
-export async function getAllBooks(): Promise<BookMeta[]> {
-  const rows = await getDb().select().from(schema.books);
+export const getAllBooks = cache(async (): Promise<BookMeta[]> => {
+  const rows = await getDb().query.books.findMany({ columns: { content: false } });
   return rows.map(rowToMeta).sort(compareMeta);
-}
+});
 
-export async function getBook(slug: string): Promise<BookDetail | undefined> {
+export const getBook = cache(async (slug: string): Promise<BookDetail | undefined> => {
   const rows = await getDb()
     .select()
     .from(schema.books)
     .where(eq(schema.books.slug, slug))
     .limit(1);
   return rows[0] ? rowToDetail(rows[0]) : undefined;
-}
+});
 
 export async function getBooksByYear(): Promise<{ year: string; books: BookMeta[] }[]> {
   const all = await getAllBooks();

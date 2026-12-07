@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { getInsightPage } from '@/lib/posts';
 import InsightPostContent from '@/components/insight/InsightPostContent';
 import { siteConfig } from '@/config/site';
-import { absoluteUrl, serializeJsonLd, socialImages } from '@/lib/seo';
+import { absoluteUrl, articleAuthors, articleImages, serializeJsonLd } from '@/lib/seo';
 import type { Metadata } from 'next';
 import readingTime from 'reading-time';
 import '../../blog/[slug]/brunch.css';
@@ -11,13 +11,14 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: { slug: string[] } }): Promise<Metadata> {
   const decoded = params.slug.map(s => decodeURIComponent(s));
-  const page = await getInsightPage(decoded);
+  const page = await getInsightPage(decoded.join('/'));
   if (!page) return {};
   const url = absoluteUrl(`/Insight/${decoded.map(encodeURIComponent).join('/')}/`);
-  const images = socialImages(page.heroImage, `${page.title} 대표 이미지`);
+  const images = articleImages(page.heroImage, page.content, page.title);
 
   return {
     title: page.title,
+    authors: articleAuthors(page.authors).map(author => ({ name: author.name, url: author.url })),
     description: page.description,
     keywords: [...(page.tags ?? []), '에세이', '정해영', 'hae02y'],
     openGraph: {
@@ -28,7 +29,8 @@ export async function generateMetadata({ params }: { params: { slug: string[] } 
       description: page.description,
       url,
       publishedTime: page.date ? new Date(page.date).toISOString() : undefined,
-      authors: [siteConfig.author.name],
+      modifiedTime: page.updatedAt,
+      authors: articleAuthors(page.authors).map(author => author.name),
       tags: page.tags,
       images,
     },
@@ -46,10 +48,10 @@ export async function generateMetadata({ params }: { params: { slug: string[] } 
 
 export default async function InsightDetailPage({ params }: { params: { slug: string[] } }) {
   const decoded = params.slug.map(s => decodeURIComponent(s));
-  const page = await getInsightPage(decoded);
+  const page = await getInsightPage(decoded.join('/'));
   if (!page) notFound();
   const url = absoluteUrl(`/Insight/${decoded.map(encodeURIComponent).join('/')}/`);
-  const image = socialImages(page.heroImage, `${page.title} 대표 이미지`)[0].url;
+  const image = articleImages(page.heroImage, page.content, page.title)[0].url;
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -60,16 +62,11 @@ export default async function InsightDetailPage({ params }: { params: { slug: st
     image: [image],
     ...(page.date ? {
       datePublished: new Date(page.date).toISOString(),
-      dateModified: new Date(page.date).toISOString(),
     } : {}),
+    dateModified: page.updatedAt,
     inLanguage: 'ko-KR',
     keywords: page.tags,
-    author: {
-      '@type': 'Person',
-      '@id': `${siteConfig.url}#person`,
-      name: siteConfig.author.name,
-      url: `${siteConfig.url}/about/`,
-    },
+    author: articleAuthors(page.authors),
     publisher: {
       '@type': 'Person',
       '@id': `${siteConfig.url}#person`,

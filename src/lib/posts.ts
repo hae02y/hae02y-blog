@@ -1,5 +1,6 @@
 import 'server-only';
-import { and, eq, desc } from 'drizzle-orm';
+import { cache } from 'react';
+import { and, count, eq, desc, inArray } from 'drizzle-orm';
 import readingTime from 'reading-time';
 import { getDb, schema } from '@/db';
 import type { PostRow } from '@/db/schema';
@@ -24,7 +25,9 @@ export type BlogPostMeta = Omit<BlogPost, 'content'>;
 export type BlogSearchDocument = Pick<BlogPost, 'slug' | 'title' | 'date' | 'description' | 'tags'> & {
   searchText: string;
 };
-export type BlogPostNavigation = { previous?: BlogPostMeta; next?: BlogPostMeta };
+type PostLink = Pick<BlogPost, 'slug' | 'title' | 'tags'>;
+export type RelatedPost = PostLink & Pick<BlogPost, 'readingTime'>;
+export type BlogPostNavigation = { previous?: PostLink; next?: PostLink };
 
 const POSTS_PER_PAGE = 10;
 
@@ -53,7 +56,7 @@ function blogRows() {
     .select()
     .from(schema.posts)
     .where(eq(schema.posts.type, 'blog'))
-    .orderBy(desc(schema.posts.date));
+    .orderBy(desc(schema.posts.date), desc(schema.posts.id));
 }
 
 export async function getAllPosts(): Promise<BlogPost[]> {
@@ -64,34 +67,39 @@ export async function getAllPostsMeta(): Promise<BlogPostMeta[]> {
   return (await getAllPosts()).map(({ content, ...meta }) => meta);
 }
 
-export async function getPostBySlug(slug: string): Promise<BlogPost | undefined> {
+export const getPostBySlug = cache(async (slug: string): Promise<BlogPost | undefined> => {
   const rows = await getDb()
     .select()
     .from(schema.posts)
     .where(and(eq(schema.posts.type, 'blog'), eq(schema.posts.slug, slug)))
     .limit(1);
   return rows[0] ? rowToBlogPost(rows[0]) : undefined;
+});
+
+export function getRecentPostCards() {
+  const { slug, title, description, date, id, type } = schema.posts;
+  return getDb().select({ slug, title, description, date }).from(schema.posts)
+    .where(eq(type, 'blog')).orderBy(desc(date), desc(id)).limit(6);
 }
 
-export async function getAdjacentPosts(slug: string): Promise<BlogPostNavigation> {
-  const posts = await getAllPostsMeta();
-  const index = posts.findIndex(p => p.slug === slug);
-  if (index === -1) return {};
-  return { previous: posts[index + 1], next: posts[index - 1] };
-}
-
-export async function getRelatedPosts(slug: string, limit = 3): Promise<BlogPostMeta[]> {
-  const posts = await getAllPostsMeta();
-  const current = posts.find(p => p.slug === slug);
-  if (!current || current.tags.length === 0) return [];
+export async function getPostLinks(current: BlogPost) {
+  const { slug, title, tags, type, content, date, id } = schema.posts;
+  const posts = await getDb().select({ slug, title, tags }).from(schema.posts)
+    .where(eq(type, 'blog')).orderBy(desc(date), desc(id));
+  const index = posts.findIndex(p => p.slug === current.slug);
+  const navigation = index < 0 ? {} : { previous: posts[index + 1], next: posts[index - 1] };
   const currentTags = new Set(current.tags.map(t => t.toLowerCase()));
-  return posts
-    .filter(p => p.slug !== slug)
+  const matches = posts
+    .filter(p => p.slug !== current.slug)
     .map(p => ({ p, overlap: p.tags.filter(t => currentTags.has(t.toLowerCase())).length }))
     .filter(x => x.overlap > 0)
-    .sort((a, b) => (a.overlap !== b.overlap ? b.overlap - a.overlap : new Date(b.p.date).getTime() - new Date(a.p.date).getTime()))
-    .slice(0, limit)
+    .sort((a, b) => b.overlap - a.overlap)
+    .slice(0, 3)
     .map(x => x.p);
+  const bodies = matches.length ? await getDb().select({ slug, content }).from(schema.posts)
+    .where(and(eq(type, 'blog'), inArray(slug, matches.map(p => p.slug)))) : [];
+  const times = new Map(bodies.map(row => [row.slug, rt(row.content)]));
+  return { navigation, relatedPosts: matches.map(p => ({ ...p, readingTime: times.get(p.slug) ?? 0 })) };
 }
 
 export async function getPostsByTag(tag: string): Promise<BlogPostMeta[]> {
@@ -99,7 +107,7 @@ export async function getPostsByTag(tag: string): Promise<BlogPostMeta[]> {
 }
 
 export async function getAllTags(): Promise<{ label: string; count: number; permalink: string }[]> {
-  const posts = await getAllPostsMeta();
+  const posts = await getDb().select({ tags: schema.posts.tags }).from(schema.posts).where(eq(schema.posts.type, 'blog'));
   const map = new Map<string, number>();
   for (const post of posts) for (const tag of post.tags) map.set(tag, (map.get(tag) || 0) + 1);
   return Array.from(map.entries())
@@ -108,10 +116,13 @@ export async function getAllTags(): Promise<{ label: string; count: number; perm
 }
 
 export async function getPaginatedPosts(page: number): Promise<{ posts: BlogPostMeta[]; totalPages: number; currentPage: number }> {
-  const all = await getAllPostsMeta();
-  const totalPages = Math.ceil(all.length / POSTS_PER_PAGE);
   const start = (page - 1) * POSTS_PER_PAGE;
-  return { posts: all.slice(start, start + POSTS_PER_PAGE), totalPages, currentPage: page };
+  const [rows, [total]] = await Promise.all([
+    blogRows().limit(POSTS_PER_PAGE).offset(start),
+    getDb().select({ value: count() }).from(schema.posts).where(eq(schema.posts.type, 'blog')),
+  ]);
+  return { posts: rows.map(rowToBlogPost).map(({ content, ...meta }) => meta),
+    totalPages: Math.ceil(total.value / POSTS_PER_PAGE), currentPage: page };
 }
 
 function markdownToSearchText(content: string): string {
@@ -143,7 +154,7 @@ export async function getBlogSearchDocuments(): Promise<BlogSearchDocument[]> {
 function rowToInsightMeta(row: PostRow): InsightPostMeta {
   const meta: InsightPostMeta = {
     slug: [row.slug],
-    href: `/Insight/${encodeURIComponent(row.slug)}`,
+    href: `/Insight/${row.slug.split('/').map(encodeURIComponent).join('/')}/`,
     title: row.title,
     description: row.description || '천천히 곱씹어 볼 생각의 기록입니다.',
     tags: row.tags ?? [],
@@ -164,8 +175,7 @@ export async function getAllInsightPosts(): Promise<InsightPostMeta[]> {
   });
 }
 
-export async function getInsightPage(slug: string[]): Promise<DocPage | undefined> {
-  const key = Array.isArray(slug) ? slug.join('/') : String(slug);
+export const getInsightPage = cache(async (key: string): Promise<DocPage | undefined> => {
   const rows = await getDb()
     .select()
     .from(schema.posts)
@@ -177,10 +187,12 @@ export async function getInsightPage(slug: string[]): Promise<DocPage | undefine
     slug: [row.slug],
     title: row.title,
     content: row.content ?? '',
+    updatedAt: row.updatedAt.toISOString(),
+    authors: row.authors,
     description: row.description || undefined,
     tags: row.tags ?? [],
     heroImage: row.heroImage || undefined,
   };
   if (row.date) page.date = row.date;
   return page;
-}
+});

@@ -24,6 +24,24 @@ export function socialImages(image?: string, alt = defaultSocialImage.alt) {
   }];
 }
 
+export function articleImages(hero: string | undefined, content: string, title: string) {
+  if (hero) return socialImages(hero, title);
+  // Published Markdown stores local assets as root-relative URLs. Ignore examples inside fenced code.
+  const body = content.replace(/^`{3,}[^\n]*\n[\s\S]*?^`{3,}[^\n]*$/gm, '');
+  const image = /^\s*!\[([^\]]*)\]\((\/(?!\/)[^\s)]+)\)/m.exec(body);
+  return image ? socialImages(image[2], image[1] || title) : [defaultSocialImage];
+}
+
+export function articleAuthors(names: string[] = []) {
+  const known = [siteConfig.author.name, siteConfig.author.handle, 'haeyoung'];
+  const labels = names.map(name => name.trim()).filter(Boolean);
+  return Array.from(new Set((labels.length ? labels : [siteConfig.author.name]).map(name =>
+    known.includes(name.toLowerCase()) ? siteConfig.author.name : name
+  ))).map(name => name === siteConfig.author.name
+    ? { '@type': 'Person', '@id': `${siteConfig.url}#person`, name, url: absoluteUrl('/about/') }
+    : { '@type': 'Person', name });
+}
+
 type PageMetadataOptions = {
   title: string;
   description: string;

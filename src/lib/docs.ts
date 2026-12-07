@@ -4,6 +4,8 @@ import matter from 'gray-matter';
 import readingTime from 'reading-time';
 
 export type DocPage = {
+  authors?: string[];
+  updatedAt?: string;
   slug: string[];
   title: string;
   content: string;
