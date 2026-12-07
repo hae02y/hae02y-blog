@@ -16,6 +16,7 @@ const directories = [
   '2026-12-06-langfuse-rag-context',
   '2026-12-06-langfuse-certificate-workflow',
   '2026-12-07-langfuse-agent-tool-choice',
+  '2026-12-07-kubernetes-ingress-gateway-api',
 ];
 
 function resolveImages(content, directory) {
