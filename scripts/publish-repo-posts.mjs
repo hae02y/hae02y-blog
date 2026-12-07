@@ -78,6 +78,33 @@ if (!process.env.DATABASE_URL) {
       }
     }
 
+    // Insert the new primer and move the existing introduction under its original heading.
+    const primerRevision = 'kubernetes-ingress-gateway-api:concepts-v1';
+    const previouslyApplied = await client.query(
+      'SELECT 1 FROM repo_post_publications WHERE slug = $1', [primerRevision],
+    );
+    if (!previouslyApplied.rowCount) {
+      const gatewayFile = path.join(process.cwd(), 'blog/2026-12-07-kubernetes-ingress-gateway-api/index.md');
+      const gatewayBody = matter(fs.readFileSync(gatewayFile, 'utf8')).content;
+      const controllerHeading = '## 제품 이름만으로는 컨트롤러를 구분할 수 없다\n\n';
+      const [primer, ...afterHeading] = gatewayBody.split(controllerHeading);
+      if (afterHeading.length !== 1 || !primer.includes('## Ingress와 Gateway는 각각 무엇인가')) {
+        throw new Error('Gateway primer or controller heading is missing or ambiguous');
+      }
+      await client.query(
+        `WITH revision AS (
+           INSERT INTO repo_post_publications (slug) VALUES ($1)
+           ON CONFLICT DO NOTHING RETURNING slug
+         )
+         UPDATE posts SET content = $2 || $3 || ltrim(replace(content, $3, ''), E'\\n'), updated_at = now()
+         WHERE type = 'blog' AND slug = $4 AND EXISTS (SELECT 1 FROM revision)
+           AND cardinality(string_to_array(content, $3)) = 2
+           AND strpos(content, $5) = 0`,
+        [primerRevision, primer, controllerHeading,
+         'kubernetes-ingress-gateway-api', '## Ingress와 Gateway는 각각 무엇인가'],
+      );
+    }
+
     // Apply only the reviewed sentences to existing posts. Keep editor changes elsewhere.
     await client.query('BEGIN');
     try {

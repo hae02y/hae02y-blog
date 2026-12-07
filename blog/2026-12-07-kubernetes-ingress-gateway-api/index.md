@@ -6,11 +6,31 @@ authors: [haeyoung]
 tags: [Kubernetes, Ingress, Gateway API, Traefik, Networking]
 ---
 
+브라우저가 `http://api-dev.example.com/orders`를 열었다. 클러스터 안에서 주문 요청을 받을 곳은 `pg-api` 서비스의 `8080` 포트다. 서비스를 만들면 Pod가 바뀌어도 목적지를 같은 이름으로 부를 수 있다. 그러면 **외부에서 들어온 요청의 호스트와 경로를 보고 그 서비스를 고르는 규칙**은 어디에 쓸까?
+
+## Ingress와 Gateway는 각각 무엇인가
+
+**Ingress(인그레스)**는 클러스터 밖에서 들어오는 HTTP·HTTPS 요청을 내부 서비스에 연결하는 규칙을 적는 Kubernetes 리소스다. 이 예제의 규칙을 말로 읽으면 “호스트가 `api-dev.example.com`이고 경로가 `/`로 시작하면 `pg-api:8080`으로 보낸다”가 된다. **Ingress 컨트롤러**는 이 규칙을 읽어 실제 프록시나 로드밸런서에 반영하는 소프트웨어다. Ingress를 YAML로 만들어도 그것을 처리할 컨트롤러가 있어야 요청을 받을 수 있다. [Kubernetes의 Ingress 설명](https://kubernetes.io/docs/concepts/services-networking/ingress/)
+
+네트워크에서 **게이트웨이**는 트래픽이 한 네트워크에서 다른 네트워크로 넘어가는 지점을 뜻한다. Kubernetes에서 **Gateway API**는 이런 진입점과 라우팅을 설정하는 여러 리소스의 모음이고, **`Gateway`**는 그중 진입점 하나를 정의하는 리소스다. 예를 들어 `edge`라는 Gateway에 “80번 포트에서 HTTP 요청을 받는다”는 **리스너**를 둔다. **`HTTPRoute`**에는 “그 리스너에 붙어서 이 호스트와 경로에 맞는 요청을 `pg-api:8080`으로 보낸다”는 규칙을 둔다. **`GatewayClass`**는 그 Gateway를 어떤 구현이 담당하는지 연결한다. 실제 요청은 구현이 준비하거나 구성한 프록시 또는 로드밸런서가 처리한다. [Kubernetes의 Gateway API 설명](https://kubernetes.io/docs/concepts/services-networking/gateway/)
+
+## 같은 서비스에 호스트를 하나 더 연결한다면
+
+`api-dev.example.com`으로만 받던 주문 요청을 `api-test.example.com`으로도 받아 보자. 두 이름 모두 같은 진입점 주소를 가리키고, 서비스와 경로는 그대로라는 조건이다.
+
+| 바꾸는 일 | Ingress | Gateway API |
+| --- | --- | --- |
+| 새 호스트를 같은 백엔드로 보낸다 | Ingress의 `spec.rules`에 새 호스트와 `pg-api:8080` 백엔드를 한 쌍으로 추가한다. | 리스너가 새 호스트를 이미 허용한다면 HTTPRoute의 `hostnames`에 추가한다. 같은 `backendRefs`를 쓴다. |
+| 진입점에서 받을 호스트를 제한한다 | Ingress의 `rules[].host`로 해당 규칙이 매칭할 호스트를 정한다. 공용 프록시 자체의 수신 설정은 컨트롤러 구현을 따른다. | Gateway 리스너의 `hostname`과 HTTPRoute의 `hostnames`가 겹쳐야 한다. 리스너와 경로 규칙을 따로 관리할 수 있다. |
+| 여러 팀이 한 진입점을 쓴다 | 각 팀이 Ingress를 만들고, 공용 주소 공유와 충돌 처리 방식을 컨트롤러 설정에서 확인한다. | 플랫폼 팀은 Gateway와 연결을 허용할 네임스페이스를 관리하고, 앱 팀은 그 범위에서 HTTPRoute를 관리할 수 있다. |
+
+**이 글의 YAML에서는 HTTPRoute에 새 이름만 추가하면 절반만 바뀐다.** 아래 `edge` 리스너는 `api-dev.example.com`만 받도록 고정돼 있기 때문이다. 두 이름만 정확히 허용하려면 운영자가 같은 Gateway에 `api-test.example.com`용 리스너를 하나 더 만들고, 앱 팀은 Route의 `parentRefs`에 새 리스너를, `hostnames`에 새 호스트를 추가할 수 있다. 두 호스트에 같은 서비스가 응답해도, **누가 어떤 설정을 바꿀 수 있는지**가 이 지점에서 달라진다.
+
+## 제품 이름만으로는 컨트롤러를 구분할 수 없다
+
 “Envoy Gateway도 인그레스 컨트롤러인가?” 외부 요청을 Kubernetes Service로 보내는 제품을 한 표에 모으면 자연스럽게 나오는 질문이다. 같은 일을 할 수 있다는 것과 같은 Kubernetes 리소스를 읽는다는 것은 서로 다른 이야기다.
 
 예를 들어 `api-dev.example.com/orders` 요청을 `pg-api:8080`으로 보내고 싶다고 하자. 이 규칙을 **Ingress로 쓰고 Traefik이 읽어 적용하면**, 이 구성에서 Traefik의 역할은 Ingress 컨트롤러다. **HTTPRoute로 쓰고 Traefik의 Gateway API 프로바이더가 적용하면**, 같은 제품이 Gateway API 컨트롤러 역할을 한다. 두 설정을 나란히 놓고 요청 한 건을 따라가 보자.
-
-## 제품 이름만으로는 컨트롤러를 구분할 수 없다
 
 | 이 구성에서의 역할 | 라우팅 의도를 표현하는 Kubernetes 리소스 | 구현 예 |
 | --- | --- | --- |
