@@ -1,0 +1,503 @@
+[
+  {
+    "trace_id": "17a688635f04101a6df5bba31ea9cf87",
+    "root_id": "0d83cd0c09232828",
+    "selection": "native",
+    "question": "인증서의 DNS 이름이 *.example.com 하나뿐이면 example.com에도 유효한가요?",
+    "result": {
+      "status": "invalid_choice"
+    },
+    "observations": [
+      {
+        "type": "GENERATION",
+        "name": "choose-tool",
+        "id": "ebcaf799178f121c",
+        "parentObservationId": "0d83cd0c09232828",
+        "input": {
+          "model": "qwen3:1.7b",
+          "messages": [
+            {
+              "role": "system",
+              "content": "질문에 필요한 근거를 얻기 위해 제공된 도구 중 하나를 인자 없이 한 번 호출하세요. 도구 결과가 도착하면 그 근거로 한국어 한 문장으로 답하세요."
+            },
+            {
+              "role": "user",
+              "content": "인증서의 DNS 이름이 *.example.com 하나뿐이면 example.com에도 유효한가요?"
+            }
+          ],
+          "stream": false,
+          "think": false,
+          "options": {
+            "temperature": 0,
+            "num_thread": 2,
+            "num_predict": 128
+          },
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "search_tls_article",
+                "description": "Find the wildcard DNS matching rule in the blog article using the user's original question.",
+                "parameters": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "read_blog_certificate",
+                "description": "Read the current certificate DNS names presented by blog.hae02y.me.",
+                "parameters": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "output": {
+          "role": "assistant",
+          "content": "도구를 호출하여 blog.hae02y.me의 현재 인증서 DNS 이름을 확인한 후에, *.example.com이 유효한지 확인할 수 있습니다."
+        },
+        "usage": {
+          "input": 255,
+          "output": 41,
+          "total": 296
+        }
+      }
+    ]
+  },
+  {
+    "trace_id": "096111d8a60dd121a67d074255fe7a98",
+    "root_id": "642e34910049ff2a",
+    "selection": "native",
+    "question": "지금 blog.hae02y.me 서버 인증서의 DNS 이름은 무엇인가요?",
+    "result": {
+      "status": "invalid_choice"
+    },
+    "observations": [
+      {
+        "type": "GENERATION",
+        "name": "choose-tool",
+        "id": "af8f569551bc0a35",
+        "parentObservationId": "642e34910049ff2a",
+        "input": {
+          "model": "qwen3:1.7b",
+          "messages": [
+            {
+              "role": "system",
+              "content": "질문에 필요한 근거를 얻기 위해 제공된 도구 중 하나를 인자 없이 한 번 호출하세요. 도구 결과가 도착하면 그 근거로 한국어 한 문장으로 답하세요."
+            },
+            {
+              "role": "user",
+              "content": "지금 blog.hae02y.me 서버 인증서의 DNS 이름은 무엇인가요?"
+            }
+          ],
+          "stream": false,
+          "think": false,
+          "options": {
+            "temperature": 0,
+            "num_thread": 2,
+            "num_predict": 128
+          },
+          "tools": [
+            {
+              "type": "function",
+              "function": {
+                "name": "search_tls_article",
+                "description": "Find the wildcard DNS matching rule in the blog article using the user's original question.",
+                "parameters": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": false
+                }
+              }
+            },
+            {
+              "type": "function",
+              "function": {
+                "name": "read_blog_certificate",
+                "description": "Read the current certificate DNS names presented by blog.hae02y.me.",
+                "parameters": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": false
+                }
+              }
+            }
+          ]
+        },
+        "output": {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_juq6n297",
+              "function": {
+                "index": 0,
+                "name": "read_blog_certificate",
+                "arguments": {
+                  "blog_url": "blog.hae02y.me"
+                }
+              }
+            }
+          ]
+        },
+        "usage": {
+          "input": 253,
+          "output": 28,
+          "total": 281
+        }
+      }
+    ]
+  },
+  {
+    "trace_id": "a8d5048df5ec7285244b3d8b498d02ec",
+    "root_id": "eed97500880a1987",
+    "selection": "schema",
+    "question": "인증서의 DNS 이름이 *.example.com 하나뿐이면 example.com에도 유효한가요?",
+    "result": {
+      "status": "answered",
+      "tool": "read_blog_certificate",
+      "answer": "예, 인증서의 DNS 이름이 *.example.com 하나뿐이라도 example.com에도 유효한 것입니다."
+    },
+    "observations": [
+      {
+        "type": "GENERATION",
+        "name": "choose-tool",
+        "id": "380a25ec2f3aa605",
+        "parentObservationId": "eed97500880a1987",
+        "input": {
+          "model": "qwen3:1.7b",
+          "messages": [
+            {
+              "role": "system",
+              "content": "질문에 알맞은 도구를 하나 골라 tool 필드에 이름을 쓰세요. 도구 설명:\n{\"search_tls_article\": \"Find the wildcard DNS matching rule in the blog article using the user's original question.\", \"read_blog_certificate\": \"Read the current certificate DNS names presented by blog.hae02y.me.\"}"
+            },
+            {
+              "role": "user",
+              "content": "인증서의 DNS 이름이 *.example.com 하나뿐이면 example.com에도 유효한가요?"
+            }
+          ],
+          "stream": false,
+          "think": false,
+          "options": {
+            "temperature": 0,
+            "num_thread": 2,
+            "num_predict": 128
+          },
+          "format": {
+            "type": "object",
+            "properties": {
+              "tool": {
+                "type": "string",
+                "enum": [
+                  "search_tls_article",
+                  "read_blog_certificate"
+                ]
+              }
+            },
+            "required": [
+              "tool"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "output": {
+          "role": "assistant",
+          "content": "{\"tool\": \"read_blog_certificate\"}"
+        },
+        "usage": {
+          "input": 120,
+          "output": 9,
+          "total": 129
+        }
+      },
+      {
+        "type": "TOOL",
+        "name": "read_blog_certificate",
+        "id": "3771f46857f08024",
+        "parentObservationId": "eed97500880a1987",
+        "input": {
+          "host": "blog.hae02y.me"
+        },
+        "output": {
+          "host": "blog.hae02y.me",
+          "observed_at": "2026-12-07T06:08:01.037324+00:00",
+          "dns_names": [
+            "blog.hae02y.me"
+          ]
+        }
+      },
+      {
+        "type": "GENERATION",
+        "name": "answer-from-tool",
+        "id": "698a8cfe496115bf",
+        "parentObservationId": "eed97500880a1987",
+        "input": {
+          "model": "qwen3:1.7b",
+          "messages": [
+            {
+              "role": "system",
+              "content": "제공된 조회 결과에 근거해 한국어 한 문장으로 답하세요."
+            },
+            {
+              "role": "user",
+              "content": "인증서의 DNS 이름이 *.example.com 하나뿐이면 example.com에도 유효한가요?\n조회 결과\n{\"host\": \"blog.hae02y.me\", \"observed_at\": \"2026-12-07T06:08:01.037324+00:00\", \"dns_names\": [\"blog.hae02y.me\"]}"
+            }
+          ],
+          "stream": false,
+          "think": false,
+          "options": {
+            "temperature": 0,
+            "num_thread": 2,
+            "num_predict": 128
+          }
+        },
+        "output": {
+          "role": "assistant",
+          "content": "예, 인증서의 DNS 이름이 *.example.com 하나뿐이라도 example.com에도 유효한 것입니다."
+        },
+        "usage": {
+          "input": 133,
+          "output": 27,
+          "total": 160
+        }
+      }
+    ]
+  },
+  {
+    "trace_id": "1b432cee2b107d113bdfb5bfc9752d27",
+    "root_id": "accc245217513036",
+    "selection": "schema",
+    "question": "지금 blog.hae02y.me 서버 인증서의 DNS 이름은 무엇인가요?",
+    "result": {
+      "status": "answered",
+      "tool": "read_blog_certificate",
+      "answer": "blog.hae02y.me"
+    },
+    "observations": [
+      {
+        "type": "GENERATION",
+        "name": "choose-tool",
+        "id": "e6b47646b5db12cd",
+        "parentObservationId": "accc245217513036",
+        "input": {
+          "model": "qwen3:1.7b",
+          "messages": [
+            {
+              "role": "system",
+              "content": "질문에 알맞은 도구를 하나 골라 tool 필드에 이름을 쓰세요. 도구 설명:\n{\"search_tls_article\": \"Find the wildcard DNS matching rule in the blog article using the user's original question.\", \"read_blog_certificate\": \"Read the current certificate DNS names presented by blog.hae02y.me.\"}"
+            },
+            {
+              "role": "user",
+              "content": "지금 blog.hae02y.me 서버 인증서의 DNS 이름은 무엇인가요?"
+            }
+          ],
+          "stream": false,
+          "think": false,
+          "options": {
+            "temperature": 0,
+            "num_thread": 2,
+            "num_predict": 128
+          },
+          "format": {
+            "type": "object",
+            "properties": {
+              "tool": {
+                "type": "string",
+                "enum": [
+                  "search_tls_article",
+                  "read_blog_certificate"
+                ]
+              }
+            },
+            "required": [
+              "tool"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "output": {
+          "role": "assistant",
+          "content": "{\"tool\": \"read_blog_certificate\"}"
+        },
+        "usage": {
+          "input": 118,
+          "output": 9,
+          "total": 127
+        }
+      },
+      {
+        "type": "TOOL",
+        "name": "read_blog_certificate",
+        "id": "da94a53fe17aa04e",
+        "parentObservationId": "accc245217513036",
+        "input": {
+          "host": "blog.hae02y.me"
+        },
+        "output": {
+          "host": "blog.hae02y.me",
+          "observed_at": "2026-12-07T06:08:04.950104+00:00",
+          "dns_names": [
+            "blog.hae02y.me"
+          ]
+        }
+      },
+      {
+        "type": "GENERATION",
+        "name": "answer-from-tool",
+        "id": "1571b23f6ae6fbbe",
+        "parentObservationId": "accc245217513036",
+        "input": {
+          "model": "qwen3:1.7b",
+          "messages": [
+            {
+              "role": "system",
+              "content": "제공된 조회 결과에 근거해 한국어 한 문장으로 답하세요."
+            },
+            {
+              "role": "user",
+              "content": "지금 blog.hae02y.me 서버 인증서의 DNS 이름은 무엇인가요?\n조회 결과\n{\"host\": \"blog.hae02y.me\", \"observed_at\": \"2026-12-07T06:08:04.950104+00:00\", \"dns_names\": [\"blog.hae02y.me\"]}"
+            }
+          ],
+          "stream": false,
+          "think": false,
+          "options": {
+            "temperature": 0,
+            "num_thread": 2,
+            "num_predict": 128
+          }
+        },
+        "output": {
+          "role": "assistant",
+          "content": "blog.hae02y.me"
+        },
+        "usage": {
+          "input": 131,
+          "output": 8,
+          "total": 139
+        }
+      }
+    ]
+  },
+  {
+    "trace_id": "47cde21b573d50213ed903e13cc0d635",
+    "root_id": "fa6e66866ef28d54",
+    "selection": "schema",
+    "question": "블로그의 TLS 글에서 근거를 찾아 답해 주세요. 인증서의 DNS 이름이 *.example.com 하나뿐이면 example.com에도 유효한가요?",
+    "result": {
+      "status": "answered",
+      "tool": "search_tls_article",
+      "answer": "인증서의 DNS 이름이 `*.example.com` 하나뿐이라면 `example.com`에도 유효한 것은 아니며, `*.example.com`만 유효한 경우는 `example.com`에도 유효할 수 있습니다."
+    },
+    "observations": [
+      {
+        "type": "GENERATION",
+        "name": "choose-tool",
+        "id": "fdfe0d7df0679b38",
+        "parentObservationId": "fa6e66866ef28d54",
+        "input": {
+          "model": "qwen3:1.7b",
+          "messages": [
+            {
+              "role": "system",
+              "content": "질문에 알맞은 도구를 하나 골라 tool 필드에 이름을 쓰세요. 도구 설명:\n{\"search_tls_article\": \"Find the wildcard DNS matching rule in the blog article using the user's original question.\", \"read_blog_certificate\": \"Read the current certificate DNS names presented by blog.hae02y.me.\"}"
+            },
+            {
+              "role": "user",
+              "content": "블로그의 TLS 글에서 근거를 찾아 답해 주세요. 인증서의 DNS 이름이 *.example.com 하나뿐이면 example.com에도 유효한가요?"
+            }
+          ],
+          "stream": false,
+          "think": false,
+          "options": {
+            "temperature": 0,
+            "num_thread": 2,
+            "num_predict": 128
+          },
+          "format": {
+            "type": "object",
+            "properties": {
+              "tool": {
+                "type": "string",
+                "enum": [
+                  "search_tls_article",
+                  "read_blog_certificate"
+                ]
+              }
+            },
+            "required": [
+              "tool"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "output": {
+          "role": "assistant",
+          "content": "{\"tool\": \"search_tls_article\"}"
+        },
+        "usage": {
+          "input": 136,
+          "output": 9,
+          "total": 145
+        }
+      },
+      {
+        "type": "TOOL",
+        "name": "search_tls_article",
+        "id": "13c421b96673fbb7",
+        "parentObservationId": "fa6e66866ef28d54",
+        "input": {
+          "question": "블로그의 TLS 글에서 근거를 찾아 답해 주세요. 인증서의 DNS 이름이 *.example.com 하나뿐이면 example.com에도 유효한가요?"
+        },
+        "output": [
+          {
+            "id": "569056b02fa1",
+            "text": "| 인증서 SAN | `example.com` | `www.example.com` | `a.b.example.com` |\n| --- | --- | --- | --- |\n| `example.com` | 가능 | 불가 | 불가 |\n| `*.example.com` | 불가 | 가능 | 불가 |\n| `example.com`, `*.example.com` | 가능 | 가능 | 불가 |",
+            "score": 0.12121212121212122
+          }
+        ]
+      },
+      {
+        "type": "GENERATION",
+        "name": "answer-from-tool",
+        "id": "d04ad565e321199c",
+        "parentObservationId": "fa6e66866ef28d54",
+        "input": {
+          "model": "qwen3:1.7b",
+          "messages": [
+            {
+              "role": "system",
+              "content": "제공된 조회 결과에 근거해 한국어 한 문장으로 답하세요."
+            },
+            {
+              "role": "user",
+              "content": "블로그의 TLS 글에서 근거를 찾아 답해 주세요. 인증서의 DNS 이름이 *.example.com 하나뿐이면 example.com에도 유효한가요?\n조회 결과\n[{\"id\": \"569056b02fa1\", \"text\": \"| 인증서 SAN | `example.com` | `www.example.com` | `a.b.example.com` |\\n| --- | --- | --- | --- |\\n| `example.com` | 가능 | 불가 | 불가 |\\n| `*.example.com` | 불가 | 가능 | 불가 |\\n| `example.com`, `*.example.com` | 가능 | 가능 | 불가 |\", \"score\": 0.12121212121212122}]"
+            }
+          ],
+          "stream": false,
+          "think": false,
+          "options": {
+            "temperature": 0,
+            "num_thread": 2,
+            "num_predict": 128
+          }
+        },
+        "output": {
+          "role": "assistant",
+          "content": "인증서의 DNS 이름이 `*.example.com` 하나뿐이라면 `example.com`에도 유효한 것은 아니며, `*.example.com`만 유효한 경우는 `example.com`에도 유효할 수 있습니다."
+        },
+        "usage": {
+          "input": 214,
+          "output": 57,
+          "total": 271
+        }
+      }
+    ]
+  }
+]

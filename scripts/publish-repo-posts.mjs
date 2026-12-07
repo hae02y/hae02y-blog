@@ -15,6 +15,7 @@ const directories = [
   '2026-12-03-langfuse-first-llm-trace',
   '2026-12-06-langfuse-rag-context',
   '2026-12-06-langfuse-certificate-workflow',
+  '2026-12-07-langfuse-agent-tool-choice',
 ];
 
 function resolveImages(content, directory) {
@@ -116,6 +117,22 @@ if (!process.env.DATABASE_URL) {
       await client.query('ROLLBACK');
       throw error;
     }
+
+    // Replace only the old preview sentence in volume three on the first publication.
+    const linked = await client.query(
+      `WITH claimed AS (
+         INSERT INTO repo_post_publications (slug) VALUES ($1)
+         ON CONFLICT DO NOTHING RETURNING slug
+       )
+       UPDATE posts SET content = replace(content, $2, $3), updated_at = now()
+       WHERE type = 'blog' AND slug = $4 AND EXISTS (SELECT 1 FROM claimed)
+         AND cardinality(string_to_array(content, $2)) = 2`,
+      ['langfuse-series:volume-4-link',
+       '다음 편에서는 **어떤 도구가 필요한지 모델이 선택하게 하면, 앱에는 어떤 결정이 남는가**를 살펴본다.',
+       '[마지막 4편에서는 같은 모델에 두 도구를 주고, 질문에 따라 어떤 호출을 제안했는지 확인한다.](/blog/langfuse-agent-tool-choice/)',
+       'langfuse-certificate-workflow'],
+    );
+    if (linked.rowCount) console.log('publish-repo-posts: langfuse volume 4 link applied');
 
     // Add the requested illustration once without replacing later editor changes.
     const directory = '2026-11-16-local-rag-ollama';
