@@ -1,11 +1,11 @@
 import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
+import { getSeriesBySlug } from '@/lib/series';
 import { getPostBySlug, getPostLinks } from '@/lib/posts';
 import BlogPostContent from '@/components/blog/BlogPostContent';
 import { siteConfig } from '@/config/site';
 import { absoluteUrl, articleAuthors, articleImages, serializeJsonLd } from '@/lib/seo';
-import type { Metadata } from 'next';
 import './brunch.css';
-
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
@@ -50,7 +50,7 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
   const post = await getPostBySlug(slug);
   if (!post) notFound();
 
-  const { navigation, relatedPosts } = await getPostLinks(post);
+  const [{ navigation, relatedPosts }, series] = await Promise.all([getPostLinks(post), post.seriesSlug ? getSeriesBySlug(post.seriesSlug) : undefined]);
   const url = absoluteUrl(`/blog/${post.slug}/`);
   const image = articleImages(post.image, post.content, post.title)[0].url;
   const jsonLd = {
@@ -81,7 +81,7 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
-      <BlogPostContent post={post} navigation={navigation} relatedPosts={relatedPosts} />
+      <BlogPostContent post={post} navigation={navigation} relatedPosts={relatedPosts} series={series} />
     </>
   );
 }

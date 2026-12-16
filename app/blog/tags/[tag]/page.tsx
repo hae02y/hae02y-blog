@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
+import SeriesBadge from '@/components/blog/SeriesBadge';
 import { getPostsByTag } from '@/lib/posts';
 import { createPageMetadata } from '@/lib/seo';
-import type { Metadata } from 'next';
-
 export const dynamic = 'force-dynamic';
 
 export function generateMetadata({ params }: { params: { tag: string } }): Metadata {
@@ -64,10 +64,11 @@ export default async function BlogTagPostsPage({ params }: { params: { tag: stri
                 </Link>
                 <Link
                   className="inline-flex items-center gap-2 border-2 border-black dark:border-white bg-white dark:bg-black px-4 py-2 font-mono text-xs uppercase tracking-[0.2em] text-black dark:text-white brutal-shadow hover:-translate-y-1 transition-transform"
-                  href="/blog/tags/"
+                  href="/blog/series/"
                 >
-                  All Tags <span className="text-base">↗</span>
+                  시리즈 <span className="text-base">↗</span>
                 </Link>
+                <Link href="/blog/tags/" className="text-sm font-semibold underline underline-offset-4 text-black dark:text-white">태그 ↗</Link>
                 </div>
               </div>
             </div>
@@ -80,6 +81,7 @@ export default async function BlogTagPostsPage({ params }: { params: { tag: stri
                 className="group border-2 border-black dark:border-white bg-white dark:bg-black brutal-shadow px-5 py-6 md:px-6 md:py-7 flex flex-col md:flex-row gap-4 md:gap-8 transition-transform duration-200 hover:-translate-y-1 hover:-rotate-1"
               >
                 <div className="flex-1 min-w-0">
+                  <SeriesBadge seriesSlug={post.seriesSlug} postSlug={post.slug} />
                   <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.3em] text-black/70 dark:text-white/70">
                     <span>0{index + 1}</span>
                     <span>•</span>

@@ -38,6 +38,13 @@ export type NewBookRow = typeof books.$inferInsert;
  * 블로그 글 + 에세이 통합 테이블. type으로 구분('blog' | 'essay').
  * URL은 blog → /blog/<slug>, essay → /Insight/<slug>.
  */
+export const series = pgTable('series', {
+  slug: text('slug').primaryKey(),
+  title: text('title').notNull(),
+  description: text('description').notNull().default(''),
+});
+export type SeriesRow = typeof series.$inferSelect;
+
 export const posts = pgTable(
   'posts',
   {
@@ -52,12 +59,15 @@ export const posts = pgTable(
     heroImage: text('hero_image'),
     date: text('date'), // YYYY-MM-DD
     comments: boolean('comments').notNull().default(true),
+    seriesSlug: text('series_slug').references(() => series.slug),
+    seriesOrder: integer('series_order'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   table => ({
     typeSlugIdx: uniqueIndex('posts_type_slug_idx').on(table.type, table.slug),
     typeDateIdx: index('posts_type_date_idx').on(table.type, table.date),
+    seriesOrderIdx: uniqueIndex('posts_series_order_idx').on(table.seriesSlug, table.seriesOrder),
   }),
 );
 

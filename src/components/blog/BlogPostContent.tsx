@@ -1,19 +1,21 @@
 import Link from 'next/link';
+import type { BlogSeries } from '@/lib/series';
 import type { BlogPost, RelatedPost, BlogPostNavigation } from '@/lib/posts';
-import ArticleByline from './ArticleByline';
 import { MarkdownRenderer } from '@/lib/markdown-renderer';
 import Comments from '@/components/Comments';
-import ReadingProgress from './ReadingProgress';
 import { siteConfig } from '@/config/site';
-
+import { SeriesContents, SeriesNextPrevious } from './SeriesNavigation';
+import ArticleByline from './ArticleByline';
+import ReadingProgress from './ReadingProgress';
 interface BlogPostContentProps {
   post: BlogPost;
   dirName?: string;
+  series?: BlogSeries;
   navigation: BlogPostNavigation;
   relatedPosts: RelatedPost[];
 }
 
-export default function BlogPostContent({ post, dirName, navigation, relatedPosts }: BlogPostContentProps) {
+export default function BlogPostContent({ post, dirName, navigation, relatedPosts, series }: BlogPostContentProps) {
   const dateFormatter = new Intl.DateTimeFormat('ko-KR', {
     year: 'numeric',
     month: 'long',
@@ -50,12 +52,16 @@ export default function BlogPostContent({ post, dirName, navigation, relatedPost
 
         <div className="brunch-divider"><span /></div>
 
+        {series && <SeriesContents series={series} currentSlug={post.slug} />}
+
         <div className="brunch-reading-layout">
           <MarkdownRenderer articleLayout content={post.content} dirName={dirName} />
         </div>
 
         <footer className="brunch-footer">
           <div className="brunch-divider"><span /></div>
+
+          {series && <SeriesNextPrevious series={series} currentSlug={post.slug} />}
 
           {relatedPosts.length > 0 && (
             <section className="brunch-related" aria-labelledby="related-posts-title">
@@ -77,7 +83,7 @@ export default function BlogPostContent({ post, dirName, navigation, relatedPost
             </section>
           )}
 
-          {(navigation.previous || navigation.next) && (
+          {!series && (navigation.previous || navigation.next) && (
             <nav className="brunch-post-nav" aria-label="이전 다음 글">
               {navigation.previous ? (
                 <Link href={`/blog/${navigation.previous.slug}/`} className="brunch-post-nav-card brunch-post-nav-prev">

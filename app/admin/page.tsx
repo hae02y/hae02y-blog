@@ -25,6 +25,7 @@ export default async function AdminHome() {
     { href: '/admin/posts?type=blog', label: '기술 글 (블로그)', count: c.blog },
     { href: '/admin/posts?type=essay', label: '에세이', count: c.essay },
     { href: '/Insight/books/admin', label: '서재 (책)', count: c.books },
+    { href: '/admin/series', label: '시리즈', count: '→' },
     { href: '/admin/apps', label: '앱', count: c.apps },
   ];
 

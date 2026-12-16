@@ -1,9 +1,11 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
+import SeriesShelf from '@/components/blog/SeriesShelf';
+import { getPublicSeries } from '@/lib/series';
+import SeriesBadge from '@/components/blog/SeriesBadge';
 import { getPaginatedPosts } from '@/lib/posts';
 import BlogPaginator from '@/components/blog/BlogPaginator';
 import { createPageMetadata } from '@/lib/seo';
-import type { Metadata } from 'next';
-
 export const metadata: Metadata = createPageMetadata({
   title: 'TECH',
   socialTitle: 'TECH | Hae02y Devlog',
@@ -14,7 +16,7 @@ export const metadata: Metadata = createPageMetadata({
 export const dynamic = 'force-dynamic';
 
 export default async function BlogListPage() {
-  const { posts, totalPages, currentPage } = await getPaginatedPosts(1);
+  const [{ posts, totalPages, currentPage }, series] = await Promise.all([getPaginatedPosts(1), getPublicSeries()]);
 
   const dateFormatter = new Intl.DateTimeFormat('ko-KR', {
     year: 'numeric',
@@ -45,14 +47,17 @@ export default async function BlogListPage() {
                 </div>
                 <Link
                   className="inline-flex items-center gap-2 border-2 border-black dark:border-white bg-white dark:bg-black px-4 py-2 font-mono text-xs uppercase tracking-[0.2em] text-black dark:text-white brutal-shadow hover:-translate-y-1 transition-transform"
-                  href="/blog/tags/"
+                  href="/blog/series/"
                 >
-                  All Tags
+                  시리즈
                   <span className="text-base">↗</span>
                 </Link>
+                <Link href="/blog/tags/" className="text-sm font-semibold underline underline-offset-4 text-black dark:text-white">태그 ↗</Link>
               </div>
             </div>
           </section>
+
+          <SeriesShelf series={series.slice(0, 2)} compact />
 
           {/* Posts */}
           <div className="mt-6 flex flex-col gap-6">
@@ -62,6 +67,7 @@ export default async function BlogListPage() {
                 className="group border-2 border-black dark:border-white bg-white dark:bg-black brutal-shadow px-5 py-6 md:px-6 md:py-7 flex flex-col md:flex-row gap-4 md:gap-8 transition-transform duration-200 hover:-translate-y-1 hover:-rotate-1"
               >
                 <div className="flex-1 min-w-0">
+                  <SeriesBadge seriesSlug={post.seriesSlug} postSlug={post.slug} />
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="border-2 border-black dark:border-white bg-black text-white dark:bg-white dark:text-black px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.15em]">
                       {dateFormatter.format(new Date(post.date))}

@@ -46,7 +46,8 @@ export default function ImageUploadField({ name, label, defaultValue, placeholde
         )}
         <div className="min-w-0 flex-1">
           <input
-            type="url"
+            type="text"
+            inputMode="url"
             name={name}
             value={url}
             onChange={e => setUrl(e.target.value)}

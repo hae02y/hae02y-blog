@@ -2,7 +2,7 @@
 
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, ne } from 'drizzle-orm';
 import { getDb, schema } from '@/db';
 import type { PostRow } from '@/db/schema';
 import { isAdmin, startAdminSession, endAdminSession, verifyPassword } from '@/lib/books-admin';
@@ -63,9 +63,13 @@ function deriveDescription(content: string): string | null {
 
 function parseForm(formData: FormData) {
   const content = String(formData.get('content') ?? '');
+  const type = normalizeType(formData.get('type'));
+  const seriesSlug = type === 'blog' ? String(formData.get('seriesSlug') ?? '').trim() || null : null;
   const description = String(formData.get('description') ?? '').trim() || deriveDescription(content);
   return {
-    type: normalizeType(formData.get('type')),
+    type,
+    seriesSlug,
+    seriesOrder: seriesSlug ? Number(formData.get('seriesOrder')) : null,
     title: String(formData.get('title') ?? '').trim(),
     description,
     tags: parseList(formData.get('tags')),
@@ -75,6 +79,26 @@ function parseForm(formData: FormData) {
     comments: formData.get('comments') != null,
     content: String(formData.get('content') ?? ''),
   };
+}
+
+async function validSeries(data: ReturnType<typeof parseForm>, slug?: string) {
+  if (!data.seriesSlug) return true;
+  if (!Number.isSafeInteger(data.seriesOrder) || !data.seriesOrder || data.seriesOrder < 1 || data.seriesOrder > 1000000) return false;
+  const [series, occupied] = await Promise.all([
+    getDb().select({ slug: schema.series.slug }).from(schema.series).where(eq(schema.series.slug, data.seriesSlug)).limit(1),
+    getDb().select({ slug: schema.posts.slug }).from(schema.posts).where(and(
+      eq(schema.posts.seriesSlug, data.seriesSlug), eq(schema.posts.seriesOrder, data.seriesOrder),
+      slug ? ne(schema.posts.slug, slug) : undefined,
+    )).limit(1),
+  ]);
+  return series.length > 0 && occupied.length === 0;
+}
+
+function isSeriesConstraint(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const e = error as { code?: string; constraint?: string; cause?: unknown };
+  return (e.code === '23505' && e.constraint === 'posts_series_order_idx') ||
+    (e.code === '23503' && e.constraint === 'posts_series_slug_fkey') || Boolean(e.cause && isSeriesConstraint(e.cause));
 }
 
 function requireAdmin() {
@@ -94,27 +118,43 @@ export async function adminLogoutAction(): Promise<void> {
   redirect('/');
 }
 
-export async function createPostAction(formData: FormData): Promise<void> {
+export async function createPostAction(formData: FormData): Promise<{ error: string } | void> {
   requireAdmin();
   const data = parseForm(formData);
-  if (!data.title) redirect(`${ADMIN}/posts/new?type=${data.type}&error=title`);
+  if (!data.title) return { error: 'title' };
+  if (!await validSeries(data)) return { error: 'series' };
 
   const slug = await uniqueSlug(data.type, data.title, String(formData.get('slug') ?? ''));
-  await getDb().insert(schema.posts).values({ ...data, slug });
+  try {
+    await getDb().insert(schema.posts).values({ ...data, slug });
+  } catch (error) {
+    if (isSeriesConstraint(error)) return { error: 'series' };
+    throw error;
+  }
+  revalidatePath('/blog', 'layout');
+  revalidatePath('/sitemap.xml');
 
   revalidatePath(data.type === 'blog' ? '/blog' : '/Insight');
   redirect(`${ADMIN}/posts?type=${data.type}`);
 }
 
-export async function updatePostAction(type: string, slug: string, formData: FormData): Promise<void> {
+export async function updatePostAction(type: string, slug: string, formData: FormData): Promise<{ error: string } | void> {
   requireAdmin();
   const data = parseForm(formData);
-  if (!data.title) redirect(`${ADMIN}/posts/edit/${type}/${encodeURIComponent(slug)}?error=title`);
+  if (!data.title) return { error: 'title' };
+  if (!await validSeries(data, slug)) return { error: 'series' };
 
-  await getDb()
-    .update(schema.posts)
-    .set({ ...data, updatedAt: new Date() })
-    .where(and(eq(schema.posts.type, type), eq(schema.posts.slug, slug)));
+  try {
+    await getDb()
+      .update(schema.posts)
+      .set({ ...data, updatedAt: new Date() })
+      .where(and(eq(schema.posts.type, type), eq(schema.posts.slug, slug)));
+  } catch (error) {
+    if (isSeriesConstraint(error)) return { error: 'series' };
+    throw error;
+  }
+  revalidatePath('/blog', 'layout');
+  revalidatePath('/sitemap.xml');
 
   revalidatePath(type === 'blog' ? '/blog' : '/Insight');
   revalidatePath(type === 'blog' ? `/blog/${encodeURIComponent(slug)}` : `/Insight/${encodeURIComponent(slug)}`);
@@ -124,6 +164,8 @@ export async function updatePostAction(type: string, slug: string, formData: For
 export async function deletePostAction(type: string, slug: string): Promise<void> {
   requireAdmin();
   await getDb().delete(schema.posts).where(and(eq(schema.posts.type, type), eq(schema.posts.slug, slug)));
+  revalidatePath('/blog', 'layout');
+  revalidatePath('/sitemap.xml');
   revalidatePath(type === 'blog' ? '/blog' : '/Insight');
   redirect(`${ADMIN}/posts?type=${type}`);
 }

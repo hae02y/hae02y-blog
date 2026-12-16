@@ -1,24 +1,42 @@
-import type { PostRow } from '@/db/schema';
+'use client';
+
+import { useFormState, useFormStatus } from 'react-dom';
+import Link from 'next/link';
+import type { PostRow, SeriesRow } from '@/db/schema';
 import MarkdownEditor from './MarkdownEditor';
 import ImageUploadField from './ImageUploadField';
 
 interface PostFormProps {
-  action: (formData: FormData) => Promise<void>;
+  action: (formData: FormData) => Promise<{ error: string } | void>;
   type: 'blog' | 'essay';
   defaults?: Partial<PostRow>;
   submitLabel: string;
   isNew?: boolean;
+  series?: SeriesRow[];
+  error?: string;
 }
 
 const labelCls = 'block text-xs font-medium uppercase tracking-[0.15em] text-black/50 dark:text-white/50';
 const inputCls =
   'mt-1.5 w-full rounded-xl border border-black/15 bg-white/70 px-3.5 py-2.5 text-sm text-black outline-none transition focus:border-black/40 dark:border-white/15 dark:bg-white/[0.05] dark:text-white dark:focus:border-white/40';
 
-export default function PostForm({ action, type, defaults, submitLabel, isNew }: PostFormProps) {
+export default function PostForm({ action, type, defaults, submitLabel, isNew, series = [], error }: PostFormProps) {
   const d = defaults ?? {};
+  const [state, submit] = useFormState<{ error?: string }, FormData>(async (_previous: { error?: string }, data: FormData) => (await action(data)) ?? {}, {});
+  const formError = state.error ?? error;
   return (
-    <form action={action} className="space-y-5">
+    <form action={submit} className="space-y-5">
       <input type="hidden" name="type" value={type} />
+      {formError && <p role="alert" className="rounded-lg border border-red-500 p-4 text-sm">{formError === 'series' ? '시리즈를 선택했다면 사용하지 않은 순서(1~1000000)를 입력해 주세요. 시리즈 관리에서 기존 순서를 확인할 수 있습니다.' : '제목을 입력해 주세요.'}</p>}
+      {type === 'blog' && <fieldset className="rounded-xl border border-black/20 bg-[#f5f6ed] p-4 dark:border-white/20 dark:bg-[#20241a]">
+        <legend className="px-2 text-sm font-semibold">시리즈</legend>
+        <div className="grid gap-4 sm:grid-cols-[1fr_140px]">
+          <div><label htmlFor="seriesSlug" className={labelCls}>소속 시리즈</label><select id="seriesSlug" name="seriesSlug" defaultValue={d.seriesSlug ?? ''} className={inputCls}><option value="">시리즈 없음</option>{series.map(item => <option key={item.slug} value={item.slug}>{item.title}</option>)}</select></div>
+          <div><label htmlFor="seriesOrder" className={labelCls}>정렬 순서</label><input id="seriesOrder" name="seriesOrder" type="number" min={1} max={1000000} step={1} defaultValue={d.seriesOrder ?? ''} className={inputCls} /></div>
+        </div>
+        <p className="mt-3 text-xs leading-relaxed text-black/60 dark:text-white/65">작은 순서부터 표시합니다. 중간 삽입을 위해 10, 20처럼 간격을 둘 수 있습니다. 독자에게는 공개된 글 기준으로 1편부터 표시됩니다.</p>
+        <Link href="/admin/series/" target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-xs underline">시리즈 만들기·순서 확인 ↗</Link>
+      </fieldset>}
 
       <div>
         <label htmlFor="title" className={labelCls}>제목 *</label>
@@ -73,13 +91,16 @@ export default function PostForm({ action, type, defaults, submitLabel, isNew }:
       </div>
 
       <div className="flex items-center gap-3 pt-2">
-        <button type="submit" className="rounded-full bg-black px-6 py-2.5 text-sm font-medium text-white transition hover:opacity-85 dark:bg-white dark:text-black">
-          {submitLabel}
-        </button>
+        <SubmitButton label={submitLabel} />
         <a href={`/admin/posts?type=${type}`} className="text-sm text-black/50 transition hover:text-black dark:text-white/50 dark:hover:text-white">
           취소
         </a>
       </div>
     </form>
   );
+}
+
+function SubmitButton({ label }: { label: string }) {
+  const { pending } = useFormStatus();
+  return <button type="submit" disabled={pending} className="rounded-full bg-black px-6 py-2.5 text-sm font-medium text-white transition hover:opacity-85 disabled:opacity-50 dark:bg-white dark:text-black">{pending ? '저장 중…' : label}</button>;
 }

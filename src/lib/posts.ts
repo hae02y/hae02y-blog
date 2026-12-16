@@ -19,6 +19,8 @@ export type BlogPost = {
   content: string;
   readingTime: number;
   comments?: boolean;
+  seriesSlug?: string | null;
+  seriesOrder?: number | null;
   image?: string;
 };
 export type BlogPostMeta = Omit<BlogPost, 'content'>;
@@ -47,6 +49,8 @@ function rowToBlogPost(row: PostRow): BlogPost {
     content: row.content ?? '',
     readingTime: rt(row.content ?? ''),
     comments: row.comments,
+    seriesSlug: row.seriesSlug,
+    seriesOrder: row.seriesOrder,
     image: row.heroImage ?? undefined,
   };
 }
