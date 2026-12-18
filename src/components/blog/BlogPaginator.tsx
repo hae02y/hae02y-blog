@@ -21,18 +21,19 @@ export default function BlogPaginator({ totalPages, currentPage }: BlogPaginator
   const toPageLink = (page: number) => (page === 1 ? '/blog/' : `/blog/page/${page}/`);
 
   return (
-    <nav className="flex justify-center gap-2 flex-wrap">
+    <nav aria-label="페이지 이동" className="flex justify-center gap-2 flex-wrap">
       {pagesToShow.map(page => {
         const isActive = page === currentPage;
         return (
           <Link
             key={page}
             href={toPageLink(page)}
+            aria-current={isActive ? 'page' : undefined}
             className={cn(
-              'border-2 border-black dark:border-white px-3 py-1 font-mono text-xs uppercase tracking-[0.2em] transition-transform',
+              'min-w-9 border border-solid px-3 py-1.5 text-center font-mono text-xs transition-colors',
               isActive
-                ? 'bg-black text-white dark:bg-white dark:text-black'
-                : 'bg-white text-black dark:bg-black dark:text-white hover:-translate-y-0.5',
+                ? 'border-black bg-black text-white dark:border-white dark:bg-white dark:text-black'
+                : 'border-black/20 text-black hover:border-black dark:border-white/25 dark:text-white dark:hover:border-white',
             )}
           >
             {page}

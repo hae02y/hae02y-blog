@@ -1,12 +1,11 @@
 import Link from 'next/link';
 import type { BlogSeries } from '@/lib/series';
 
-export default function SeriesShelf({ series, compact = false }: { series: BlogSeries[]; compact?: boolean }) {
+export default function SeriesShelf({ series }: { series: BlogSeries[] }) {
   return <section aria-labelledby="series-heading" className="my-8 text-black dark:text-white">
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div><p className="font-mono text-[10px] tracking-[0.2em] text-black/60 dark:text-white/60">READ IN ORDER</p>
         <h2 id="series-heading" className="mt-1 text-2xl font-bold">시리즈로 이어 읽기</h2></div>
-      {compact && <Link href="/blog/series/" className="text-sm font-semibold underline underline-offset-4">모든 시리즈 ↗</Link>}
     </div>
     <div className="grid gap-4 sm:grid-cols-2">
       {series.map((item, index) => <Link key={item.slug} href={`/blog/series/${item.slug}/`} className="group relative flex flex-col border-2 border-black bg-[#f0f0df] p-5 transition-transform hover:-translate-y-1 focus-visible:outline-offset-4 dark:border-white dark:bg-[#25291c]">
