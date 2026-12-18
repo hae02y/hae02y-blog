@@ -5,6 +5,7 @@ import SeriesBadge from '@/components/blog/SeriesBadge';
 import { getPaginatedPosts } from '@/lib/posts';
 import BlogPaginator from '@/components/blog/BlogPaginator';
 import { createPageMetadata } from '@/lib/seo';
+import SiteFooter from '@/components/SiteFooter';
 export const dynamic = 'force-dynamic';
 
 export function generateMetadata({ params }: { params: { page: string } }): Metadata {
@@ -124,7 +125,7 @@ export default async function BlogPageN({ params }: { params: { page: string } }
           </div>
         </div>
       </main>
-      <footer className="h-[60px]" />
+      <SiteFooter />
     </div>
   );
 }

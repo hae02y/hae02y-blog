@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { siteConfig } from '@/config/site';
 import type { BookDetail as BookDetailType } from '@/lib/books';
 import { MarkdownRenderer } from '@/lib/markdown-renderer';
+import SiteFooter from '@/components/SiteFooter';
 
 interface BookDetailProps {
   book: BookDetailType;
@@ -115,7 +116,7 @@ export default function BookDetail({ book }: BookDetailProps) {
           </Link>
         </footer>
       </main>
-      <div className="h-[72px]" />
+      <SiteFooter />
     </div>
   );
 }

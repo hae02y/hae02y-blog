@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getAllInsightPosts } from '@/lib/posts';
 import EssayTabs from '@/components/insight/EssayTabs';
 import { createPageMetadata } from '@/lib/seo';
+import SiteFooter from '@/components/SiteFooter';
 import type { Metadata } from 'next';
 
 const POSTS_PER_PAGE = 6;
@@ -134,7 +135,7 @@ export default async function InsightPage() {
           </nav>
         )}
       </main>
-      <footer className="h-[72px]" />
+      <SiteFooter />
     </div>
   );
 }

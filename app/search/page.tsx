@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import BlogSearch from '@/components/blog/BlogSearch';
 import { getBlogSearchDocuments } from '@/lib/posts';
+import SiteFooter from '@/components/SiteFooter';
 
 export const metadata: Metadata = {
   title: 'TECH 검색',
@@ -38,7 +39,7 @@ export default async function SearchPage() {
           </Suspense>
         </section>
       </main>
-      <footer className="h-[60px]" />
+      <SiteFooter />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getAllTags } from '@/lib/posts';
 import { createPageMetadata } from '@/lib/seo';
+import SiteFooter from '@/components/SiteFooter';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -102,7 +103,7 @@ export default async function BlogTagsListPage() {
           </div>
         </div>
       </main>
-      <footer className="h-[60px]" />
+      <SiteFooter />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import type { BlogPost, RelatedPost, BlogPostNavigation } from '@/lib/posts';
 import { MarkdownRenderer } from '@/lib/markdown-renderer';
 import Comments from '@/components/Comments';
 import { siteConfig } from '@/config/site';
+import SiteFooter from '@/components/SiteFooter';
 import { SeriesContents, SeriesNextPrevious } from './SeriesNavigation';
 import ArticleByline from './ArticleByline';
 import ReadingProgress from './ReadingProgress';
@@ -134,6 +135,7 @@ export default function BlogPostContent({ post, dirName, navigation, relatedPost
           )}
         </footer>
       </article>
+      <SiteFooter />
     </>
   );
 }

@@ -6,6 +6,7 @@ import SeriesBadge from '@/components/blog/SeriesBadge';
 import { getPaginatedPosts } from '@/lib/posts';
 import BlogPaginator from '@/components/blog/BlogPaginator';
 import { createPageMetadata } from '@/lib/seo';
+import SiteFooter from '@/components/SiteFooter';
 export const metadata: Metadata = createPageMetadata({
   title: 'TECH',
   socialTitle: 'TECH | Hae02y Devlog',
@@ -124,7 +125,7 @@ export default async function BlogListPage() {
           </div>
         </div>
       </main>
-      <footer className="h-[60px]" />
+      <SiteFooter />
     </div>
   );
 }

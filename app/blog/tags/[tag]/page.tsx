@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import SeriesBadge from '@/components/blog/SeriesBadge';
 import { getPostsByTag } from '@/lib/posts';
 import { createPageMetadata } from '@/lib/seo';
+import SiteFooter from '@/components/SiteFooter';
 export const dynamic = 'force-dynamic';
 
 export function generateMetadata({ params }: { params: { tag: string } }): Metadata {
@@ -112,7 +113,7 @@ export default async function BlogTagPostsPage({ params }: { params: { tag: stri
           </div>
         </div>
       </main>
-      <footer className="h-[60px]" />
+      <SiteFooter />
     </div>
   );
 }

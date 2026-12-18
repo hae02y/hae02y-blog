@@ -2,6 +2,7 @@ import { getAllBooks, getBooksByYear } from '@/lib/books';
 import BooksView from '@/components/insight/BooksView';
 import EssayTabs from '@/components/insight/EssayTabs';
 import { createPageMetadata } from '@/lib/seo';
+import SiteFooter from '@/components/SiteFooter';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = createPageMetadata({
@@ -33,7 +34,7 @@ export default async function BooksPage() {
           </a>
         </div>
       </main>
-      <footer className="h-[72px]" />
+      <SiteFooter />
     </div>
   );
 }

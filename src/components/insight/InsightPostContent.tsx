@@ -4,6 +4,7 @@ import type { DocPage } from '@/lib/docs';
 import { MarkdownRenderer } from '@/lib/markdown-renderer';
 import ReadingProgress from '@/components/blog/ReadingProgress';
 import { siteConfig } from '@/config/site';
+import SiteFooter from '@/components/SiteFooter';
 
 interface InsightPostContentProps {
   page: DocPage;
@@ -84,6 +85,7 @@ export default function InsightPostContent({ page, readingTime }: InsightPostCon
           </Link>
         </footer>
       </article>
+      <SiteFooter />
     </>
   );
 }
