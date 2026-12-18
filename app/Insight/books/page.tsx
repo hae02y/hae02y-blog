@@ -1,7 +1,6 @@
 import { getAllBooks, getBooksByYear } from '@/lib/books';
 import BooksView from '@/components/insight/BooksView';
 import EssayTabs from '@/components/insight/EssayTabs';
-import { siteConfig } from '@/config/site';
 import { createPageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 
@@ -26,11 +25,6 @@ export default async function BooksPage() {
         <BooksView
           books={books}
           booksByYear={booksByYear}
-          profile={{
-            handle: 'hae02y',
-            image: siteConfig.profile.image,
-            bio: '읽은 책과 그때의 생각을 오래 기억하기 위한 기록.',
-          }}
         />
 
         <div className="mt-12 text-center">
