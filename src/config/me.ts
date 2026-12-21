@@ -306,9 +306,10 @@ export const meConfig = {
     ] satisfies ResumeProject[],
     activities: [
       {
-        title: '블로그 활동',
+        title: '집필 활동',
         tags: [
           '블로그',
+          '집필',
         ],
         bulletGroups: [
           {
@@ -316,13 +317,19 @@ export const meConfig = {
             bullets: [
               'Next.js 기반 [기술 블로그](https://blog.hae02y.me/)를 직접 개발·운영하며 한국어·영어 소개, 기술 아티클·에세이와 앱 런처를 연결했습니다.',
               '누적 25만 방문의 [IT 기술 블로그](https://togll.tistory.com/)를 운영하고 있습니다.',
+            ],
+          },
+          {
+            title: '작가 활동',
+            bullets: [
+              '[처음 만나는 하네스 — 비개발자를 위한 AI 입문서](https://wikidocs.net/book/21451)를 서문과 16개 장으로 집필해 위키독스에 공개했습니다.',
               '[브런치스토리](https://brunch.co.kr/@hae02y) 작가로 활동하며, 일상과 생각을 글로 기록하고 있습니다.',
             ],
           },
         ],
       },
       {
-        title: '오픈소스 활동',
+        title: '오픈소스 기여',
         tags: [
           '오픈소스',
         ],
@@ -342,7 +349,13 @@ export const meConfig = {
         ],
         bulletGroups: [
           {
-            title: '스터디 참여',
+            title: 'AI 연구',
+            bullets: [
+              '한양대학교 인공지능 융합대학원 AI 스터디 참여',
+            ],
+          },
+          {
+            title: '개발',
             bullets: [
               '[베스텔라랩 개발자 스터디 참여](https://blog.hae02y.me/blog/makeblog2/) | 베스텔라랩 사내 개발자들 참여 인사이트 공유 및 주 1회 블로깅 피드백 진행',
               '[Java Algorithm 스터디 운영](https://github.com/hae02y/CS_Studdiinngg) | 백준, 프로그래머스 Java 언어 기반 알고리즘 문제 풀이 및 피드백 진행',
