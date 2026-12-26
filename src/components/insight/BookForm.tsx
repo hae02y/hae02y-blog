@@ -37,9 +37,13 @@ export default function BookForm({ action, defaults, submitLabel }: BookFormProp
       setTitle(current => current.trim() ? current : result.title);
       setAuthor(current => current.trim() ? current : result.author);
       setLines(result.lines);
-      setMessage(result.lines.length
-        ? '표지를 읽었어요. 저장 전에 제목과 저자를 확인해 주세요.'
-        : '글자를 찾지 못했어요. 제목과 저자를 직접 입력해 주세요.');
+      if (!result.lines.length) {
+        setMessage('글자를 찾지 못했어요. 제목과 저자를 직접 입력해 주세요.');
+      } else if (!result.title) {
+        setMessage('제목을 구분하기 어려워요. 아래에서 문구를 선택하거나 직접 입력해 주세요.');
+      } else {
+        setMessage('표지를 읽었어요. 제목 일부가 빠질 수 있으니 저장 전에 확인해 주세요.');
+      }
     } catch {
       setMessage('표지는 업로드했지만 글자를 읽지 못했어요. 직접 입력하거나 다시 올려 주세요.');
     } finally {
