@@ -7,7 +7,7 @@ interface ImageUploadFieldProps {
   label: string;
   defaultValue?: string;
   placeholder?: string;
-  prepareFile?: (file: File) => Promise<File>;
+  prepareFile?: (file: File) => Promise<{ upload: File; local: File }>;
   onUploaded?: (file: File) => Promise<void>;
   onBusyChange?: (busy: boolean) => void;
 }
@@ -24,9 +24,9 @@ export default function ImageUploadField({ name, label, defaultValue, placeholde
     setUploading(true);
     onBusyChange?.(true);
     try {
-      const image = prepareFile ? await prepareFile(file) : file;
+      const { upload, local } = prepareFile ? await prepareFile(file) : { upload: file, local: file };
       const fd = new FormData();
-      fd.append('file', image);
+      fd.append('file', upload);
       const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -34,7 +34,7 @@ export default function ImageUploadField({ name, label, defaultValue, placeholde
       }
       const { url: uploaded } = await res.json();
       setUrl(uploaded);
-      await onUploaded?.(image);
+      await onUploaded?.(local);
     } catch (e) {
       setError(e instanceof Error ? e.message : '업로드 실패');
     } finally {

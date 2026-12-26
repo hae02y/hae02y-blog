@@ -1,24 +1,45 @@
-export async function prepareCover(file: File): Promise<File> {
-  const bitmap = await createImageBitmap(file).catch(() => null);
-  if (!bitmap) {
-    throw new Error('사진을 열 수 없어요. JPG 또는 PNG로 다시 올려 주세요.');
-  }
-  const scale = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height));
+function resizedCanvas(bitmap: ImageBitmap, maxEdge: number) {
+  const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement('canvas');
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
   const ctx = canvas.getContext('2d');
-  if (!ctx) {
-    bitmap.close();
-    throw new Error('표지 사진을 변환하지 못했어요. 다른 사진을 선택해 주세요.');
-  }
+  if (!ctx) throw new Error('표지 사진을 변환하지 못했어요. 다른 사진을 선택해 주세요.');
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.9));
+  return canvas;
+}
+
+async function encode(canvas: HTMLCanvasElement, type: string, quality: number) {
+  const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, type, quality));
   if (!blob) throw new Error('사진을 변환하지 못했어요. 다른 사진을 선택해 주세요.');
-  return new File([blob], 'cover.jpg', { type: blob.type });
+  return blob;
+}
+
+async function publicCover(bitmap: ImageBitmap) {
+  const canvas = resizedCanvas(bitmap, 1280);
+  let blob = await encode(canvas, 'image/webp', 0.82);
+  // Browsers without WebP encoding can silently return a PNG.
+  const type = blob.type === 'image/webp' ? 'image/webp' : 'image/jpeg';
+  if (blob.type !== type) blob = await encode(canvas, type, 0.82);
+  if (blob.size > 300 * 1024) blob = await encode(canvas, type, 0.72);
+  if (blob.size > 300 * 1024) blob = await encode(resizedCanvas(bitmap, 960), type, 0.72);
+  if (blob.type !== type) throw new Error('표지 변환을 지원하지 않는 브라우저입니다.');
+  return new File([blob], type === 'image/webp' ? 'cover.webp' : 'cover.jpg', { type });
+}
+
+export async function prepareCover(file: File) {
+  const bitmap = await createImageBitmap(file).catch(() => null);
+  if (!bitmap) throw new Error('사진을 열 수 없어요. JPG 또는 PNG로 다시 올려 주세요.');
+  try {
+    // Keep OCR independent of the smaller image sent to public storage.
+    const ocr = await encode(resizedCanvas(bitmap, 1800), 'image/jpeg', 0.9);
+    const upload = await publicCover(bitmap);
+    return { upload, local: new File([ocr], 'scan.jpg', { type: ocr.type }) };
+  } finally {
+    bitmap.close();
+  }
 }
 
 type CoverLine = { text: string; height: number; confidence: number };
