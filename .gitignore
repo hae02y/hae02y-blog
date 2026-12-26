@@ -40,6 +40,7 @@ out/
 public/blog/
 public/Insight/
 public/books/
+public/book-ocr/
 public/sitemap.xml
 public/rss.xml
 public/atom.xml

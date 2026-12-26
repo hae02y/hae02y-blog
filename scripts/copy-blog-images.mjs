@@ -52,3 +52,15 @@ function copyImages({ name, sourceDir, publicDir }) {
 for (const source of SOURCES) {
   copyImages(source);
 }
+
+// Serve the OCR worker and models locally, loaded only on a cover scan.
+const ocrDir = path.join('public', 'book-ocr');
+fs.mkdirSync(ocrDir, { recursive: true });
+for (const asset of [
+  'tesseract.js/dist/worker.min.js',
+  'tesseract.js-core/tesseract-core-lstm.wasm.js',
+  'tesseract.js-core/tesseract-core-simd-lstm.wasm.js',
+  ...['kor', 'eng'].map(lang => `@tesseract.js-data/${lang}/4.0.0_best_int/${lang}.traineddata.gz`),
+]) {
+  fs.copyFileSync(path.join('node_modules', asset), path.join(ocrDir, path.basename(asset)));
+}

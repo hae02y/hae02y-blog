@@ -7,9 +7,12 @@ interface ImageUploadFieldProps {
   label: string;
   defaultValue?: string;
   placeholder?: string;
+  prepareFile?: (file: File) => Promise<File>;
+  onUploaded?: (file: File) => Promise<void>;
+  onBusyChange?: (busy: boolean) => void;
 }
 
-export default function ImageUploadField({ name, label, defaultValue, placeholder }: ImageUploadFieldProps) {
+export default function ImageUploadField({ name, label, defaultValue, placeholder, prepareFile, onUploaded, onBusyChange }: ImageUploadFieldProps) {
   const [url, setUrl] = useState(defaultValue ?? '');
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
@@ -19,9 +22,11 @@ export default function ImageUploadField({ name, label, defaultValue, placeholde
     if (!file) return;
     setError('');
     setUploading(true);
+    onBusyChange?.(true);
     try {
+      const image = prepareFile ? await prepareFile(file) : file;
       const fd = new FormData();
-      fd.append('file', file);
+      fd.append('file', image);
       const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -29,10 +34,12 @@ export default function ImageUploadField({ name, label, defaultValue, placeholde
       }
       const { url: uploaded } = await res.json();
       setUrl(uploaded);
+      await onUploaded?.(image);
     } catch (e) {
       setError(e instanceof Error ? e.message : '업로드 실패');
     } finally {
       setUploading(false);
+      onBusyChange?.(false);
       if (fileRef.current) fileRef.current.value = '';
     }
   }
@@ -49,6 +56,8 @@ export default function ImageUploadField({ name, label, defaultValue, placeholde
             type="text"
             inputMode="url"
             name={name}
+            aria-label={label}
+            readOnly={uploading}
             value={url}
             onChange={e => setUrl(e.target.value)}
             placeholder={placeholder}
@@ -61,7 +70,7 @@ export default function ImageUploadField({ name, label, defaultValue, placeholde
               disabled={uploading}
               className="rounded-md border border-black/10 bg-white px-2.5 py-1 text-xs font-medium text-black/70 transition hover:bg-black hover:text-white dark:border-white/15 dark:bg-white/[0.05] dark:text-white/70 dark:hover:bg-white dark:hover:text-black"
             >
-              {uploading ? '업로드 중…' : '파일 업로드'}
+              {uploading ? '처리 중…' : onUploaded ? '표지 촬영 또는 업로드' : '파일 업로드'}
             </button>
             {error && <span className="text-xs text-red-500">{error}</span>}
           </div>

@@ -45,7 +45,7 @@ function rowToMeta(row: Omit<BookRow, 'content'>): BookMeta {
     year: date ? date.slice(0, 4) : UNDATED,
     rating: row.rating ?? undefined,
     description: row.description || undefined,
-    status: normalizeStatus(row.status),
+    status: date ? 'finished' : normalizeStatus(row.status),
   };
 }
 

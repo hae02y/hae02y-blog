@@ -43,7 +43,7 @@ function parseForm(formData: FormData) {
   const cover = String(formData.get('cover') ?? '').trim();
   const link = String(formData.get('link') ?? '').trim();
   const readDate = String(formData.get('readDate') ?? '').trim();
-  const status = String(formData.get('status') ?? 'finished').trim() === 'reading' ? 'reading' : 'finished';
+  const status = !readDate && formData.get('status') === 'reading' ? 'reading' : 'finished';
   const description = String(formData.get('description') ?? '').trim();
   const content = String(formData.get('content') ?? '');
   const ratingRaw = String(formData.get('rating') ?? '').trim();
