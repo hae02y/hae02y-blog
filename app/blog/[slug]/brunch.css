@@ -107,7 +107,7 @@
 }
 
 .brunch-title {
-  font-family: 'Pretendard', sans-serif;
+  font-family: 'Pretendard Variable', sans-serif;
   font-size: 2.2rem;
   font-weight: 700;
   line-height: 1.35;
@@ -228,7 +228,7 @@
   max-width: 680px;
   margin: 0 auto;
   padding: 0 1.5rem 3rem;
-  font-family: 'Pretendard', sans-serif;
+  font-family: 'Pretendard Variable', sans-serif;
   font-size: 17px;
   line-height: 1.9;
   color: #333;
@@ -349,7 +349,7 @@
 
 /* Code — inline */
 .brunch-content .inline-code {
-  font-family: 'JetBrains Mono', 'SF Mono', Menlo, Monaco, Consolas, monospace !important;
+  font-family: 'JetBrains Mono Variable', 'SF Mono', Menlo, Monaco, Consolas, monospace !important;
   font-size: 0.85em !important;
   background: #f0f2f5 !important;
   padding: 0.2rem 0.45rem !important;
@@ -383,7 +383,7 @@
 }
 
 .code-light .code-block-lang {
-  font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+  font-family: 'JetBrains Mono Variable', 'SF Mono', Menlo, monospace;
   font-size: 0.7rem;
   color: #888;
   text-transform: uppercase;
@@ -391,7 +391,7 @@
 }
 
 .code-light .code-block-copy {
-  font-family: 'Pretendard', sans-serif;
+  font-family: 'Pretendard Variable', sans-serif;
   font-size: 0.72rem;
   color: #666;
   background: #fff;
@@ -415,7 +415,7 @@
 
 .code-light .code-block-toggle {
   display: block; width: 100%; padding: 0.5rem;
-  font-family: 'Pretendard', sans-serif; font-size: 0.75rem;
+  font-family: 'Pretendard Variable', sans-serif; font-size: 0.75rem;
   color: #888; background: #f0f2f5;
   border: none; border-top: 1px solid #e4e8ec;
   cursor: pointer; transition: color 0.15s; text-align: center;
@@ -445,7 +445,7 @@
 }
 
 .code-dark .code-block-lang {
-  font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+  font-family: 'JetBrains Mono Variable', 'SF Mono', Menlo, monospace;
   font-size: 0.7rem;
   color: #888;
   text-transform: uppercase;
@@ -453,7 +453,7 @@
 }
 
 .code-dark .code-block-copy {
-  font-family: 'Pretendard', sans-serif;
+  font-family: 'Pretendard Variable', sans-serif;
   font-size: 0.72rem;
   color: #888;
   background: none;
@@ -496,7 +496,7 @@
 
 .code-dark .code-block-toggle {
   display: block; width: 100%; padding: 0.5rem;
-  font-family: 'Pretendard', sans-serif; font-size: 0.75rem;
+  font-family: 'Pretendard Variable', sans-serif; font-size: 0.75rem;
   color: #888; background: #16161e;
   border: none; border-top: 1px solid #2a2a3a;
   cursor: pointer; transition: color 0.15s; text-align: center;
@@ -528,7 +528,7 @@
 }
 
 .code-block-body pre {
-  font-family: 'JetBrains Mono', 'SF Mono', Menlo, Monaco, Consolas, monospace !important;
+  font-family: 'JetBrains Mono Variable', 'SF Mono', Menlo, Monaco, Consolas, monospace !important;
   margin: 0 !important;
   border: none !important;
   border-radius: 0 !important;
@@ -538,7 +538,7 @@
 }
 
 .code-block-body code {
-  font-family: 'JetBrains Mono', 'SF Mono', Menlo, Monaco, Consolas, monospace !important;
+  font-family: 'JetBrains Mono Variable', 'SF Mono', Menlo, Monaco, Consolas, monospace !important;
   background: transparent !important;
   padding: 0 !important;
   color: inherit !important;
@@ -642,7 +642,15 @@
 }
 
 /* Lightbox */
-.lightbox-overlay {
+body:has(.lightbox-overlay[open]) { overflow: hidden; }
+
+.lightbox-overlay[open] {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
   position: fixed;
   inset: 0;
   z-index: 9999;
@@ -843,7 +851,7 @@
   border-radius: 20px;
   cursor: pointer;
   transition: all 0.2s;
-  font-family: 'Pretendard', sans-serif;
+  font-family: 'Pretendard Variable', sans-serif;
 }
 
 .brunch-back:hover {

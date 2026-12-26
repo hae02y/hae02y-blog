@@ -1,11 +1,9 @@
 import Link from 'next/link';
-import { getAllInsightPosts } from '@/lib/posts';
+import { getEssayPage } from '@/lib/posts';
 import EssayTabs from '@/components/insight/EssayTabs';
 import { createPageMetadata } from '@/lib/seo';
 import SiteFooter from '@/components/SiteFooter';
 import type { Metadata } from 'next';
-
-const POSTS_PER_PAGE = 6;
 
 export const metadata: Metadata = createPageMetadata({
   title: 'ESSAY',
@@ -17,10 +15,7 @@ export const metadata: Metadata = createPageMetadata({
 export const dynamic = 'force-dynamic';
 
 export default async function InsightPage() {
-  const allPosts = await getAllInsightPosts();
-  const [featuredPost, ...rest] = allPosts;
-  const posts = rest.slice(0, POSTS_PER_PAGE);
-  const totalPages = Math.ceil((allPosts.length - 1) / POSTS_PER_PAGE);
+  const { featuredPost, posts, totalPages } = await getEssayPage(1);
   const dateFormatter = new Intl.DateTimeFormat('ko-KR', {
     year: 'numeric',
     month: '2-digit',
@@ -45,7 +40,7 @@ export default async function InsightPage() {
         {featuredPost && (
           <section>
             <Link href={featuredPost.href} className="group block overflow-hidden rounded-3xl border border-black/10 bg-white/65 shadow-[0_18px_50px_rgba(0,0,0,0.07)] backdrop-blur transition duration-300 hover:-translate-y-1 hover:border-black/20 dark:border-white/10 dark:bg-white/[0.045] dark:shadow-[0_24px_80px_rgba(0,0,0,0.45)] dark:hover:border-white/25 md:rounded-[2rem]">
-              <article className="grid gap-0 md:grid-cols-[1.05fr_0.95fr]">
+              <article className={featuredPost.heroImage ? 'grid md:grid-cols-[1.05fr_0.95fr]' : undefined}>
                 {featuredPost.heroImage && (
                   <div className="relative min-h-[190px] overflow-hidden bg-black/5 dark:bg-white/10 md:min-h-[360px]">
                     <img src={featuredPost.heroImage} alt={`${featuredPost.title} 표지`} className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
@@ -89,10 +84,10 @@ export default async function InsightPage() {
         <section className="mt-5 grid gap-3 md:mt-8 md:grid-cols-2 md:gap-4">
           {posts.map((post, index) => (
             <article key={post.href} className="group overflow-hidden rounded-3xl border border-black/10 bg-white/55 backdrop-blur transition duration-300 hover:-translate-y-0.5 hover:border-black/20 hover:bg-white/80 dark:border-white/10 dark:bg-white/[0.035] dark:hover:border-white/25 dark:hover:bg-white/[0.06]">
-              <Link href={post.href} className="grid h-full grid-cols-[112px_1fr] gap-4 p-4 md:grid-cols-1 md:gap-0 md:p-0">
+              <Link href={post.href} className={`grid h-full gap-4 p-4 md:grid-cols-1 md:gap-0 md:p-0 ${post.heroImage ? 'grid-cols-[112px_1fr]' : 'grid-cols-1'}`}>
                 {post.heroImage && (
                   <div className="h-full min-h-[112px] overflow-hidden rounded-2xl bg-black/5 dark:bg-white/10 md:h-40 md:rounded-none">
-                    <img src={post.heroImage} alt={`${post.title} 표지`} className="h-full w-full object-cover opacity-85 transition duration-500 group-hover:scale-105 group-hover:opacity-100" />
+                    <img loading="lazy" decoding="async" src={post.heroImage} alt={`${post.title} 표지`} className="h-full w-full object-cover opacity-85 transition duration-500 group-hover:scale-105 group-hover:opacity-100" />
                   </div>
                 )}
                 <div className="flex min-w-0 flex-col p-0 md:p-5">
@@ -118,10 +113,11 @@ export default async function InsightPage() {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <nav className="mt-10 flex justify-center gap-2">
+          <nav aria-label="에세이 페이지 이동" className="mt-10 flex flex-wrap justify-center gap-2">
             {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
               <Link
                 key={page}
+                aria-current={page === 1 ? 'page' : undefined}
                 href={page === 1 ? '/Insight/' : `/Insight/page/${page}/`}
                 className={`rounded-full px-4 py-2 text-sm font-medium transition ${
                   page === 1

@@ -214,7 +214,7 @@
   border-radius: 34px;
   background: #030812 url('/ios-astronomy-earth.jpg') center / 100% auto no-repeat;
   color: #fff;
-  font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Pretendard Variable', sans-serif;
   text-align: center;
   touch-action: none;
   user-select: none;
@@ -800,7 +800,7 @@
   display: block;
   overflow: hidden;
   max-width: 100%;
-  font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Pretendard Variable', sans-serif;
   font-size: 11.5px;
   font-weight: 550;
   line-height: 1.25;
@@ -1358,7 +1358,7 @@
   animation: folderOpen .28s cubic-bezier(.2,.8,.2,1);
 }
 .folderHeading { display: flex; justify-content: center; align-items: center; position: relative; padding: 0 35px; }
-.folderTitle { margin: 0 !important; color: #fff !important; font: 500 27px/1.3 Pretendard, sans-serif !important; text-align: center; letter-spacing: -.7px; }
+.folderTitle { margin: 0 !important; color: #fff !important; font: 500 27px/1.3 'Pretendard Variable', sans-serif !important; text-align: center; letter-spacing: -.7px; }
 .folderClose { position: absolute; right: 0; display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: #ffffff24; color: #fff; cursor: pointer; }
 .folderDescription { color: #ffffffba !important; font-size: 11px !important; text-align: center; margin: 8px 0 20px !important; }
 .folderSheet { padding: 24px 16px 15px; border-radius: 32px; background: #ced8e64d; box-shadow: inset 0 1px #ffffff45, 0 20px 60px #0002; touch-action: pan-y; }

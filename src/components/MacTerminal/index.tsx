@@ -63,7 +63,7 @@ export default function MacTerminal({ title, version, onClose }: MacTerminalProp
       const term = new Terminal({
         convertEol: true,
         cursorBlink: true,
-        fontFamily: "'JetBrains Mono', 'SF Mono', Menlo, monospace",
+        fontFamily: "'JetBrains Mono Variable', 'SF Mono', Menlo, monospace",
         fontSize: 14,
         lineHeight: 1.35,
         scrollback: 1000,

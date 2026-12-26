@@ -18,7 +18,7 @@ export default function TerminalDialog2() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContentBare className="w-[min(94vw,920px)] h-[min(82vh,640px)] min-h-[420px] overflow-hidden bg-transparent flex">
           <VisuallyHidden>
-            <DialogTitle className="text-lg">title</DialogTitle>
+            <DialogTitle className="text-lg">터미널</DialogTitle>
           </VisuallyHidden>
           <MacTerminal version="v1.0.0" title="hae02y" onClose={() => setOpen(false)} />
         </DialogContentBare>

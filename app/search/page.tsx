@@ -1,7 +1,5 @@
-import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import BlogSearch from '@/components/blog/BlogSearch';
-import { getBlogSearchDocuments } from '@/lib/posts';
 import ListHeader from '@/components/blog/ListHeader';
 import SiteFooter from '@/components/SiteFooter';
 
@@ -14,8 +12,9 @@ export const metadata: Metadata = {
 
 export const dynamic = 'force-dynamic';
 
-export default async function SearchPage() {
-  const documents = await getBlogSearchDocuments();
+export default function SearchPage({ searchParams }: { searchParams: { q?: string | string[] } }) {
+  const { q } = searchParams;
+  const query = (Array.isArray(q) ? q[0] : q)?.trim() ?? '';
 
   return (
     <div className="mx-auto mt-6 px-4 md:mt-10">
@@ -27,9 +26,7 @@ export default async function SearchPage() {
         />
 
         <section className="mt-6">
-          <Suspense fallback={<p className="font-mono text-sm">검색을 준비하고 있습니다…</p>}>
-            <BlogSearch documents={documents} />
-          </Suspense>
+          <BlogSearch query={query} />
         </section>
       </main>
       <SiteFooter />

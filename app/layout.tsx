@@ -4,6 +4,8 @@ import Navbar from '@/components/Navbar';
 import PointerParticles from '@/components/PointerParticles';
 import { siteConfig } from '@/config/site';
 import { defaultSocialImage, serializeJsonLd } from '@/lib/seo';
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+import '@fontsource-variable/jetbrains-mono';
 import './globals.css';
 
 export const metadata: Metadata = {

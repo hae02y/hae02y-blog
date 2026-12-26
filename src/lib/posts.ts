@@ -1,6 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
-import { and, count, eq, desc, inArray } from 'drizzle-orm';
+import { and, count, eq, desc, inArray, sql } from 'drizzle-orm';
 import readingTime from 'reading-time';
 import { getDb, schema } from '@/db';
 import type { PostRow } from '@/db/schema';
@@ -107,16 +107,31 @@ export async function getPostLinks(current: BlogPost) {
 }
 
 export async function getPostsByTag(tag: string): Promise<BlogPostMeta[]> {
-  return (await getAllPostsMeta()).filter(p => p.tags.some(t => t.toLowerCase() === tag.toLowerCase()));
+  const { type, tags, date, id } = schema.posts;
+  const rows = await getDb().select().from(schema.posts)
+    .where(and(eq(type, 'blog'), sql`exists (select 1 from unnest(${tags}) as t(label) where lower(t.label) = lower(${tag}))`))
+    .orderBy(desc(date), desc(id));
+  return rows.map(rowToBlogPost).map(({ content, ...meta }) => meta);
 }
 
-export async function getAllTags(): Promise<{ label: string; count: number; permalink: string }[]> {
+export async function getTagIndex() {
   const posts = await getDb().select({ tags: schema.posts.tags }).from(schema.posts).where(eq(schema.posts.type, 'blog'));
-  const map = new Map<string, number>();
-  for (const post of posts) for (const tag of post.tags) map.set(tag, (map.get(tag) || 0) + 1);
-  return Array.from(map.entries())
-    .map(([label, count]) => ({ label, count, permalink: `/blog/tags/${encodeURIComponent(label)}` }))
+  const map = new Map<string, { label: string; count: number }>();
+  for (const post of posts) {
+    const seen = new Set<string>();
+    for (const tag of post.tags) {
+      const key = tag.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const entry = map.get(key) ?? { label: tag, count: 0 };
+      entry.count++;
+      map.set(key, entry);
+    }
+  }
+  const tags = Array.from(map.values())
+    .map(({ label, count }) => ({ label, count, permalink: `/blog/tags/${encodeURIComponent(label)}/` }))
     .sort((a, b) => b.count - a.count);
+  return { tags, totalPosts: posts.length };
 }
 
 export async function getPaginatedPosts(page: number): Promise<{ posts: BlogPostMeta[]; totalPages: number; currentPage: number }> {
@@ -143,11 +158,14 @@ function markdownToSearchText(content: string): string {
 }
 
 export async function getBlogSearchDocuments(): Promise<BlogSearchDocument[]> {
-  return (await getAllPosts()).map(post => ({
+  const { slug, title, date, description, tags, content, type, id } = schema.posts;
+  const rows = await getDb().select({ slug, title, date, description, tags, content })
+    .from(schema.posts).where(eq(type, 'blog')).orderBy(desc(date), desc(id));
+  return rows.map(post => ({
     slug: post.slug,
     title: post.title,
-    date: post.date,
-    description: post.description,
+    date: post.date ?? '',
+    description: post.description ?? '',
     tags: post.tags,
     searchText: markdownToSearchText(post.content),
   }));
@@ -169,14 +187,26 @@ function rowToInsightMeta(row: PostRow): InsightPostMeta {
   return meta;
 }
 
-export async function getAllInsightPosts(): Promise<InsightPostMeta[]> {
-  const rows = await getDb().select().from(schema.posts).where(eq(schema.posts.type, 'essay'));
-  return rows.map(rowToInsightMeta).sort((a, b) => {
-    if (a.date && b.date) return new Date(b.date).getTime() - new Date(a.date).getTime();
-    if (a.date) return -1;
-    if (b.date) return 1;
-    return a.title.localeCompare(b.title, 'ko');
-  });
+const ESSAYS_PER_PAGE = 6;
+
+export async function getEssayPage(page: number) {
+  // Only the first page includes the featured essay, ahead of the six regular cards.
+  const start = (page - 1) * ESSAYS_PER_PAGE;
+  const { type, date, title, id } = schema.posts;
+  const where = eq(type, 'essay');
+  const [rows, [total]] = await Promise.all([
+    getDb().select().from(schema.posts).where(where)
+      .orderBy(sql`nullif(${date}, '') desc nulls last`, title, id)
+      .offset(page === 1 ? 0 : start + 1).limit(page === 1 ? ESSAYS_PER_PAGE + 1 : ESSAYS_PER_PAGE),
+    getDb().select({ value: count() }).from(schema.posts).where(where),
+  ]);
+  const items = rows.map(rowToInsightMeta);
+  return {
+    featuredPost: page === 1 ? items.shift() : undefined,
+    posts: items,
+    start,
+    totalPages: Math.ceil(Math.max(total.value - 1, 0) / ESSAYS_PER_PAGE),
+  };
 }
 
 export const getInsightPage = cache(async (key: string): Promise<DocPage | undefined> => {

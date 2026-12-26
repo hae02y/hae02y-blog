@@ -10,9 +10,9 @@ module.exports = {
         extend: {
             fontFamily: {
                 brutal: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
-                sans: ['Pretendard', 'Cera Round Pro', 'sans-serif'],
-                free: ['Pretendard', 'sans-serif'],
-                mono: ['JetBrains Mono', 'Cera Round Pro', 'monospace']
+                sans: ['Pretendard Variable', 'Cera Round Pro', 'sans-serif'],
+                free: ['Pretendard Variable', 'sans-serif'],
+                mono: ['JetBrains Mono Variable', 'Cera Round Pro', 'monospace']
             },
             colors: {
                 background: 'hsl(var(--background))',

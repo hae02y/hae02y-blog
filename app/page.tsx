@@ -27,7 +27,7 @@ export default async function Home() {
           <nav aria-label="주요 페이지" className="mt-6 flex flex-wrap gap-6 text-sm underline underline-offset-4">
             <Link href="/blog/">기술 글</Link>
             <Link href="/Insight/">에세이</Link>
-            <Link href="/about/">소개와 포트폴리오</Link>
+            <Link href="/about/" prefetch={false}>소개와 포트폴리오</Link>
           </nav>
           <a href="#recent-posts" className="mt-6 inline-block text-sm text-[var(--secondary)] underline underline-offset-4">최근 글 읽기 ↓</a>
         </div>

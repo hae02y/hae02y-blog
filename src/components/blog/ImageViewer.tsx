@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useRef } from 'react';
 
 interface ImageViewerProps {
   src: string;
@@ -8,52 +8,36 @@ interface ImageViewerProps {
 }
 
 export default function ImageViewer({ src, alt }: ImageViewerProps) {
-  const [open, setOpen] = useState(false);
-
-  const handleOpen = useCallback(() => setOpen(true), []);
-  const handleClose = useCallback(() => setOpen(false), []);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') handleClose();
-    };
-    document.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-    };
-  }, [open, handleClose]);
+  const dialog = useRef<HTMLDialogElement>(null);
 
   return (
     <>
-      {/* Inline image */}
       <figure className="brunch-figure">
-        <img
-          src={src}
-          alt={alt}
-          loading="lazy"
-          onClick={handleOpen}
-          className="brunch-img"
-        />
-        {alt && alt !== '' && !alt.startsWith('image') && (
+        <button
+          type="button"
+          aria-label={alt ? `${alt} 확대` : '이미지 확대'}
+          aria-haspopup="dialog"
+          className="block w-full cursor-zoom-in bg-transparent p-0"
+          onClick={() => dialog.current?.showModal()}
+        >
+          <img src={src} alt={alt} loading="lazy" decoding="async" className="brunch-img" />
+        </button>
+        {alt && !alt.startsWith('image') && (
           <figcaption className="brunch-figcaption">{alt}</figcaption>
         )}
       </figure>
 
-      {/* Lightbox */}
-      {open && (
-        <div className="lightbox-overlay" onClick={handleClose}>
-          <button className="lightbox-close" onClick={handleClose}>✕</button>
-          <img
-            src={src}
-            alt={alt}
-            className="lightbox-img"
-            onClick={e => e.stopPropagation()}
-          />
-        </div>
-      )}
+      <dialog
+        ref={dialog}
+        className="lightbox-overlay"
+        aria-label={alt || '이미지 확대'}
+        onClick={event => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+      >
+        <button type="button" className="lightbox-close" aria-label="이미지 닫기" onClick={() => dialog.current?.close()}>✕</button>
+        <img src={src} alt={alt} loading="lazy" className="lightbox-img" />
+      </dialog>
     </>
   );
 }

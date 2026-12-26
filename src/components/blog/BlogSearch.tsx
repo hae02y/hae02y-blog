@@ -1,14 +1,5 @@
-'use client';
-
-import { useMemo, useState } from 'react';
-import type { FormEvent } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
-import type { BlogSearchDocument } from '@/lib/posts';
-
-interface BlogSearchProps {
-  documents: BlogSearchDocument[];
-}
+import { getBlogSearchDocuments, type BlogSearchDocument } from '@/lib/posts';
 
 function normalize(value: string): string {
   return value.toLocaleLowerCase('ko-KR').normalize('NFKC');
@@ -27,47 +18,28 @@ function createSnippet(document: BlogSearchDocument, query: string): string {
   return `${start > 0 ? '…' : ''}${text.slice(start, end).trim()}${end < text.length ? '…' : ''}`;
 }
 
-export default function BlogSearch({ documents }: BlogSearchProps) {
-  const searchParams = useSearchParams();
-  const initialQuery = searchParams.get('q')?.trim() ?? '';
-  const [query, setQuery] = useState(initialQuery);
-  const [submittedQuery, setSubmittedQuery] = useState(initialQuery);
-
-  const results = useMemo(() => {
-    const terms = normalize(submittedQuery).split(/\s+/).filter(Boolean);
-    if (terms.length === 0) return [];
-
-    return documents.filter(document => {
-      const haystack = normalize([
-        document.title,
-        document.description,
-        document.tags.join(' '),
-        document.searchText,
-      ].join(' '));
-
-      return terms.every(term => haystack.includes(term));
-    });
-  }, [documents, submittedQuery]);
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const nextQuery = query.trim();
-    setSubmittedQuery(nextQuery);
-
-    const url = nextQuery ? `/search/?q=${encodeURIComponent(nextQuery)}` : '/search/';
-    window.history.replaceState(null, '', url);
-  };
+export default async function BlogSearch({ query }: { query: string }) {
+  const terms = normalize(query).split(/\s+/).filter(Boolean);
+  const documents = terms.length ? await getBlogSearchDocuments() : [];
+  const results = documents.filter(document => {
+    const haystack = normalize([
+      document.title,
+      document.description,
+      document.tags.join(' '),
+      document.searchText,
+    ].join(' '));
+    return terms.every(term => haystack.includes(term));
+  });
 
   return (
     <div className="not-prose">
-      <form onSubmit={handleSubmit} role="search" className="flex flex-col gap-3 sm:flex-row">
+      <form action="/search/" method="get" role="search" className="flex flex-col gap-3 sm:flex-row">
         <label htmlFor="blog-search" className="sr-only">블로그 글 검색</label>
         <input
           id="blog-search"
           name="q"
           type="search"
-          value={query}
-          onChange={event => setQuery(event.target.value)}
+          defaultValue={query}
           placeholder="제목, 태그, 본문 검색"
           autoComplete="off"
           autoFocus
@@ -82,9 +54,9 @@ export default function BlogSearch({ documents }: BlogSearchProps) {
       </form>
 
       <div className="mt-6" aria-live="polite">
-        {submittedQuery ? (
+        {query ? (
           <p className="font-mono text-xs uppercase tracking-[0.16em] text-black/60 dark:text-white/60">
-            “{submittedQuery}” 검색 결과 {results.length}개
+            “{query}” 검색 결과 {results.length}개
           </p>
         ) : (
           <p className="font-mono text-xs uppercase tracking-[0.16em] text-black/60 dark:text-white/60">
@@ -93,7 +65,7 @@ export default function BlogSearch({ documents }: BlogSearchProps) {
         )}
       </div>
 
-      {submittedQuery && results.length === 0 && (
+      {query && results.length === 0 && (
         <div className="mt-6 border-2 border-dashed border-black/40 px-5 py-10 text-center dark:border-white/40">
           <p className="font-mono text-sm text-black dark:text-white">검색 결과가 없습니다.</p>
         </div>
@@ -115,7 +87,7 @@ export default function BlogSearch({ documents }: BlogSearchProps) {
               </Link>
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-black/70 dark:text-white/70">
-              {createSnippet(document, submittedQuery)}
+              {createSnippet(document, query)}
             </p>
           </article>
         ))}

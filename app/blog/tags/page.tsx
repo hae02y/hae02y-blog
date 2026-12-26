@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getAllTags } from '@/lib/posts';
+import { getTagIndex } from '@/lib/posts';
 import { createPageMetadata } from '@/lib/seo';
 import ListHeader from '@/components/blog/ListHeader';
 import SiteFooter from '@/components/SiteFooter';
@@ -20,9 +20,8 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function BlogTagsListPage() {
-  const tags = await getAllTags();
-  const totalPosts = tags.reduce((sum, tag) => sum + tag.count, 0);
-  const topTags = [...tags].sort((a, b) => b.count - a.count).slice(0, 3);
+  const { tags, totalPosts } = await getTagIndex();
+  const topTags = tags.slice(0, 3);
 
   return (
     <div className="mx-auto px-4 mt-6 md:mt-10">

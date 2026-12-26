@@ -1,5 +1,5 @@
 .overlay { position: absolute; inset: 7px; z-index: 90; border-radius: 34px; background: #0008; }
-.window { position: absolute; inset: 7px; z-index: 91; border-radius: 34px; overflow: hidden; display: flex; flex-direction: column; background: #f2f2f7; color: #17171b; outline: none; animation: launch .24s cubic-bezier(.2,.8,.2,1); font-family: Pretendard, sans-serif; }
+.window { position: absolute; inset: 7px; z-index: 91; border-radius: 34px; overflow: hidden; display: flex; flex-direction: column; background: #f2f2f7; color: #17171b; outline: none; animation: launch .24s cubic-bezier(.2,.8,.2,1); font-family: 'Pretendard Variable', sans-serif; }
 .window button, .window a { -webkit-tap-highlight-color: transparent; }
 .window button { cursor: pointer; }
 .window button:disabled { opacity: .35; cursor: default; }
