@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { prepareArticleImage } from '@/lib/article-image';
 import { MarkdownRenderer } from '@/lib/markdown-renderer';
 
 interface MarkdownEditorProps {
@@ -61,7 +62,7 @@ export default function MarkdownEditor({ name, defaultValue, rows = 18, placehol
     try {
       for (const file of Array.from(files)) {
         const fd = new FormData();
-        fd.append('file', file);
+        fd.append('file', await prepareArticleImage(file));
         const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
         if (!res.ok) {
           const data = await res.json().catch(() => ({}));

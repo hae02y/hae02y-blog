@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { prepareArticleImage } from '@/lib/article-image';
 
 interface ImageUploadFieldProps {
   name: string;
@@ -24,7 +25,7 @@ export default function ImageUploadField({ name, label, defaultValue, placeholde
     setUploading(true);
     onBusyChange?.(true);
     try {
-      const { upload, local } = prepareFile ? await prepareFile(file) : { upload: file, local: file };
+      const { upload, local } = prepareFile ? await prepareFile(file) : { upload: await prepareArticleImage(file), local: file };
       const fd = new FormData();
       fd.append('file', upload);
       const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });

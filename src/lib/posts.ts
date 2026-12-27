@@ -24,9 +24,6 @@ export type BlogPost = {
   image?: string;
 };
 export type BlogPostMeta = Omit<BlogPost, 'content'>;
-export type BlogSearchDocument = Pick<BlogPost, 'slug' | 'title' | 'date' | 'description' | 'tags'> & {
-  searchText: string;
-};
 type PostLink = Pick<BlogPost, 'slug' | 'title' | 'tags'>;
 export type RelatedPost = PostLink & Pick<BlogPost, 'readingTime'>;
 export type BlogPostNavigation = { previous?: PostLink; next?: PostLink };
@@ -142,33 +139,6 @@ export async function getPaginatedPosts(page: number): Promise<{ posts: BlogPost
   ]);
   return { posts: rows.map(rowToBlogPost).map(({ content, ...meta }) => meta),
     totalPages: Math.ceil(total.value / POSTS_PER_PAGE), currentPage: page };
-}
-
-function markdownToSearchText(content: string): string {
-  return content
-    .replace(/^```[^\n]*$/gm, ' ')
-    .replace(/`([^`]+)`/g, '$1')
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/^#{1,6}\s+/gm, '')
-    .replace(/[>*_~|]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-export async function getBlogSearchDocuments(): Promise<BlogSearchDocument[]> {
-  const { slug, title, date, description, tags, content, type, id } = schema.posts;
-  const rows = await getDb().select({ slug, title, date, description, tags, content })
-    .from(schema.posts).where(eq(type, 'blog')).orderBy(desc(date), desc(id));
-  return rows.map(post => ({
-    slug: post.slug,
-    title: post.title,
-    date: post.date ?? '',
-    description: post.description ?? '',
-    tags: post.tags,
-    searchText: markdownToSearchText(post.content),
-  }));
 }
 
 // ───────────────────────── Essay (Insight) ─────────────────────────

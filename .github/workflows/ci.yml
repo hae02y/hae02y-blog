@@ -1,27 +1,49 @@
 name: CI
 
-# Deployment is handled by Vercel (auto-deploy on push).
-# This workflow only runs type checks that Vercel does not perform.
-
+# Vercel deploys independently. All write operations here use a disposable database.
 on:
   push:
     branches:
       - main
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   typecheck:
     name: Type check
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres@127.0.0.1:5432/postgres
+      NEXT_TELEMETRY_DISABLED: 1
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: yarn
-
-      - name: Install dependencies
-        run: yarn install --frozen-lockfile
-
-      - name: Type check
-        run: yarn run typecheck
+      - run: yarn install --frozen-lockfile
+      - run: yarn typecheck
+      - name: Build with repository posts and a sample book
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f drizzle/0000_fresh_nocturne.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "INSERT INTO books(slug,title,author) VALUES ('sample','검증용 도서','테스트 저자')"
+          yarn build
+      - name: Check navigation, search, links and transfer sizes in Chrome
+        run: |
+          yarn start -H 127.0.0.1 -p 3257 &
+          trap 'kill $! || true' EXIT
+          curl -fsS --retry 12 --retry-delay 1 --retry-connrefused http://127.0.0.1:3257/robots.txt >/dev/null
+          node scripts/check-site.mjs

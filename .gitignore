@@ -48,3 +48,6 @@ public/atom.xml
 .env*.local
 .vercel
 .env*
+
+public/article-images/
+src/lib/article-images.generated.json

@@ -6,6 +6,9 @@
  */
 import fs from 'fs';
 import path from 'path';
+import { buildArticleImages } from './article-images.mjs';
+
+const files = [];
 
 const MEDIA_EXTS = new Set([
   '.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp', '.ico', '.bmp', '.avif',
@@ -40,6 +43,7 @@ function copyImages({ name, sourceDir, publicDir }) {
       const destPath = path.join(publicDir, relativePath);
       fs.mkdirSync(path.dirname(destPath), { recursive: true });
       fs.copyFileSync(sourcePath, destPath);
+      files.push(path.relative(process.cwd(), destPath).split(path.sep).join('/'));
       count++;
     }
   }
@@ -52,6 +56,8 @@ function copyImages({ name, sourceDir, publicDir }) {
 for (const source of SOURCES) {
   copyImages(source);
 }
+
+await buildArticleImages(files);
 
 // Serve the OCR worker and models locally, loaded only on a cover scan.
 const ocrDir = path.join('public', 'book-ocr');
