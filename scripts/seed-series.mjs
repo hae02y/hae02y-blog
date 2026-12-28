@@ -37,6 +37,19 @@ if (!process.env.DATABASE_URL) {
         }
       }
     }
+    const roboticsClaimed = await client.query("INSERT INTO series_migrations VALUES ('robotics-ai-notes-v1') ON CONFLICT DO NOTHING RETURNING key");
+    if (roboticsClaimed.rowCount) {
+      const slug = 'robotics-ai-notes';
+      await client.query('INSERT INTO series (slug, title, description) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [
+        slug,
+        '로보틱스 AI 공부 노트',
+        '로봇이 보고 판단하고 움직이는 방법을 공부하며 정리합니다. VLA 모델, 모방 학습, Sim-to-Real을 작은 Python 실험과 함께 살펴봅니다.',
+      ]);
+      const posts = ['vla-robot-foundation-models', 'robot-imitation-learning', 'sim-to-real-domain-randomization'];
+      for (const [index, post] of posts.entries()) {
+        await client.query("UPDATE posts SET series_slug=$1, series_order=$2 WHERE type='blog' AND slug=$3 AND series_slug IS NULL", [slug, index + 1, post]);
+      }
+    }
     await client.query('COMMIT');
     console.log('seed-series: migration complete (editor changes preserved)');
   } catch (error) {

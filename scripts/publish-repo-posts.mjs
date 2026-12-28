@@ -5,6 +5,9 @@ import matter from 'gray-matter';
 import pg from 'pg';
 
 const directories = [
+  '2026-12-28-vla-robot-foundation-models',
+  '2026-12-28-robot-imitation-learning',
+  '2026-12-28-sim-to-real-domain-randomization',
   '2026-12-16-mariadb-dev-migration',
   '2026-11-03-ontology-rdf-owl-sparql-llm',
   '2026-11-04-coding-agent-harness-app-launcher',
