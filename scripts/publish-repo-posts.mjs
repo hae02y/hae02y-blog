@@ -38,7 +38,8 @@ const directories = [
 ];
 
 function resolveImages(content, directory) {
-  return content.replace(/(!\[[^\]]*\]\()([^)\s]+)([^)]*\))/g, (match, before, src, after) => {
+  // Alt text may contain one level of balanced brackets, e.g. ![Exp[licit] ...](./a.png).
+  return content.replace(/(!\[(?:[^\[\]\n]|\[[^\]\n]*\])*\]\()([^)\s]+)([^)]*\))/g, (match, before, src, after) => {
     if (/^(?:[a-z][a-z\d+.-]*:|\/|#)/i.test(src)) return match;
     return `${before}/blog/${directory}/${src.replace(/^\.\//, '')}${after}`;
   });
@@ -215,6 +216,33 @@ if (!process.env.DATABASE_URL) {
             );
           }
           console.log(`publish-repo-posts: ${filename} applied`);
+        }
+        await client.query('COMMIT');
+      } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+      }
+    }
+    // Fix the two chapter 3 captures whose bracketed alt text skipped path resolution on first publish.
+    {
+      const directory = '2026-12-28-robotics-03-forward-kinematics';
+      await client.query('BEGIN');
+      try {
+        const claimed = await client.query(
+          'INSERT INTO repo_post_publications (slug) VALUES ($1) ON CONFLICT DO NOTHING RETURNING slug',
+          ['robotics-03-forward-kinematics:explicit-images-v1'],
+        );
+        if (claimed.rowCount) {
+          for (const [alt, filename] of [
+            ['서론 발췌: DH 접근의 한계', 'paper-explicit-dh-limits.png'],
+            ['발췌: 기하적 방법은 좌표계 두 개만 필요하다', 'paper-explicit-two-frames.png'],
+          ]) {
+            await client.query(
+              "UPDATE posts SET content = replace(content, $1, $2), updated_at = now() WHERE type = 'blog' AND slug = $3",
+              [`![Exp[licit] 논문 ${alt}](./${filename})`, `![Explicit 논문 ${alt}](/blog/${directory}/${filename})`, 'robotics-03-forward-kinematics'],
+            );
+          }
+          console.log('publish-repo-posts: robotics-03 explicit image paths fixed');
         }
         await client.query('COMMIT');
       } catch (error) {

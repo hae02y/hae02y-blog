@@ -182,7 +182,7 @@ $$
 
 숫자는 같은데 붙는 행이 다르다. 표준 DH 표를 수정 DH 식에 그대로 넣으면 아무 오류 없이 엉뚱한 로봇이 계산된다. 실무에서 DH 표를 받으면 숫자보다 먼저 어느 규약인지부터 확인해야 하는 이유다. 수정 DH가 선호되는 이유는 주로 좌표계 $$i$$가 관절 $$i$$에 붙어 있어 동역학 계산과 트리 구조 확장이 자연스럽기 때문이다. 하지만 수정 DH도 표준 DH와 똑같이 4개 파라미터와 공통 수선에 기대므로, 뒤에서 볼 평행축 문제를 해결하지는 못한다.
 
-![Exp[licit] 논문 서론 발췌: DH 접근의 한계](./paper-explicit-dh-limits.png)
+![Explicit 논문 서론 발췌: DH 접근의 한계](./paper-explicit-dh-limits.png)
 
 <small>원문: Lachner, Nah, Stramigioli, Hogan, "Exp[licit]-A Robot modeling Software based on Exponential Maps", arXiv:2309.06648 (IEEE AIM 2024), 1절. 라이선스: CC BY 4.0. 번역은 필자.</small>
 
@@ -378,7 +378,7 @@ $$
 | 장점 | 표가 작고 손으로 그리기 쉬움, 업계 문서 표준 | 동역학·트리 구조에 자연스러움 | 기하적 의미가 명확, CAD 연결, 자코비안이 바로 나옴 |
 | 약점 | 규약 혼동, 평행축, 좌표계 제약 | 표준 DH와 혼동 | 파라미터가 중복(보정 시 제약 필요) |
 
-![Exp[licit] 논문 발췌: 기하적 방법은 좌표계 두 개만 필요하다](./paper-explicit-two-frames.png)
+![Explicit 논문 발췌: 기하적 방법은 좌표계 두 개만 필요하다](./paper-explicit-two-frames.png)
 
 <small>원문: Lachner 외, arXiv:2309.06648, 3.A.1절. 라이선스: CC BY 4.0. 번역은 필자.</small>
 
