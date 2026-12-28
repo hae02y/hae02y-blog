@@ -4,6 +4,9 @@ import { useState, useCallback, memo } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+import 'katex/dist/katex.min.css';
 import { Highlight, themes } from 'prism-react-renderer';
 import { useTheme } from 'next-themes';
 import ImageViewer from '@/components/blog/ImageViewer';
@@ -122,10 +125,11 @@ interface MarkdownRendererProps {
 export const MarkdownRenderer = memo(function MarkdownRenderer({ content, dirName, assetBasePath, articleLayout }: MarkdownRendererProps) {
   return (
     <ReactMarkdown
-      remarkPlugins={[remarkGfm]}
+      // Math uses $$…$$ only (inline or block) so existing `$` in prose stays literal.
+      remarkPlugins={[remarkGfm, [remarkMath, { singleDollarTextMath: false }]]}
       // Allow authored posts to use figure/figcaption, video and iframe markup.
       // The components below still validate external media URLs before rendering.
-      rehypePlugins={[rehypeRaw, [headingLinks, { articleLayout }]]}
+      rehypePlugins={[rehypeRaw, rehypeKatex, [headingLinks, { articleLayout }]]}
       components={{
         nav: ({ node, children, ...props }) => node?.data?.articleSections
           ? <ArticleToc sections={node.data.articleSections} />

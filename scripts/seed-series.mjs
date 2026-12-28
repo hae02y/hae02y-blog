@@ -50,6 +50,34 @@ if (!process.env.DATABASE_URL) {
         await client.query("UPDATE posts SET series_slug=$1, series_order=$2 WHERE type='blog' AND slug=$3 AND series_slug IS NULL", [slug, index + 1, post]);
       }
     }
+    const fromZeroClaimed = await client.query("INSERT INTO series_migrations VALUES ('robotics-from-zero-v1') ON CONFLICT DO NOTHING RETURNING key");
+    if (fromZeroClaimed.rowCount) {
+      const slug = 'robotics-from-zero';
+      await client.query('INSERT INTO series (slug, title, description) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [
+        slug,
+        '처음 만나는 로보틱스',
+        '로봇이 무엇으로 이루어지는지부터 기구학, 동역학, 제어, 상태 추정, SLAM, 모션 계획, 최적 제어, 강화학습, 모방 학습, Sim-to-Real, VLA까지 대학원 강의 수준으로 차근차근 올라갑니다. 장마다 원문 논문 발췌와 번역, Python 실험을 함께 둡니다.',
+      ]);
+      const posts = [
+        'robotics-01-what-is-a-robot',
+        'robotics-02-rigid-body-transforms',
+        'robotics-03-forward-kinematics',
+        'robotics-04-jacobian-inverse-kinematics',
+        'robotics-05-dynamics',
+        'robotics-06-control',
+        'robotics-07-state-estimation',
+        'robotics-08-slam',
+        'robotics-09-motion-planning',
+        'robotics-10-optimal-control-mpc',
+        'robotics-11-reinforcement-learning',
+        'robotics-12-imitation-learning-papers',
+        'robotics-13-sim-to-real-papers',
+        'robotics-14-vla-papers',
+      ];
+      for (const [index, post] of posts.entries()) {
+        await client.query("UPDATE posts SET series_slug=$1, series_order=$2 WHERE type='blog' AND slug=$3 AND series_slug IS NULL", [slug, index + 1, post]);
+      }
+    }
     await client.query('COMMIT');
     console.log('seed-series: migration complete (editor changes preserved)');
   } catch (error) {

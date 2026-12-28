@@ -5,6 +5,20 @@ import matter from 'gray-matter';
 import pg from 'pg';
 
 const directories = [
+  '2026-12-28-robotics-01-what-is-a-robot',
+  '2026-12-28-robotics-02-rigid-body-transforms',
+  '2026-12-28-robotics-03-forward-kinematics',
+  '2026-12-28-robotics-04-jacobian-inverse-kinematics',
+  '2026-12-28-robotics-05-dynamics',
+  '2026-12-28-robotics-06-control',
+  '2026-12-28-robotics-07-state-estimation',
+  '2026-12-28-robotics-08-slam',
+  '2026-12-28-robotics-09-motion-planning',
+  '2026-12-28-robotics-10-optimal-control-mpc',
+  '2026-12-28-robotics-11-reinforcement-learning',
+  '2026-12-28-robotics-12-imitation-learning-papers',
+  '2026-12-28-robotics-13-sim-to-real-papers',
+  '2026-12-28-robotics-14-vla-papers',
   '2026-12-28-vla-robot-foundation-models',
   '2026-12-28-robot-imitation-learning',
   '2026-12-28-sim-to-real-domain-randomization',
