@@ -5,6 +5,16 @@ import matter from 'gray-matter';
 import pg from 'pg';
 
 const directories = [
+  '2026-12-28-robotics-15-camera-3d-perception',
+  '2026-12-28-robotics-16-grasping',
+  '2026-12-28-robotics-17-tactile-contact-rich',
+  '2026-12-28-robotics-18-legged-locomotion',
+  '2026-12-28-robotics-19-whole-body-control',
+  '2026-12-28-robotics-20-mobile-navigation',
+  '2026-12-28-robotics-21-world-models',
+  '2026-12-28-robotics-22-safe-robotics',
+  '2026-12-28-robotics-23-multi-robot',
+  '2026-12-28-robotics-24-llm-task-planning',
   '2026-12-28-robotics-01-what-is-a-robot',
   '2026-12-28-robotics-02-rigid-body-transforms',
   '2026-12-28-robotics-03-forward-kinematics',
@@ -243,6 +253,45 @@ if (!process.env.DATABASE_URL) {
             );
           }
           console.log('publish-repo-posts: robotics-03 explicit image paths fixed');
+        }
+        await client.query('COMMIT');
+      } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+      }
+    }
+    // Revise part-1 robotics chapters once, only if the stored post is still the first-published text.
+    const roboticsRevisions = [
+      ['robotics-01-what-is-a-robot', '017d022f2891104b4dc3e5336d7ba292'],
+      ['robotics-02-rigid-body-transforms', 'ad07bd4bcc25a63bd41367f6eb18356c'],
+      ['robotics-03-forward-kinematics', 'da6c5ecf190a08679f1a69d22868ff35'],
+      ['robotics-04-jacobian-inverse-kinematics', 'c7d01498597f015cbe1992e35172a86f'],
+      ['robotics-05-dynamics', '6f64c44aecb31e3a77cfb9da29ec1749'],
+      ['robotics-06-control', '7bc7429f13f2993e6b2aceec528aeae9'],
+      ['robotics-07-state-estimation', 'e406965c9ed0428e743d13492f8345df'],
+      ['robotics-08-slam', '2dcfc815208b2d7126c6777f9be6473a'],
+      ['robotics-09-motion-planning', 'c91e860990ec23e21bfa9bdb25c86f1e'],
+      ['robotics-10-optimal-control-mpc', '84069ff5ca936bf47fd876d1ee435417'],
+      ['robotics-11-reinforcement-learning', '3eb631bc18b1cd19f86ae4949e2f4889'],
+      ['robotics-12-imitation-learning-papers', 'f8749dec65eb0ae18ba703703e5d15c3'],
+      ['robotics-13-sim-to-real-papers', '58d789c0eff8c4ca35d33487f20bad40'],
+      ['robotics-14-vla-papers', '5ead018498393418ceea66c91674a6af'],
+    ];
+    for (const [slug, publishedMd5] of roboticsRevisions) {
+      const directory = `2026-12-28-${slug}`;
+      const { content } = matter(fs.readFileSync(path.join(process.cwd(), 'blog', directory, 'index.md'), 'utf8'));
+      await client.query('BEGIN');
+      try {
+        const claimed = await client.query(
+          'INSERT INTO repo_post_publications (slug) VALUES ($1) ON CONFLICT DO NOTHING RETURNING slug',
+          [`${slug}:revision-2`],
+        );
+        if (claimed.rowCount) {
+          const updated = await client.query(
+            "UPDATE posts SET content = $1, updated_at = now() WHERE type = 'blog' AND slug = $2 AND md5(content) = $3",
+            [resolveImages(content, directory), slug, publishedMd5],
+          );
+          console.log(`publish-repo-posts: ${slug} revision-2 ${updated.rowCount ? 'applied' : 'skipped (post changed since first publish)'}`);
         }
         await client.query('COMMIT');
       } catch (error) {

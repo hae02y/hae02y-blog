@@ -5,6 +5,7 @@
 3. PD+중력보상 정지 제어에서 리아푸노프 함수 V(t)가 증가하지 않는지 수치 확인
 4. 작업공간 관성 행렬 Lambda(q)가 자세에 따라 어떻게 바뀌는지
 5. 벽 접촉: 강성이 다른 임피던스 제어의 접촉력 비교
+6. Slotine-Li 적응 제어: 모르는 하중·마찰을 온라인으로 추정하며 추종
 
 실행: python experiment.py  (numpy, matplotlib)
 """
@@ -236,6 +237,46 @@ def run_impedance(k_stiff: float, T: float = 3.0):
     return out
 
 
+# ---------------------------------------------------------------- 6. 적응 제어
+def regressor(q, dq, dqr, ddqr):
+    """Y(q, dq, dqr, ddqr): 모르는 파라미터 pi = (payload, friction)에 대한 회귀 행렬.
+
+    동역학은 payload에 선형이므로 payload=1, 0 차이로 열을 만든다.
+    M(q) ddqr + C(q, dq) dqr + g(q) + b dqr = Y0 + Y @ pi
+    """
+    a1, a0 = Arm(payload=1.0), Arm(payload=0.0)
+    y_mp = (a1.M(q) - a0.M(q)) @ ddqr + (a1.C(q, dq) - a0.C(q, dq)) @ dqr + (a1.g(q) - a0.g(q))
+    y_b = dqr
+    return np.column_stack([y_mp, y_b])
+
+
+def run_adaptive(true_arm: Arm, adapt: bool, T: float = 6.0):
+    """Slotine-Li 적응 제어. 명목 모델은 payload 0, 마찰 0에서 출발."""
+    nominal = Arm()
+    lam = 20.0 * np.eye(2)                 # 슬라이딩 변수 s = de + lam e 의 수렴 속도
+    kd = np.diag([40.0, 8.0])              # 토크 단위 감쇠 (s 에 대한 게인)
+    gamma_inv = np.diag([2.0, 1.0])        # 적응 이득 Gamma^-1
+    q, dq = reference(0.0)[0].copy(), reference(0.0)[1].copy()
+    pi_hat = np.zeros(2)
+    n = int(T / DT)
+    ts, errs, pis, taus = np.zeros(n), np.zeros((n, 2)), np.zeros((n, 2)), np.zeros((n, 2))
+    for k in range(n):
+        t = k * DT
+        qd, dqd, ddqd = reference(t)
+        e, de = qd - q, dqd - dq
+        dqr = dqd + lam @ e                # 기준 속도
+        ddqr = ddqd + lam @ de
+        s = dqr - dq                       # = de + lam e
+        Y = regressor(q, dq, dqr, ddqr)
+        tau = nominal.M(q) @ ddqr + nominal.C(q, dq) @ dqr + nominal.g(q) + Y @ pi_hat + kd @ s
+        tau = np.clip(tau, -TAU_MAX, TAU_MAX)
+        if adapt:
+            pi_hat = pi_hat + DT * (gamma_inv @ Y.T @ s)
+        ts[k], errs[k], pis[k], taus[k] = t, e, pi_hat, tau
+        q, dq = rk4_step(true_arm, q, dq, tau)
+    return ts, errs, pis, taus
+
+
 def run_xd(t: float) -> float:
     arm = Arm()
     x0 = arm.fk(np.array([0.15, 1.35]))[0]
@@ -263,10 +304,10 @@ def main():
         r = rms_deg(errs, ts)
         sat = np.mean(np.any(np.abs(taus) >= TAU_MAX - 1e-9, axis=1)) * 100
         print(f"{label:24s} q1 {r[0]:7.3f}  q2 {r[1]:7.3f}  max|e| {np.degrees(np.abs(errs[ts>=1]).max()):7.3f}  포화비율 {sat:5.1f}%")
-        results[label] = (ts, errs)
+        results[label] = (ts, errs, taus)
 
     fig, axes = plt.subplots(2, 1, figsize=(8, 5.6), sharex=True)
-    for label, (ts, errs) in results.items():
+    for label, (ts, errs, _) in results.items():
         for j in range(2):
             axes[j].plot(ts, np.degrees(errs[:, j]), label=label, lw=1.3)
     for j in range(2):
@@ -330,6 +371,29 @@ def main():
     for a in axes:
         a.grid(alpha=0.3); a.legend(fontsize=8)
     fig.tight_layout(); fig.savefig("impedance-wall.png", dpi=150); plt.close(fig)
+
+    print("\n== 6. Slotine-Li 적응 제어 (명목 모델 payload 0, friction 0에서 출발) ==")
+    fig, axes = plt.subplots(2, 1, figsize=(8, 5.6), sharex=True)
+    ts_c, errs_c, _ = results["계산 토크(틀린 모델)"]
+    axes[0].plot(ts_c, np.degrees(errs_c[:, 1]), lw=1.2, label="계산 토크(틀린 모델)")
+    for adapt, label in [(False, "Slotine-Li, 적응 끔"), (True, "Slotine-Li, 적응 켬")]:
+        ts, errs, pis, taus = run_adaptive(true_arm, adapt)
+        r = rms_deg(errs, ts)
+        r_late = rms_deg(errs, ts, t0=4.0)
+        sat = np.mean(np.any(np.abs(taus) >= TAU_MAX - 1e-9, axis=1)) * 100
+        print(f"{label:20s} RMS(t>=1s) q1 {r[0]:6.3f} q2 {r[1]:6.3f}  RMS(t>=4s) q1 {r_late[0]:6.3f} q2 {r_late[1]:6.3f}  "
+              f"추정 payload {pis[-1,0]:5.3f} kg  추정 마찰 {pis[-1,1]:5.3f}  포화비율 {sat:4.1f}%")
+        axes[0].plot(ts, np.degrees(errs[:, 1]), lw=1.2, label=label)
+        if adapt:
+            axes[1].plot(ts, pis[:, 0], label="추정 하중 [kg] (참값 1.0)")
+            axes[1].plot(ts, pis[:, 1], label="추정 마찰 [N m s/rad] (참값 0.5)")
+    axes[1].axhline(1.0, color="k", lw=0.6, ls="--"); axes[1].axhline(0.5, color="gray", lw=0.6, ls="--")
+    axes[0].set_ylabel("관절 2 오차 [deg]"); axes[1].set_ylabel("파라미터 추정값")
+    axes[1].set_xlabel("시간 [s]")
+    axes[0].set_title("Slotine-Li 적응 제어 — 하중과 마찰을 추정하며 추종 오차를 줄인다")
+    for a in axes:
+        a.grid(alpha=0.3); a.legend(fontsize=8)
+    fig.tight_layout(); fig.savefig("adaptive-control.png", dpi=150); plt.close(fig)
 
 
 if __name__ == "__main__":

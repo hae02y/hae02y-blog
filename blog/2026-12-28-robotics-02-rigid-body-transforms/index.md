@@ -317,7 +317,7 @@ def se3_inv(T):
 
 ### 카메라 점을 지도로 옮기기
 
-실험은 로봇 베이스가 지도 원점에서 (2, 1, 0) m, yaw 30도에 있고, 카메라가 베이스 기준 (0.3, 0, 0.5) m에 pitch 20도로 달린 상황을 만든다. 카메라 앞 1.5 m 점을 지도 좌표로 옮긴다.
+실험은 로봇 베이스가 지도 원점에서 (2, 1, 0) m, yaw 30도에 있고, 카메라가 베이스 기준 (0.3, 0, 0.5) m에 pitch 20도로 달린 상황을 만든다. 카메라 좌표계의 z축 방향으로 1.5 m 떨어진 점을 지도 좌표로 옮긴다.
 
 ```python
 T_world_base = se3(euler_zyx(np.deg2rad(30), 0, 0), np.array([2.0, 1.0, 0.0]))
@@ -335,6 +335,21 @@ np.linalg.inv와 닫힌 역변환 차이 = 2.22e-16
 ```
 
 합성 순서를 뒤집으면 0.8 m 가까이 틀리는데, 행렬 모양과 값의 범위는 전혀 이상해 보이지 않는다. 이름 규칙이 필요한 이유다.
+
+### 카메라 좌표계는 축 방향부터 다르다
+
+위 예제에는 일부러 단순하게 둔 점이 하나 있다. `cam`을 베이스와 같은 축 규약(x 앞, y 왼쪽, z 위)으로 붙였기 때문에, $$p_{cam} = (0, 0, 1.5)$$는 렌즈 앞이 아니라 카메라 위쪽으로 비스듬히 1.5 m 떨어진 점이다. 실제 영상 처리 결과는 다른 규약을 쓴다. 이미지 좌표와 맞추기 위해 광축을 z(앞), 이미지 오른쪽을 x, 이미지 아래쪽을 y로 두는 광학 좌표계(optical frame)다. REP 103은 이 차이를 이름으로 구분하라고 권한다. 몸체 규약의 `camera_link`와 광학 규약의 `camera_optical_frame`을 따로 두고, 그 사이에 고정 회전 하나를 둔다.
+
+광학 좌표계의 세 축을 `camera_link` 좌표로 적어 열로 세우면 된다. 광학 x(오른쪽)는 $$(0, -1, 0)$$, 광학 y(아래)는 $$(0, 0, -1)$$, 광학 z(앞)는 $$(1, 0, 0)$$이다.
+
+$$
+R_{\text{link,optical}} =
+\begin{bmatrix} 0 & 0 & 1 \\ -1 & 0 & 0 \\ 0 & -1 & 0 \end{bmatrix}
+$$
+
+이 행렬은 URDF에서 흔히 보는 `rpy="-1.5708 0 -1.5708"`과 같다. 실험 코드의 `euler_zyx(-π/2, 0, -π/2)`로 만든 행렬과 비교하면 차이가 0이고 행렬식은 1이다. 물체 검출기가 준 3D 점을 지도에 올릴 때 이 회전 하나를 빼먹으면, 물체가 로봇 앞이 아니라 옆이나 바닥 아래에 찍힌다. 합성 순서 버그와 마찬가지로 행렬 모양은 멀쩡하다.
+
+그리고 `T_base_cam` 자체는 대개 설계 도면만으로 정확히 알 수 없다. 카메라를 손목이나 몸통에 단 위치와 방향은 보정으로 추정하는데, 로봇 팔에 단 카메라라면 $$AX = XB$$ 꼴의 손-눈 보정(hand-eye calibration) 문제가 된다. 카메라 내부 파라미터, 외부 파라미터, 손-눈 보정은 [15장 카메라와 3D 인식](/blog/robotics-15-camera-3d-perception/)에서 이 장의 `SE(3)` 표기를 그대로 써서 다룬다.
 
 ### 자주 나는 사고 정리
 
@@ -423,6 +438,44 @@ V(\theta) = I + \frac{1-\cos\vartheta}{\vartheta^2}[\theta]_\times + \frac{\vart
 $$
 
 여기서 $$\rho$$는 곧 이동량이 아니다. 회전하면서 나선을 그리며 움직이는 운동의 "속도"에 가깝고, 실제 이동량은 $$V\rho$$다. 실험 코드에서 이 공식의 병진 부분과 4×4 `expm` 결과의 차이는 4.44e-16이었다. [3장](/blog/robotics-03-forward-kinematics/)의 지수곱(PoE) 순기구학 공식이 이 Exp를 관절마다 하나씩 곱하는 구조다.
+
+### 각속도와 트위스트: 공간 좌표와 몸체 좌표
+
+지금까지는 자세 하나를 다뤘다. 로봇에서는 자세가 시간에 따라 변하므로 속도도 좌표계를 따라 옮겨야 한다. 앞에서 $$R^\top \dot R = [\omega]_\times$$를 봤는데, 곱하는 쪽을 바꾸면 다른 각속도가 나온다.
+
+$$
+[\omega_b]_\times = R^\top \dot R, \qquad [\omega_s]_\times = \dot R R^\top, \qquad \omega_s = R\,\omega_b
+$$
+
+$$\omega_b$$는 움직이는 물체에 붙은 몸체 좌표에서 잰 각속도이고, IMU의 자이로가 재는 값이 이것이다. $$\omega_s$$는 고정된 공간(세계) 좌표에서 잰 같은 각속도다. 둘은 같은 물리량을 다른 좌표로 적은 것이라 $$R$$ 한 번으로 오간다. 마지막 식은 $$R[\omega_b]_\times R^\top = [R\omega_b]_\times$$에서 바로 나온다.
+
+`SE(3)`에서도 같은 일을 한다. $$T^{-1}\dot T$$와 $$\dot T T^{-1}$$은 모두 $$\mathfrak{se}(3)$$의 원소이고, vee로 6차원 벡터를 꺼낸 것을 트위스트(twist)라 부른다. 이 장의 순서 $$(v, \omega)$$로 쓰면 다음과 같다.
+
+$$
+\mathcal{V}_b = (T^{-1}\dot T)^\vee, \qquad
+\mathcal{V}_s = (\dot T T^{-1})^\vee, \qquad
+\mathcal{V}_s = \mathrm{Ad}_T\,\mathcal{V}_b
+$$
+
+해석에서 자주 헷갈리는 것은 공간 트위스트의 선속도 $$v_s$$다. 이 값은 물체 원점의 속도가 아니라, 물체가 무한히 크다고 상상했을 때 지금 세계 원점을 지나는 점의 속도다. 물체 위의 임의의 점 $$p_s$$(세계 좌표)의 속도는 $$\dot p_s = \omega_s \times p_s + v_s$$로 구한다. 몸체 트위스트의 $$v_b$$는 몸체 원점의 속도를 몸체 좌표로 적은 것이라 직관과 더 가깝다.
+
+실험 코드는 $$T(t) = T_{world,cam}\operatorname{Exp}(\xi_0 t)$$로 움직이는 좌표계를 만들고 $$\dot T$$를 중앙 차분으로 구해 세 관계를 확인한다.
+
+```text
+몸체 트위스트 V_b - xi0 차이 = 8.16e-11
+공간 트위스트 V_s - Ad_T V_b 차이 = 1.98e-11
+점 속도 dp/dt vs w_s x p + v_s 차이 = 6.58e-11
+```
+
+오른쪽에 Exp를 곱한 운동이므로 몸체 트위스트는 상수 $$\xi_0$$ 그대로이고, 공간 트위스트는 adjoint로 옮긴 값과 차분 오차(1e-11) 수준에서 같다. [4장](/blog/robotics-04-jacobian-inverse-kinematics/)의 공간 자코비안과 물체 자코비안은 이 두 트위스트를 관절 속도의 선형 함수로 쓴 것이다.
+
+힘도 같은 방식으로 옮긴다. 힘 $$f$$와 모멘트 $$m$$을 트위스트와 같은 순서로 모은 6차원 벡터를 렌치(wrench) $$\mathcal{F} = (f, m)$$라 한다. 렌치와 트위스트의 내적 $$\mathcal{F}^\top \mathcal{V}$$는 일률(power)이고, 일률은 어느 좌표계에서 계산해도 같아야 한다. $$\mathcal{F}_a^\top \mathcal{V}_a = \mathcal{F}_b^\top \mathcal{V}_b$$에 $$\mathcal{V}_a = \mathrm{Ad}_{T_{ab}}\mathcal{V}_b$$를 넣으면 다음이 나온다.
+
+$$
+\mathcal{F}_b = \mathrm{Ad}_{T_{ab}}^\top\,\mathcal{F}_a
+$$
+
+트위스트는 adjoint로, 렌치는 adjoint의 전치로 옮긴다. 손목 힘·토크 센서가 잰 렌치를 손끝 좌표로 옮길 때, 그리고 [16장](/blog/robotics-16-grasping/)에서 접촉점마다 생기는 힘을 물체 중심의 렌치로 모을 때 이 식을 쓴다. 성분 순서를 (회전, 병진)으로 쓰는 Modern Robotics에서는 렌치도 (모멘트, 힘) 순서가 되므로, 트위스트와 렌치의 순서를 반드시 함께 맞춘다.
 
 ### ⊕와 ⊖, 섭동의 좌우
 
@@ -524,6 +577,31 @@ R = R @ so3_exp(-np.linalg.solve(H, g))   # 군 위에서 갱신
 
 "get stuck"은 "갇힐 수 있다"로 옮겼다. 위 조건수 그래프가 그 "퇴화된 해 집합", 즉 yaw와 roll이 상쇄되는 방향의 수치적 모습이다. 보고서가 이어서 소개하는 해법이 다양체 위 최적화(optimize on the manifold)이고, 위 SO(3) 가우스-뉴턴이 그 방식이다. Ceres Solver의 `Manifold`, GTSAM의 `retract`/`localCoordinates`, 저자들이 공개한 C++ 라이브러리 [manif](https://github.com/artivis/manif)가 모두 이 구조를 인터페이스로 제공한다.
 
+### SVD 닫힌 해: 반복 없이 푸는 회전 추정
+
+위 문제에는 사실 반복 없이 한 번에 푸는 해가 있다. 1965년 Wahba가 위성 자세 결정 문제로 제기한 형태라 Wahba 문제라고도 부르고, 결정학의 Kabsch(1976), 컴퓨터 비전의 Arun·Huang·Blostein(1987)과 Umeyama(1991)가 같은 해를 정리했다. 목적함수를 전개하면 $$\Vert Rp_i\Vert = \Vert p_i\Vert$$이므로 $$R$$에 의존하는 항은 하나만 남는다.
+
+$$
+\sum_i \Vert Rp_i - q_i\Vert^2 = \text{상수} - 2\sum_i q_i^\top R p_i = \text{상수} - 2\operatorname{tr}(R^\top H),
+\qquad H = \sum_i q_i p_i^\top
+$$
+
+$$H = U\Sigma V^\top$$로 분해하면 $$\operatorname{tr}(R^\top H) = \operatorname{tr}(\Sigma\, V^\top R^\top U)$$다. $$Z = U^\top R V$$는 직교행렬이라 대각 성분이 1을 넘지 못하므로, 이 값은 $$Z = I$$, 즉 $$R = UV^\top$$일 때 최대가 된다. 다만 $$UV^\top$$의 행렬식이 −1이면 반사이므로, 가장 작은 특잇값 방향의 부호를 뒤집는다.
+
+$$
+R^\star = U\,\operatorname{diag}\!\big(1,\ 1,\ \det(UV^\top)\big)\,V^\top
+$$
+
+```python
+def kabsch(P, Q):
+    H = Q.T @ P                              # sum q_i p_i^T
+    U, _, Vt = np.linalg.svd(H)
+    D = np.diag([1.0, 1.0, np.sign(np.linalg.det(U @ Vt))])
+    return U @ D @ Vt
+```
+
+같은 데이터에서 이 닫힌 해의 오차는 세 경우 각각 0.0928도, 0.0975도, 0.0978도로 가우스-뉴턴 15회 결과와 같고, 두 해의 차이는 1e-14도 수준이다. 그러면 가우스-뉴턴은 왜 필요한가. 닫힌 해는 점 대 점 제곱 거리라는 특정한 목적함수에서만 나온다. 점과 평면 사이 거리를 쓰는 ICP, 카메라 재투영 오차, 포즈 수백 개가 엮인 그래프 최적화에는 닫힌 해가 없고, 이때 군 위의 반복 최적화가 쓰인다. 실무에서는 SVD 해로 초기값을 잡고 다양체 위 가우스-뉴턴으로 다듬는 조합이 흔하다. [8장](/blog/robotics-08-slam/)의 ICP와 [15장](/blog/robotics-15-camera-3d-perception/)의 물체 자세 추정이 이 조합을 쓴다. 병진까지 함께 구할 때는 두 점 집합의 무게중심을 빼고 회전을 구한 뒤 $$t = \bar q - R\bar p$$로 병진을 얻는다.
+
 ## 표현 방법 고르기
 
 | 표현 | 숫자 수 | 제약 | 특이점 | 합성 | 보간 | 주로 쓰는 곳 |
@@ -570,6 +648,14 @@ R = R @ so3_exp(-np.linalg.solve(H, g))   # 군 위에서 갱신
 6. 오른쪽 자코비안 $$J_r(\theta)$$를 $$\operatorname{Exp}(\theta + \delta\theta) \approx \operatorname{Exp}(\theta)\operatorname{Exp}(J_r\delta\theta)$$의 정의로부터 유도하라. 힌트: $$J_r(\theta) = \int_0^1 \operatorname{Exp}(-s\theta)\,ds$$ 꼴의 적분 표현에서 출발하면 급수를 다루기 쉽다. 이어서 `experiment.py`의 함수들로 유한차분 검증 코드를 작성하라.
 7. 회전 추정 실험의 오일러각 가우스-뉴턴에서 정규방정식이 $$H_{\text{euler}} = E^\top H_{\text{SO(3)}} E$$ 꼴임을 보이고, 조건수가 대략 $$1/\cos^2\theta$$로 커지는 이유를 설명하라. 레벤버그-마쿼트 감쇠를 넣으면 무엇이 좋아지고 무엇이 여전히 해결되지 않는가? 그리고 실험의 SO(3) 조건수 1.4가 왜 참 자세와 무관한지 $$J_i = -R[p_i]_\times$$에서 보여라.
 
+### 풀이 힌트
+
+1. $$\det(R^\top R) = \det(R)^2 = 1$$이다. $$\operatorname{diag}(1, 1, -1)$$은 직교행렬이지만 xy 평면에 대한 거울 반사다. 연속적인 강체 운동은 항등행렬($$\det = 1$$)에서 출발해 행렬식을 연속으로 바꾸므로 −1로 건너뛸 수 없다.
+2. $$T_{cam,world} = (T_{world,base}T_{base,cam})^{-1}$$이고, 카메라에서 본 지도 원점은 이 행렬의 병진 부분이다. 실험 값을 넣으면 약 $$(-2.2083,\ 0.1340,\ -1.3359)$$ m다.
+3. $$q = (0, 1, 0, 0)$$, 같은 회전은 $$-q = (0, -1, 0, 0)$$이다. 두 쿼터니언의 내적이 −1이라 slerp 공식의 $$\sin\Omega$$가 0이 되어 정의되지 않는다. 짧은 쪽으로 가도록 부호를 맞추면 두 끝이 같은 회전이므로 보간 결과도 내내 같은 회전이다. 실험 코드의 `slerp`가 내적이 음수일 때 부호를 뒤집는 이유다.
+5. $$R(\omega \times R^\top v) = (R\omega) \times v$$를 쓰면 첫 항등식이 나온다. adjoint 블록은 $$T\xi^\wedge T^{-1}$$의 회전 블록 $$R[\theta]_\times R^\top$$과 병진 블록 $$R\rho - R[\theta]_\times R^\top t = R\rho + [t]_\times R\theta$$에서 읽는다. 순서를 (회전, 병진)으로 바꾸면 $$[t]_\times R$$ 블록이 왼쪽 아래로 간다.
+7. $$J^{\text{euler}}_i = J_i E$$이므로 $$H_{\text{euler}} = E^\top H_{\text{SO(3)}} E$$다. $$E$$의 최소 특잇값이 $$\cos\theta$$ 정도로 줄어들어 조건수에는 그 제곱이 들어간다. 감쇠는 거의 특이한 방향의 갱신을 줄여 발산을 막지만, 그 방향의 해가 정해지지 않는다는 사실 자체는 바꾸지 못한다.
+
 ## 더 읽을거리
 
 읽는 순서는 다음을 추천한다.
@@ -579,6 +665,7 @@ R = R @ so3_exp(-np.linalg.solve(H, g))   # 군 위에서 갱신
 3. Blanco-Claraco, [A tutorial on SE(3) transformation parameterizations and on-manifold optimization](https://arxiv.org/abs/2103.15980). 표현 사이 변환 자코비안이 필요할 때 사전처럼 쓴다.
 4. Lynch, Park, Modern Robotics, 3장(강체 운동). 교재 공개 PDF와 강의 영상이 [공식 페이지](https://hades.mech.northwestern.edu/index.php/Modern_Robotics)에 있다. 다음 장의 PoE 공식이 이 교재 표기를 따른다.
 5. Barfoot, State Estimation for Robotics, 행렬 리 군 장. 추정 관점의 더 엄밀한 전개가 필요할 때 읽는다.
-6. 실무 문서: [ROS REP 103](https://www.ros.org/reps/rep-0103.html), [REP 105](https://www.ros.org/reps/rep-0105.html), [SciPy Rotation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.transform.Rotation.html).
+6. Lynch, Park, Modern Robotics, 3장의 트위스트와 렌치 절. 이 장의 트위스트·렌치 절을 (회전, 병진) 순서로 다시 전개한다. 점 집합 정합의 SVD 해는 K. S. Arun, T. S. Huang, S. D. Blostein, "Least-Squares Fitting of Two 3-D Point Sets", IEEE TPAMI, 1987과 S. Umeyama, "Least-Squares Estimation of Transformation Parameters Between Two Point Patterns", IEEE TPAMI, 1991에서 원문 유도를 볼 수 있다.
+7. 실무 문서: [ROS REP 103](https://www.ros.org/reps/rep-0103.html), [REP 105](https://www.ros.org/reps/rep-0105.html), [SciPy Rotation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.transform.Rotation.html).
 
 다음 장 [관절 각도에서 손끝 위치로](/blog/robotics-03-forward-kinematics/)에서는 이 장의 동차변환과 Exp를 관절마다 곱해 로봇 팔의 손끝 위치를 계산한다.

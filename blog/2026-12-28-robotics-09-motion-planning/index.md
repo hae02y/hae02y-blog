@@ -431,7 +431,7 @@ def shortcut(path, iters, seed):
 [shortcut] RRT 경로 24.090 (51점) -> 20.562 (5점), 충돌검사 126회
 ```
 
-51개 점이 5개로 줄고, 길이는 24.090에서 20.562로 줄었다. 최적 18.927보다 8.6% 길지만, 충돌 검사는 126회만 썼다. 같은 시드의 RRT*는 3,000회를 반복해 20.08에 도달했고, RRT*의 충돌 검사는 시드 평균 8,511회였다. 이 문제처럼 장애물이 크고 단순하면 "RRT로 빨리 찾고 숏컷으로 다듬기"가 RRT*보다 훨씬 경제적이다. 실무에서 RRT-Connect와 숏컷 조합이 기본값으로 많이 쓰이는 이유다.
+51개 점이 5개로 줄고, 길이는 24.090에서 20.562로 줄었다. 최적 18.927보다 8.6% 길지만, 충돌 검사는 126회만 썼다. 같은 시드의 RRT*는 3,000회를 반복해 20.08에 도달했고, RRT*의 충돌 검사는 시드 평균 8,511회였다. 이 문제처럼 장애물이 크고 단순하면 "RRT로 빨리 찾고 숏컷으로 다듬기"가 RRT*보다 훨씬 경제적이다. 실무에서 RRT-Connect로 첫 해를 찾고 숏컷·평활화로 다듬는 조합을 많이 쓰는 이유다.
 
 하지만 숏컷은 경로의 위상(어느 장애물의 어느 쪽으로 돌아가는가)을 바꾸지 못한다. 처음 경로가 장애물 반대편으로 크게 돌아갔다면 숏컷을 아무리 해도 그 우회는 남는다. 또 숏컷 결과는 꼭짓점에서 방향이 꺾이는 꺾은선이다. 꺾이는 지점에서 속도가 연속이려면 그곳에서 멈추거나, 스플라인 등으로 모서리를 둥글게 만들어야 한다.
 
@@ -483,9 +483,68 @@ flowchart LR
     T --> X["컨트롤러로 궤적 전송"]
 ```
 
-OMPL의 RRT* 계열은 시간 제한 동안 계속 해를 개선하는 anytime 방식으로 동작하므로, 실무에서는 "몇 초 줄 것인가"가 곧 "얼마나 좋은 경로를 원하는가"를 정하는 손잡이가 된다. 반대로 RRTConnect는 해를 찾자마자 멈추고 후처리에 맡긴다. 어느 쪽이 나은지는 앞의 실험이 보여 주듯 환경의 복잡도와 충돌 검사 비용에 달려 있다. [OMPL 공식 문서](https://ompl.kavrakilab.org/), [MoveIt 2 문서](https://moveit.picknik.ai/main/index.html)
+OMPL의 RRT* 계열은 시간 제한 동안 계속 해를 개선하는 anytime 방식이라, 실무에서는 "몇 초 줄 것인가"가 곧 "얼마나 좋은 경로를 원하는가"를 정하는 손잡이가 된다. MoveIt 2의 OMPL 튜토리얼에 따르면 계획은 시간 제한과 종료 조건 중 먼저 오는 쪽에서 멈추고, 비용 수렴(`CostConvergence`)이나 첫 해에서 멈추기(`ExactSolution`) 같은 종료 조건으로 이 동작을 바꿀 수 있다. 반대로 RRTConnect는 해를 찾자마자 멈추고 후처리에 맡긴다. 같은 튜토리얼은 첫 해를 찾고 남은 계획 시간을 경로 다듬기에 쓴다고 설명한다.
 
-### 이 장의 핵심 논문
+앞의 충돌 검사 절과 직접 이어지는 설정도 있다. MoveIt은 간선을 일정 간격으로 잘라 이산 검사하는데, 그 간격이 `longest_valid_segment_fraction`(상태 공간 크기에 대한 비율)과 `maximum_waypoint_distance`로 정해진다. 튜토리얼은 이 값을 너무 크게 잡으면 작거나 좁은 물체 주변의 충돌을 놓치고, 너무 작게 잡으면 계획이 느려진다고 경고하며, 둘 다 설정하면 더 보수적인 쪽이 쓰인다고 적었다. 시간 파라미터화 단계는 MoveIt 2 문서 기준으로 시간 최적 궤적 생성(TOTG, `AddTimeOptimalParameterization`)이 기본이고, 저크까지 제한하고 싶으면 그 뒤에 Ruckig 평활화를 붙인다. TOTG는 Kunz와 Stilman이 제안한 방법으로, 이 장에서 본 TOPP와 같은 문제를 경로의 꺾인 곳을 원호로 둥글린 뒤 위상 평면에서 푼다. 어느 쪽이 나은지는 앞의 실험이 보여 주듯 환경의 복잡도와 충돌 검사 비용에 달려 있다. [OMPL 공식 문서](https://ompl.kavrakilab.org/), [MoveIt 2 문서](https://moveit.picknik.ai/main/index.html), [MoveIt 2 OMPL 튜토리얼](https://moveit.picknik.ai/main/doc/examples/ompl_interface/ompl_interface_tutorial.html), [MoveIt 2 시간 파라미터화 문서](https://moveit.picknik.ai/main/doc/examples/time_parameterization/time_parameterization_tutorial.html)
+
+## 경로 계획의 다른 두 갈래: 최적화와 동역학
+
+지금까지는 "충돌 없는 경로를 찾고, 다듬고, 시간을 입힌다"는 순서였다. 대학원 계획 강의는 여기에 두 갈래를 더 다룬다. 하나는 처음부터 매끄러움과 충돌 비용을 함께 최소화하는 최적화 기반 궤적 계획이고, 다른 하나는 자동차처럼 아무 방향으로나 움직일 수 없는 로봇을 위한 비홀로노믹·키노다이나믹 계획이다.
+
+### CHOMP와 TrajOpt: 경로를 변수로 두고 기울기로 민다
+
+CHOMP(Ratliff 등, 2009)는 경로를 웨이포인트 $$\xi = (q_1, \dots, q_N)$$의 벡터로 보고 다음 목적 함수를 경사 하강으로 줄인다.
+
+$$
+U(\xi) = \frac{1}{2}\sum_{i=0}^{N}\lVert q_{i+1} - q_i\rVert^2 + \lambda\sum_{i=1}^{N} c\big(d(q_i)\big)
+$$
+
+첫 항은 매끄러움(유한 차분의 제곱합), 둘째 항은 장애물 비용이다. $$d(q)$$는 가장 가까운 장애물까지의 부호 거리(signed distance)로, 안쪽이면 음수다. 장애물 비용은 여유 거리 $$\epsilon$$ 밖에서는 0이고, 안으로 들어올수록 커진다.
+
+$$
+c(d) = \begin{cases} -d + \frac{\epsilon}{2}, & d < 0 \\ \frac{1}{2\epsilon}(d - \epsilon)^2, & 0 \le d \le \epsilon \\ 0, & d > \epsilon \end{cases}
+$$
+
+매끄러움 항은 $$\frac{1}{2}\xi^\top A\xi + b^\top\xi$$ 꼴이고, $$A$$는 대각이 2, 바로 옆이 -1인 삼중대각 행렬이다. CHOMP의 특징은 갱신을 $$\xi \leftarrow \xi - \eta A^{-1}\nabla U$$로 하는 공변(covariant) 경사 하강이다. 웨이포인트 하나만 밀면 경로가 뾰족하게 튀지만, $$A^{-1}$$을 곱하면 그 변화가 경로 전체에 매끄럽게 퍼진다. 매끄러움 노름으로 잰 가장 가파른 하강 방향이라는 뜻이다.
+
+같은 2D 사각형 장애물 환경에서 웨이포인트 40개, $$\epsilon = 0.6$$, $$\lambda = 4$$로 400회 갱신했다. 부호 거리는 축 정렬 사각형에 대해 해석적으로 계산했고, 초기값은 두 가지다. 시작과 목표를 잇는 직선, 그리고 앞 절의 숏컷 RRT 경로를 호 길이로 40점 재표본화한 것이다(재표본화가 꼭짓점을 조금 잘라 길이가 20.562에서 20.280이 된다).
+
+```text
+[chomp] 웨이포인트 40개, eps=0.6, lambda=4.0, 400회 공변 경사 하강
+[chomp] 직선 초기화: 길이 12.728 -> 14.253, 최소 여유 -0.500 -> -0.457, 장애물 비용 5.834 -> 0.082, 충돌 없음=False
+[chomp] 숏컷 RRT 초기화: 길이 20.280 -> 21.221, 최소 여유 0.015 -> 0.428, 장애물 비용 1.447 -> 0.010, 충돌 없음=True
+```
+
+![CHOMP 방식 궤적 최적화의 두 초기값. 직선에서 출발한 빨간 경로는 웨이포인트가 왼쪽 벽 양쪽으로 갈라져 선분이 벽을 뚫고 지나가고, 숏컷 RRT에서 출발한 파란 경로는 장애물에서 떨어진 매끄러운 경로가 된다](./chomp-local-minima.png)
+
+숏컷 RRT에서 출발하면 최소 여유가 0.015에서 0.428로 커진다. 모서리를 스치듯 지나던 경로가 장애물에서 떨어진 매끄러운 곡선이 되고, 길이는 4.6% 늘었다. 최적화 기반 방법이 잘하는 일이 바로 이것이다. 충돌 검사만 하는 샘플링 계획기는 "얼마나 여유 있게 지나가는가"를 모른다.
+
+직선에서 출발한 경우가 더 많은 것을 알려 준다. 장애물 비용은 5.834에서 0.082로 거의 0이 됐는데, 결과 경로는 여전히 왼쪽 벽을 뚫는다. 벽 안에 있던 웨이포인트들이 부호 거리의 기울기를 따라 가까운 벽면 쪽으로, 곧 벽의 왼쪽과 오른쪽으로 갈라져 나갔기 때문이다. 웨이포인트 자체는 벽 밖에 있으니 비용 함수는 거의 만족했지만, 그 둘을 잇는 선분은 벽을 가로지른다. 두 가지 실패가 겹쳐 있다. 하나는 국소 최솟값이다. 경로의 위상(벽의 어느 쪽으로 돌아가는가)은 기울기로 바꿀 수 없어서, 직선 초기값은 벽 위쪽 끝(y = 6.5)을 넘어 돌아가는 해로 갈 수 없다. 다른 하나는 이산 검사의 틈이다. 웨이포인트에서만 비용을 재면 얇은 장애물을 웨이포인트 사이로 건너뛰는 해가 비용 0으로 보인다. 앞의 MoveIt `longest_valid_segment_fraction` 경고와 같은 뿌리다.
+
+TrajOpt(Schulman 등, 2013)는 이 두 번째 문제를 정면으로 다룬다. 연속한 두 웨이포인트 사이에서 로봇이 쓸고 지나가는 볼록 껍질(swept volume)과 장애물의 거리를 제약으로 넣고, 비볼록 문제를 순차 볼록 계획(sequential convex optimization)으로 푼다. 충돌을 비용이 아니라 $$d \ge d_{safe}$$ 꼴의 제약으로 다루고, 위반량에 대한 L1 벌점과 신뢰 영역을 쓴다. 그래도 국소 최솟값 문제는 남는다. 그래서 실무 조합은 대개 "샘플링 계획기로 위상을 정하고, 최적화로 다듬는다"이다. 위 실험의 파란 경로가 정확히 그 조합이다. 10장의 직접법(콜로케이션)은 이 생각을 동역학과 토크 제약까지 넓힌 것이다.
+
+| 관점 | 샘플링 기반(RRT 계열) | 최적화 기반(CHOMP, TrajOpt) |
+| --- | --- | --- |
+| 보장 | 확률적 완전성, RRT*는 점근 최적성 | 국소 최적, 완전성 없음 |
+| 필요한 것 | 충돌 여부만 답하는 검사기 | 부호 거리와 그 기울기 |
+| 결과 경로 | 지그재그, 후처리 필요 | 매끄럽고 여유 있음 |
+| 약점 | 좁은 통로, 경로 품질 | 초기값 의존, 국소 최솟값, 이산 검사의 틈 |
+
+### 비홀로노믹 제약과 키노다이나믹 계획
+
+차동 구동 로봇이나 자동차는 옆으로 미끄러지지 않는다. 자동차의 단순 모델(Dubins 차)은 상태 $$(x, y, \theta)$$, 일정한 전진 속도 $$v$$, 최소 회전 반경 $$\rho$$를 가진다.
+
+$$
+\dot x = v\cos\theta, \qquad \dot y = v\sin\theta, \qquad \dot\theta = u, \quad \lvert u\rvert \le v/\rho
+$$
+
+$$\dot x\sin\theta - \dot y\cos\theta = 0$$이라는 속도 제약이 적분해서 위치 제약으로 바꿀 수 없는 비홀로노믹 제약이다. 구성공간은 3차원 $$SE(2)$$인데 매 순간 움직일 수 있는 방향은 2차원뿐이다. 그래도 회전과 전진을 섞으면 결국 모든 자세에 도달할 수 있다(평행 주차가 그 예다).
+
+이것이 샘플링 계획기에 주는 영향은 앞의 LaValle 발췌가 말한 "정확히 잇기"의 문제다. RRT*의 재배선은 두 상태를 정확히 잇는 최적 국소 경로(steering function)가 있어야 하는데, 직선 보간은 비홀로노믹 제약을 어긴다. Dubins(1957)는 전진만 하는 차의 두 자세 사이 최단 경로가 최대 곡률 원호(L, R)와 직선(S)의 조합 중 LSL, RSR, LSR, RSL, RLR, LRL 여섯 가지 안에 있음을 보였다. Reeds와 Shepp(1990)은 후진을 허용한 경우로 확장했다. 이런 닫힌 해가 있으면 RRT*의 거리와 연결을 Dubins 경로로 바꿔 쓰면 된다. OMPL도 Dubins·Reeds-Shepp 상태 공간을 제공한다.
+
+일반적인 동역학 $$\dot x = f(x, u)$$에서는 닫힌 해가 없다. 키노다이나믹 계획은 상태 공간(위치와 속도를 함께)에서 트리를 키우고, 간선을 "무작위 입력을 일정 시간 적용해 적분한 궤적"으로 만든다. 정확히 잇기가 필요한 최적 버전에서는 두 상태 사이의 국소 최적 제어 문제를 매번 풀어야 한다. Webb과 van den Berg의 Kinodynamic RRT*([arXiv:1205.5088](https://arxiv.org/abs/1205.5088))는 선형 동역학에서 이 국소 문제를 종단 상태는 고정하고 도착 시간은 자유로 둔 최적 제어 문제로 보고 닫힌 꼴로 풀어 RRT*를 확장했다. 10장의 LQR이 여기서 계획기의 부품으로 들어간다. 이동 로봇 내비게이션에서 이 문제를 실시간으로 다루는 지역 계획기(DWA, TEB, MPPI)는 [20장 이동 로봇 내비게이션](/blog/robotics-20-mobile-navigation/)에서, 로봇 여러 대가 서로를 장애물로 보며 동시에 계획하는 다중 에이전트 경로 계획(CBS)은 [23장 여러 로봇이 함께 일하기](/blog/robotics-23-multi-robot/)에서 다룬다.
+
+## 이 장의 핵심 논문
 
 | 논문 | 연도 | 무엇을 바꿨나 | 먼저 읽을 절 | 링크 |
 | --- | --- | --- | --- | --- |
@@ -495,6 +554,9 @@ OMPL의 RRT* 계열은 시간 제한 동안 계속 해를 개선하는 anytime �
 | Kuffner, LaValle, RRT-Connect: An Efficient Approach to Single-Query Path Planning | 2000 | 양방향 트리와 욕심 많은 connect 확장 | connect 휴리스틱 설명 | [DOI](https://doi.org/10.1109/ROBOT.2000.844730) |
 | Karaman, Frazzoli, Sampling-based Algorithms for Optimal Motion Planning | 2011 | RRT·PRM의 비최적성 증명, PRM*·RRT*와 연결 반경 | 3.3절 RRT*, 4.2절 정리 33·38 | [arXiv](https://arxiv.org/abs/1105.1186) |
 | Gammell, Srinivasa, Barfoot, Informed RRT* | 2014 | 타원체 내부 직접 샘플링으로 RRT* 수렴 가속 | 초록, 타원체 샘플링 절 | [arXiv](https://arxiv.org/abs/1404.2334) |
+| Ratliff, Zucker, Bagnell, Srinivasa, CHOMP: Gradient Optimization Techniques for Efficient Motion Planning | 2009 | 공변 경사 하강과 부호 거리 장애물 비용으로 궤적 최적화 | 목적 함수와 공변 갱신 | ICRA 2009 (서지만) |
+| Schulman et al., Finding Locally Optimal, Collision-Free Trajectories with Sequential Convex Optimization (TrajOpt) | 2013 | 스윕 볼록 껍질 충돌 제약과 순차 볼록 계획 | 충돌 제약 정식화 | RSS 2013 (서지만) |
+| Webb, van den Berg, Kinodynamic RRT* | 2012 | 선형 동역학의 국소 최적 연결로 RRT*를 키노다이나믹 계획에 확장 | 국소 최적 제어 절 | [arXiv:1205.5088](https://arxiv.org/abs/1205.5088) |
 | Pham, Pham, A New Approach to TOPP based on Reachability Analysis | 2017 | 도달 가능 집합과 작은 LP로 빠르고 견고한 TOPP | 서론, 문제 정식화 | [arXiv](https://arxiv.org/abs/1707.07239) |
 
 ## 대학원 수준 심화
@@ -554,6 +616,8 @@ Karaman과 Frazzoli 논문 서론은 일반화된 피아노 운반 문제(genera
 - RRT*는 부모 선택과 재배선, $$(\log n/n)^{1/d}$$ 반경으로 점근 최적성을 얻는다. 실험에서 최적의 1.05배까지 다가갔지만 충돌 검사를 3.4배 썼다.
 - 좁은 통로는 샘플링 기반 계획의 약점이다. 폭 0.05에서 RRT는 4,000회 안에 20번 중 3번만 성공했다.
 - 숏컷 후처리만으로 RRT 경로를 24.090에서 20.562로 줄였고, 시간 파라미터화는 고차원 궤적 문제를 경로 위 스칼라 $$s(t)$$의 문제로 줄인다.
+- CHOMP 방식 최적화는 숏컷 RRT 경로의 최소 여유를 0.015에서 0.428로 넓혔지만, 직선 초기값에서는 장애물 비용이 거의 0인데도 벽을 뚫는 해로 갔다. 최적화는 위상을 바꾸지 못하고, 웨이포인트만 검사하면 얇은 장애물을 건너뛴다.
+- 비홀로노믹 시스템에서는 직선 보간 대신 Dubins·Reeds-Shepp 같은 국소 연결이 필요하고, 일반 동역학에서는 그 연결 자체가 최적 제어 문제가 된다.
 
 계획 알고리즘을 공부하며 가장 인상적이었던 것은, 강한 보장을 포기하는 방식이 알고리즘마다 정교하게 다르다는 점이다. 무엇을 보장하고 무엇을 포기했는지를 알면 실패했을 때 어디를 의심해야 하는지도 보인다.
 
@@ -570,6 +634,8 @@ Karaman과 Frazzoli 논문 서론은 일반화된 피아노 운반 문제(genera
 4. 일관적 휴리스틱 $$h$$에 대해 가중 A*($$f = g + w h$$, $$w \ge 1$$, 닫힌 노드를 다시 열지 않는 구현)가 반환하는 경로 비용이 $$w\,c^*$$ 이하임을 증명하라. 힌트: 목표가 꺼내지는 순간 최적 경로 위의 열린 노드 $$m$$에 대해 $$g(m)\le w\,g^*(m)$$이 성립함을 먼저 보인다. 닫힌 노드를 다시 열지 않을 때 일관성이 어디에 필요한지도 밝혀라.
 5. RRT*의 반경을 $$r(n)=\gamma n^{-1/d}$$로 바꾸면 이웃 수의 기대값은 $$n$$에 대해 어떻게 행동하는가? 이 경우 최적 경로 근처의 공들이 모두 채워질 확률이 1로 가지 않는 이유를 본문의 유도에 맞춰 설명하라. 실험 코드에서 반경을 이렇게 바꾸고 $$\eta$$를 크게 해서 비용 곡선을 비교해 보라.
 6. 시간 파라미터화에서 $$x=\dot s^2$$, $$u=\ddot s$$로 두면 관절 가속도 한계 $$-a_i \le q_i'(s)u + q_i''(s)x \le a_i$$와 속도 한계가 $$(x,u)$$에 대해 선형임을 보여라. 경로를 $$N$$개 지점으로 나누고 $$x_{k+1} = x_k + 2u_k\Delta s$$로 이산화했을 때, 뒤에서부터 "목표에서 정지할 수 있는 $$x_k$$의 범위"를 구하는 과정이 각 단계의 작은 LP로 표현됨을 보여라. 이것이 TOPP-RA의 제어 가능 집합 계산의 골자다.
+7. CHOMP의 공변 갱신 $$\Delta\xi = -\eta A^{-1}\nabla U$$가 노름 $$\lVert\Delta\xi\rVert_A^2 = \Delta\xi^\top A\Delta\xi$$ 아래에서 가장 가파른 하강 방향임을 라그랑주 승수로 보여라. 그다음 `experiment.py`의 `chomp`에서 $$A^{-1}$$을 빼고(일반 경사 하강) 같은 $$\eta$$로 돌렸을 때 결과 경로의 모양이 어떻게 달라지는지 확인하라. 힌트: 일반 경사 하강에서는 장애물 근처 웨이포인트만 움직인다.
+8. 직선 초기화에서 벽을 뚫는 해가 나온 원인을 고치는 방법을 두 가지 제안하고 하나를 구현하라. 예를 들어 연속한 웨이포인트 사이 선분 위의 여러 점에서 장애물 비용을 재거나, 웨이포인트 간격에 상한 제약을 둔다. 고친 뒤에도 해가 왼쪽 벽 위쪽 끝을 넘어 돌아가지 못하는 이유를 위상으로 설명하라.
 
 ## 더 읽을거리
 
@@ -581,7 +647,8 @@ Karaman과 Frazzoli 논문 서론은 일반화된 피아노 운반 문제(genera
 4. Kavraki et al. (1996) PRM, LaValle (1998) RRT, Kuffner & LaValle (2000) RRT-Connect. 위 핵심 논문 표의 링크를 따라 연도 순으로 읽으면 샘플링 기반 계획이 어떤 문제의식으로 발전했는지 보인다.
 5. Karaman & Frazzoli (2011). 3절의 알고리즘 정의와 4.2절 정리들을 먼저 읽고, 부록 증명은 정리 38부터 따라가길 권한다. [arXiv:1105.1186](https://arxiv.org/abs/1105.1186)
 6. Gammell et al. (2014) Informed RRT*, 그리고 Pham & Pham (2017) TOPP-RA. 계획의 수렴 속도와 시간 파라미터화라는 두 실무 문제의 현대적 답이다.
-7. [OMPL 공식 문서](https://ompl.kavrakilab.org/)와 [MoveIt 2 문서](https://moveit.picknik.ai/main/index.html). 이 장의 알고리즘이 실제 라이브러리에서 어떤 인터페이스로 묶이는지 확인할 수 있다.
+7. Zucker et al., "CHOMP: Covariant Hamiltonian Optimization for Motion Planning", IJRR 2013, 그리고 Schulman et al., "Motion Planning with Sequential Convex Optimization and Convex Collision Checking", IJRR 2014. 최적화 기반 계획의 두 대표 논문의 저널판이다.
+8. [OMPL 공식 문서](https://ompl.kavrakilab.org/)와 [MoveIt 2 문서](https://moveit.picknik.ai/main/index.html). 이 장의 알고리즘이 실제 라이브러리에서 어떤 인터페이스로 묶이는지 확인할 수 있다.
 
 이 장의 실험 코드: [experiment.py](https://github.com/hae02y/hae02y-blog/blob/main/blog/2026-12-28-robotics-09-motion-planning/experiment.py)
 

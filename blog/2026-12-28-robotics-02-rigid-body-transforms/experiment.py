@@ -6,7 +6,8 @@
   3. 각속도 적분: 단순 오일러 적분 vs 지수 사상(exp map) 적분의 직교성 오차
   4. 쿼터니언 규약 함정: 성분 순서(wxyz/xyzw)와 곱셈 순서 실수
   5. SE(3) 합성·역변환·adjoint 수치 확인
-  6. 회전 추정: 오일러각 가우스-뉴턴 vs SO(3) 위 가우스-뉴턴
+  6. 회전 추정: 오일러각 가우스-뉴턴 vs SO(3) 위 가우스-뉴턴 vs SVD 닫힌 해(Kabsch)
+  (5에는 몸체·공간 트위스트와 adjoint 관계 확인도 포함)
 
 실행: python experiment.py  (numpy, scipy, matplotlib 필요)
 """
@@ -370,6 +371,29 @@ def exp_se3() -> None:
     d = 1e-6 * np.array([0.3, -0.2, 0.5])
     print(f"  Exp(th+d) vs Exp(th)Exp(Jr d) 차이 = {np.abs(so3_exp(th_v + d) - so3_exp(th_v) @ so3_exp(Jr @ d)).max():.2e}")
 
+    # 트위스트: 몸체 V_b = vee(T^-1 dT/dt), 공간 V_s = vee(dT/dt T^-1), V_s = Ad_T V_b (난수 사용 안 함)
+    xi0 = np.array([0.5, 0.1, -0.4, 0.2, -0.1, 0.3])
+
+    def T_of(tt: float) -> np.ndarray:
+        return T_world_cam @ expm(se3_hat(xi0 * tt))
+
+    t0, h = 0.7, 1e-6
+    Tt = T_of(t0)
+    dT = (T_of(t0 + h) - T_of(t0 - h)) / (2 * h)
+
+    def se3_vee(M: np.ndarray) -> np.ndarray:
+        return np.r_[M[:3, 3], vee(M[:3, :3])]
+
+    Vb = se3_vee(se3_inv(Tt) @ dT)
+    Vs = se3_vee(dT @ se3_inv(Tt))
+    print(f"  몸체 트위스트 V_b - xi0 차이 = {np.abs(Vb - xi0).max():.2e}")
+    print(f"  공간 트위스트 V_s - Ad_T V_b 차이 = {np.abs(Vs - se3_adjoint(Tt) @ Vb).max():.2e}")
+    p_body = np.array([0.1, -0.2, 1.5, 1.0])
+    pdot_fd = dT @ p_body
+    p_s = Tt @ p_body
+    pdot_tw = np.cross(Vs[3:], p_s[:3]) + Vs[:3]
+    print(f"  점 속도 dp/dt vs w_s x p + v_s 차이 = {np.abs(pdot_fd[:3] - pdot_tw).max():.2e}")
+
 
 # ---------------------------------------------------------------------------
 # 6. 회전 추정: 오일러각 GN vs SO(3) GN
@@ -406,6 +430,14 @@ def gn_euler(P, Q, e, iters=15):
     return errs, conds
 
 
+def kabsch(P: np.ndarray, Q: np.ndarray) -> np.ndarray:
+    """min sum ||R p_i - q_i||^2 의 닫힌 해. H = sum q_i p_i^T = U S V^T, R = U diag(1,1,det(UV^T)) V^T."""
+    H = Q.T @ P
+    U, _, Vt = np.linalg.svd(H)
+    D = np.diag([1.0, 1.0, np.sign(np.linalg.det(U @ Vt))])
+    return U @ D @ Vt
+
+
 def exp_rotation_fit() -> None:
     print("\n[6] 점 대응으로 회전 추정: 오일러각 GN vs SO(3) 위 GN")
     P = RNG.normal(size=(30, 3))
@@ -426,6 +458,9 @@ def exp_rotation_fit() -> None:
         print(f"    15회 후: SO(3) {em[-1]:.4f}도 / 오일러 {ee[-1]:.4f}도")
         print(f"    마지막 반복 정규방정식 조건수: SO(3) {cm[-1]:.3g} / 오일러 {ce[-1]:.3g}")
         print(f"    반복 중 최대 조건수: SO(3) {max(cm):.3g} / 오일러 {max(ce):.3g}")
+        R_k = kabsch(P, Q)
+        print(f"    SVD 닫힌 해(Kabsch): 오차 {np.rad2deg(angle_between(R_k, R_true)):.4f}도, "
+              f"SO(3) GN 15회 결과와 차이 {np.rad2deg(angle_between(R_k, Rm[-1])):.2e}도")
 
     em, ee, cm, ce = results[89.99]
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))

@@ -78,6 +78,24 @@ if (!process.env.DATABASE_URL) {
         await client.query("UPDATE posts SET series_slug=$1, series_order=$2 WHERE type='blog' AND slug=$3 AND series_slug IS NULL", [slug, index + 1, post]);
       }
     }
+    const partTwoClaimed = await client.query("INSERT INTO series_migrations VALUES ('robotics-from-zero-v2') ON CONFLICT DO NOTHING RETURNING key");
+    if (partTwoClaimed.rowCount) {
+      const posts = [
+        'robotics-15-camera-3d-perception',
+        'robotics-16-grasping',
+        'robotics-17-tactile-contact-rich',
+        'robotics-18-legged-locomotion',
+        'robotics-19-whole-body-control',
+        'robotics-20-mobile-navigation',
+        'robotics-21-world-models',
+        'robotics-22-safe-robotics',
+        'robotics-23-multi-robot',
+        'robotics-24-llm-task-planning',
+      ];
+      for (const [index, post] of posts.entries()) {
+        await client.query("UPDATE posts SET series_slug=$1, series_order=$2 WHERE type='blog' AND slug=$3 AND series_slug IS NULL", ['robotics-from-zero', index + 15, post]);
+      }
+    }
     await client.query('COMMIT');
     console.log('seed-series: migration complete (editor changes preserved)');
   } catch (error) {

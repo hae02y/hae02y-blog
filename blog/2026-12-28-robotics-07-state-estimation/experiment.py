@@ -5,6 +5,9 @@
    추측항법(dead reckoning), EKF, UKF, 파티클 필터의 궤적과 위치 오차를 비교한다.
 3) 몬테카를로 NEES: EKF가 정직한 경우, Q를 과소 설정한 경우, 바이어스를 모델링하지 않은 경우.
 4) 파티클 퇴화: 재표본화 유무에 따른 유효 표본 수(ESS).
+5) RTS 평활기: 1)과 같은 데이터에서 필터와 평활기의 오차 비교.
+6) 이산 과정 잡음: 구간 상수 가속도 Q와 연속 백색 가속도를 Van Loan으로 이산화한 Q 비교.
+7) 관측성: 선형화한 바퀴 로봇 + GPS 위치 측정의 관측성 행렬 랭크와 특이값.
 
 실행: python experiment.py   (numpy, scipy, matplotlib)
 """
@@ -283,6 +286,67 @@ def nees_case(q_scale, bias, n_mc=50, seed=100, with_bias=False):
     return vals.mean(axis=0), np.array(nis_all).mean(axis=0)
 
 
+# ---------------------------------------------------------------- 5) RTS 평활기
+def kf_1d_rts(seed: int = 0) -> dict:
+    """kf_1d와 같은 난수 순서로 같은 데이터를 만들고, 전방 필터 뒤에 RTS 후방 패스를 돈다."""
+    rng = np.random.default_rng(seed)
+    dt, n = 0.1, 300
+    F = np.array([[1, dt], [0, 1]])
+    G = np.array([[0.5 * dt**2], [dt]])
+    q_acc, r = 0.5, 1.0
+    Q = G @ G.T * q_acc**2
+    H = np.array([[1.0, 0.0]])
+    R = np.array([[r**2]])
+    x = np.array([0.0, 1.0])
+    xh, P = np.array([0.0, 0.0]), np.diag([1.0, 1.0])
+    xs_true, xp_l, Pp_l, xf_l, Pf_l = [], [], [], [], []
+    for _ in range(n):
+        x = F @ x + (G * rng.normal(0, q_acc)).ravel()
+        z = x[0] + rng.normal(0, r)
+        xh, P = F @ xh, F @ P @ F.T + Q
+        xp_l.append(xh.copy()); Pp_l.append(P.copy())
+        S = H @ P @ H.T + R
+        K = P @ H.T @ np.linalg.inv(S)
+        xh = xh + (K @ (np.array([z]) - H @ xh)).ravel()
+        P = (np.eye(2) - K @ H) @ P
+        xf_l.append(xh.copy()); Pf_l.append(P.copy()); xs_true.append(x.copy())
+    xs = [None] * n; Ps = [None] * n
+    xs[-1], Ps[-1] = xf_l[-1], Pf_l[-1]
+    for k in range(n - 2, -1, -1):                     # 후방 패스
+        C = Pf_l[k] @ F.T @ np.linalg.inv(Pp_l[k + 1])
+        xs[k] = xf_l[k] + C @ (xs[k + 1] - xp_l[k + 1])
+        Ps[k] = Pf_l[k] + C @ (Ps[k + 1] - Pp_l[k + 1]) @ C.T
+    tr = np.array(xs_true); xf = np.array(xf_l); xsm = np.array(xs)
+    rm = lambda e: float(np.sqrt(np.mean(np.square(e[50:]))))
+    return dict(rmse_kf=rm(xf[:, 0] - tr[:, 0]), rmse_rts=rm(xsm[:, 0] - tr[:, 0]),
+                rmse_kf_v=rm(xf[:, 1] - tr[:, 1]), rmse_rts_v=rm(xsm[:, 1] - tr[:, 1]),
+                sig_kf=float(np.sqrt(Pf_l[150][0, 0])), sig_rts=float(np.sqrt(Ps[150][0, 0])))
+
+
+# ---------------------------------------------------------------- 6) 이산 과정 잡음
+def van_loan(Fc, Gc, qc, dt):
+    """연속시간 dx = Fc x dt + Gc dw, E[dw dw^T] = qc dt 를 dt 간격으로 이산화한 (Fd, Qd)."""
+    from scipy.linalg import expm
+    n = Fc.shape[0]
+    A = np.zeros((2 * n, 2 * n))
+    A[:n, :n] = -Fc
+    A[:n, n:] = Gc @ Gc.T * qc
+    A[n:, n:] = Fc.T
+    B = expm(A * dt)
+    Fd = B[n:, n:].T
+    Qd = Fd @ B[:n, n:]
+    return Fd, Qd
+
+
+# ---------------------------------------------------------------- 7) 관측성
+def observability(v, theta=0.3, dt=DT, k=3):
+    F = np.array([[1, 0, -v * dt * np.sin(theta)], [0, 1, v * dt * np.cos(theta)], [0, 0, 1]])
+    H = np.array([[1.0, 0, 0], [0, 1.0, 0]])
+    O = np.vstack([H @ np.linalg.matrix_power(F, i) for i in range(k)])
+    sv = np.linalg.svd(O, compute_uv=False)
+    return int(np.linalg.matrix_rank(O, tol=1e-9)), sv
+
+
 def main():
     # 1) 1D
     r1 = kf_1d()
@@ -372,6 +436,27 @@ def main():
     ax.set_title("파티클 1000개의 가중치 퇴화")
     ax.legend(fontsize=9); ax.grid(alpha=0.3, which="both")
     fig.tight_layout(); fig.savefig(OUT / "chart-ess.png", dpi=150); plt.close(fig)
+
+    # 5) RTS
+    rr = kf_1d_rts()
+    print(f"[RTS] 위치 RMSE 필터={rr['rmse_kf']:.3f} m, 평활기={rr['rmse_rts']:.3f} m / "
+          f"속도 RMSE 필터={rr['rmse_kf_v']:.3f} m/s, 평활기={rr['rmse_rts_v']:.3f} m/s / "
+          f"k=150 위치 σ 필터={rr['sig_kf']:.3f} m, 평활기={rr['sig_rts']:.3f} m")
+
+    # 6) Q 이산화
+    dt, qa = 0.1, 0.5
+    G = np.array([[0.5 * dt**2], [dt]])
+    Q_pw = G @ G.T * qa**2
+    _, Q_vl = van_loan(np.array([[0.0, 1.0], [0.0, 0.0]]), np.array([[0.0], [1.0]]), qa**2, dt)
+    Q_an = qa**2 * np.array([[dt**3 / 3, dt**2 / 2], [dt**2 / 2, dt]])
+    np.set_printoptions(precision=3, suppress=False)
+    print(f"[Q] 구간 상수 가속도 (sigma_a=0.5): diag={np.diag(Q_pw)}, 상관계수={Q_pw[0,1]/np.sqrt(Q_pw[0,0]*Q_pw[1,1]):.3f}")
+    print(f"[Q] 연속 백색 가속도 (q_c=0.25) Van Loan: diag={np.diag(Q_vl)}, 상관계수={Q_vl[0,1]/np.sqrt(Q_vl[0,0]*Q_vl[1,1]):.3f}, 해석해와 최대 차이={np.abs(Q_vl-Q_an).max():.1e}")
+
+    # 7) 관측성
+    for v in [0.0, 1.0]:
+        rk, sv = observability(v)
+        print(f"[관측성] v={v:.1f} m/s: rank(O)={rk}/3, 특이값={np.array2string(sv, precision=4)}")
 
 
 if __name__ == "__main__":

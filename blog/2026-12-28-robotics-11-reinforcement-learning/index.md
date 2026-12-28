@@ -406,6 +406,39 @@ $$
 
 비평자는 엔트로피 보너스가 들어간 소프트 벨만 방정식 $$Q(s, a) = r + \gamma \mathbb{E}_{s', a' \sim \pi}[Q(s', a') - \alpha \log \pi(a' \mid s')]$$로 학습하고, 정책은 $$\exp(Q(s, \cdot)/\alpha)$$에 KL로 가까워지도록 갱신한다. 논문의 보조정리 2와 정리 1이 이 두 단계를 번갈아 하면 표 형태의 경우 최적 최대 엔트로피 정책으로 수렴함을 보인다. 정책 기울기는 재매개변수화 $$a = \tanh(\mu_\theta(s) + \sigma_\theta(s) \xi)$$로 $$Q$$를 행동에 대해 미분해 얻는다. 점수 함수 추정량보다 분산이 훨씬 작은 경로 미분 추정량이다. 원 논문은 보상 스케일을 환경마다 따로 조정해야 한다고 적는데, 후속판(arXiv:1812.05905)은 목표 엔트로피를 정해 두고 $$\alpha$$를 자동으로 조절해 이 의존성을 줄였다.
 
+### 가치 학습의 함정: 최댓값이 만드는 과대추정
+
+SAC의 비평자는 앞에서 본 가치 기반 방법과 뿌리가 같다. 전이 $$(s, a, r, s')$$마다 목표값 $$y$$를 만들고 $$Q_\phi(s, a)$$를 그쪽으로 당기는 시간차(TD) 학습이다. 정책 경사에는 없던 함정이 여기서 하나 생긴다. 목표값 안에 최댓값이 들어 있다는 점이다.
+
+![TD3 논문 1절, Q-learning의 과대추정 편향 정의 발췌](./paper-td3-overestimation.png)
+
+<small>원문: Fujimoto, van Hoof, Meger, "Addressing Function Approximation Error in Actor-Critic Methods", ICML 2018, arXiv:1802.09477, 1절. 라이선스: arXiv 기본 라이선스(인용 목적 발췌). 번역은 필자.</small>
+
+> 번역: "과대추정 편향은 잡음 섞인 가치 추정치를 최대화하면 일관된 과대추정이 생기는 Q-learning의 성질이다(Thrun & Schwartz, 1993). 함수 근사를 쓰는 환경에서는 추정기가 부정확하므로 이 잡음을 피할 수 없다."
+
+숫자로 보면 이 편향이 얼마나 큰지 감이 온다. 어떤 상태에서 행동 $$N$$개의 참 가치가 모두 0이고, 추정치 $$\hat Q(s, a)$$마다 서로 독립인 잡음 $$\mathcal{N}(0, \sigma^2)$$가 붙어 있다고 하자. 추정치 하나하나는 편향이 없다. 하지만 TD 목표에 들어가는 것은 그 최댓값이고, 젠센 부등식에 따라 $$\mathbb{E}[\max_a \hat Q(s, a)] \ge \max_a \mathbb{E}[\hat Q(s, a)] = 0$$이다. 정규분포 $$N$$개의 최댓값 기대값을 수치 적분하면 다음과 같다.
+
+| 행동 수 $$N$$ | $$\mathbb{E}[\max_a \hat Q] / \sigma$$ |
+| --- | --- |
+| 2 | 0.564 ($$= 1/\sqrt{\pi}$$) |
+| 4 | 1.029 |
+| 10 | 1.539 |
+| 100 | 2.508 |
+
+연속 행동에서 행위자가 $$\nabla_a Q$$를 따라 올라가는 것도 같은 일을 한다. 행위자는 비평자의 오차가 우연히 양수인 쪽을 정확히 찾아간다. 그리고 이 편향은 한 스텝에서 끝나지 않는다. 목표값 $$y = r + \gamma \hat Q(s', a')$$가 다음 상태의 과대추정을 그대로 물려받기 때문이다. 벨만 연산자가 매번 상수 편향 $$b$$를 더한다고 단순화하면 고정점은 $$\hat Q = Q^\ast + b/(1 - \gamma)$$가 된다. $$\gamma = 0.99$$이면 한 스텝의 편향이 100배로 쌓인다. 함수 근사, 부트스트랩, off-policy 학습이 한꺼번에 있을 때 학습이 발산할 수 있다는 Sutton & Barto의 "deadly triad"(2판 11.3절)가 바로 이 조합이고, 재현 버퍼를 쓰는 off-policy 행위자-비평자는 세 가지를 모두 갖는다.
+
+TD3는 이 문제를 세 장치로 다룬다. 논문 5절의 설정값을 함께 적는다.
+
+| 장치 | 식 또는 설정 | 막으려는 것 |
+| --- | --- | --- |
+| 클리핑된 이중 Q 학습 | $$y = r + \gamma \min_{i=1,2} Q_{\phi'_i}(s', \tilde a)$$ | 최댓값이 만드는 과대추정 |
+| 목표 정책 평활화 | $$\tilde a = \pi_{\psi'}(s') + \epsilon$$, $$\epsilon \sim \mathcal{N}(0, 0.2)$$를 $$(-0.5, 0.5)$$로 자름 | 비평자의 좁고 뾰족한 오차 봉우리를 행위자가 파고드는 것 |
+| 지연된 정책 갱신 | 비평자를 $$d = 2$$번 갱신할 때 행위자와 목표 망을 한 번 갱신 | 덜 수렴한 비평자로 정책을 움직이는 것 |
+
+두 추정치의 최솟값은 반대로 과소추정 쪽으로 기운다. 위와 같은 설정에서 $$\mathbb{E}[\min(\hat Q_1, \hat Q_2)] = -\sigma/\sqrt{\pi} \approx -0.564\sigma$$다. 논문은 이 과소추정이 과대추정보다 훨씬 낫다고 설명한다. 과대추정된 행동과 달리 과소추정된 행동의 가치는 정책 갱신을 통해 명시적으로 전파되지 않기 때문이다. 정책은 과소추정된 행동을 덜 고를 뿐, 그 행동의 가치를 목표값으로 계속 키우지 않는다. SAC 원 논문도 두 Q 함수를 따로 학습해 그 최솟값을 가치·정책 기울기에 쓰고, 이것이 어려운 과제에서 학습을 크게 빠르게 했다고 적는다.
+
+PPO 쪽에서는 이 문제가 덜 두드러진다. PPO의 비평자는 현재 정책의 $$V^\pi$$를 회귀할 뿐 $$\max$$를 취하지 않고, 데이터도 몇 epoch 뒤에 버려 오래된 데이터가 목표값을 오염시키지 않는다. 그 대가가 앞 표의 낮은 샘플 효율이다. off-policy 방법을 실제 로봇에 쓸 생각이라면 비평자의 과대추정을 학습 곡선과 별도로 감시하는 편이 좋다. 같은 상태에서 몬테카를로 수익과 $$Q$$ 예측을 비교해 차이가 계속 벌어지면 학습이 발산하고 있다는 신호다.
+
 ### 로봇에서 on-policy와 off-policy를 고르는 기준
 
 | 기준 | on-policy (PPO) | off-policy (SAC) |
@@ -580,7 +613,7 @@ on-policy 배치 크기는 $$B = n_{\text{robots}} \cdot n_{\text{steps}}$$다. 
 
 ### 시뮬레이션에서 끝나지 않는다
 
-논문은 정책을 실제 ANYmal에 옮기기 위해 바닥 마찰 계수를 $$[0.5, 1.25]$$에서 균일하게 무작위화하고, 관측에 잡음을 넣고, 에피소드 중에 10초마다 로봇을 무작위로 밀었다. 이것이 도메인 무작위화이고, 13장에서 Tobin, Peng, OpenAI, RMA 논문으로 자세히 읽는다. 강화학습 알고리즘이 아무리 좋아도 시뮬레이터와 실제의 차이를 넘지 못하면 실제 로봇에서는 쓸모가 없다. 그래서 이 장의 보상·관측·행동 설계와 13장의 sim-to-real은 사실상 한 문제다.
+논문은 정책을 실제 ANYmal에 옮기기 위해 바닥 마찰 계수를 $$[0.5, 1.25]$$에서 균일하게 무작위화하고, 관측에 잡음을 넣고, 에피소드 중에 10초마다 로봇을 무작위로 밀었다. 이것이 도메인 무작위화이고, 13장에서 Tobin, Peng, OpenAI, RMA 논문으로 자세히 읽는다. 강화학습 알고리즘이 아무리 좋아도 시뮬레이터와 실제의 차이를 넘지 못하면 실제 로봇에서는 쓸모가 없다. 그래서 이 장의 보상·관측·행동 설계와 13장의 sim-to-real은 사실상 한 문제다. 같은 보행 문제를 ZMP와 선형 역진자, MPC로 푸는 고전적 방법과 이 RL 파이프라인의 비교는 [18장](/blog/robotics-18-legged-locomotion/)에서 다룬다.
 
 ## 이 장의 핵심 논문
 
@@ -589,6 +622,7 @@ on-policy 배치 크기는 $$B = n_{\text{robots}} \cdot n_{\text{steps}}$$다. 
 | Schulman et al., GAE | 2015 (ICLR 2016) | 이점 추정을 λ 하나로 편향·분산 조절 가능한 형태로 정리 | 3절 (식 16~18) | [arXiv:1506.02438](https://arxiv.org/abs/1506.02438) |
 | Schulman et al., PPO | 2017 | 클리핑 대리 목적으로 1차 최적화만으로 여러 epoch 갱신 | 3절, 6.1절 Table 1 | [arXiv:1707.06347](https://arxiv.org/abs/1707.06347) |
 | Haarnoja et al., SAC | 2018 | 최대 엔트로피 목적의 안정적인 off-policy 행위자-비평자 | 4.1~4.2절 | [arXiv:1801.01290](https://arxiv.org/abs/1801.01290) |
+| Fujimoto et al., TD3 | 2018 | 클리핑된 이중 Q, 목표 정책 평활화, 지연 갱신으로 행위자-비평자의 과대추정을 억제 | 1절, 4.2절, 5절 | [arXiv:1802.09477](https://arxiv.org/abs/1802.09477) |
 | Hwangbo et al., ANYmal | 2019 | actuator net을 넣은 시뮬레이터로 학습한 정책을 실제 4족 로봇에 직접 배치 | 도입, Fig. 1 설명 | [arXiv:1901.08652](https://arxiv.org/abs/1901.08652) |
 | Rudin et al., Legged Gym | 2021 | GPU 대규모 병렬 시뮬레이션으로 보행 학습을 분 단위로 | 2.2절, 부록 A.2~A.4 | [arXiv:2109.11978](https://arxiv.org/abs/2109.11978) |
 
@@ -596,17 +630,17 @@ on-policy 배치 크기는 $$B = n_{\text{robots}} \cdot n_{\text{steps}}$$다. 
 
 ### 정책 경사 정리의 상태 분포 형태
 
-앞의 유도는 궤적 단위였다. Sutton et al.(2000)의 정책 경사 정리는 같은 결과를 할인 상태 방문 분포 $$d^\pi(s) = (1 - \gamma) \sum_t \gamma^t \Pr(s_t = s)$$로 적는다.
+앞의 유도는 궤적 단위였다. Sutton, McAllester, Singh, Mansour(2000, "Policy Gradient Methods for Reinforcement Learning with Function Approximation", NeurIPS 12)의 정책 경사 정리는 같은 결과를 할인 상태 방문 분포 $$d^\pi(s) = (1 - \gamma) \sum_t \gamma^t \Pr(s_t = s)$$로 적는다.
 
 $$
 \nabla_\theta J(\theta) = \frac{1}{1 - \gamma} \mathbb{E}_{s \sim d^\pi, a \sim \pi_\theta}\left[ \nabla_\theta \log \pi_\theta(a \mid s)\, Q^\pi(s, a) \right]
 $$
 
-증명은 $$V^\pi(s) = \sum_a \pi(a \mid s) Q^\pi(s, a)$$를 미분하고 $$Q^\pi(s, a) = r + \gamma \sum_{s'} P(s' \mid s, a) V^\pi(s')$$를 대입한 뒤, 생겨나는 $$\nabla V^\pi(s')$$ 항을 계속 펼치는 것이다. 놀라운 점은 상태 분포 $$d^\pi$$가 $$\theta$$에 의존하는데도 그 미분 $$\nabla d^\pi$$가 결과에 나타나지 않는다는 것이다. 정책을 바꾸면 방문하는 상태가 바뀌는 효과는 $$Q^\pi$$ 안에 이미 다 들어 있다. 이 형태는 앞 절의 "구현에서 $$\gamma^t$$를 빼면 다른 양을 추정한다"는 말도 정확하게 해 준다. $$\gamma^t$$를 빼면 할인 방문 분포 대신 무할인 방문 분포에서 기댓값을 취하는 셈이고, 그것은 일반적으로 어떤 목적 함수의 기울기도 아니다(Nota & Thomas 2020, "Is the Policy Gradient a Gradient?", AAMAS).
+증명은 $$V^\pi(s) = \sum_a \pi(a \mid s) Q^\pi(s, a)$$를 미분하고 $$Q^\pi(s, a) = r + \gamma \sum_{s'} P(s' \mid s, a) V^\pi(s')$$를 대입한 뒤, 생겨나는 $$\nabla V^\pi(s')$$ 항을 계속 펼치는 것이다. 놀라운 점은 상태 분포 $$d^\pi$$가 $$\theta$$에 의존하는데도 그 미분 $$\nabla d^\pi$$가 결과에 나타나지 않는다는 것이다. 정책을 바꾸면 방문하는 상태가 바뀌는 효과는 $$Q^\pi$$ 안에 이미 다 들어 있다. 이 형태는 앞 절의 "구현에서 $$\gamma^t$$를 빼면 다른 양을 추정한다"는 말도 정확하게 해 준다. $$\gamma^t$$를 빼면 할인 방문 분포 대신 무할인 방문 분포에서 기댓값을 취하는 셈이고, 그것은 일반적으로 어떤 목적 함수의 기울기도 아니다(Nota & Thomas, "Is the Policy Gradient a Gradient?", AAMAS 2020, arXiv:1906.07073).
 
 ### 성능 차이 보조정리와 PPO의 정당화
 
-Kakade & Langford(2002)의 성능 차이 보조정리는 두 정책의 목적 차이를 정확히 적는다.
+Kakade & Langford(2002, "Approximately Optimal Approximate Reinforcement Learning", ICML)의 성능 차이 보조정리는 두 정책의 목적 차이를 정확히 적는다.
 
 $$
 J(\pi') - J(\pi) = \frac{1}{1 - \gamma} \mathbb{E}_{s \sim d^{\pi'}, a \sim \pi'}\left[ A^\pi(s, a) \right]
@@ -614,7 +648,31 @@ $$
 
 새 정책 $$\pi'$$의 방문 분포 $$d^{\pi'}$$는 데이터를 모으기 전에는 모른다. 이것을 옛 정책의 $$d^\pi$$로 바꾸고 중요도 비율로 행동 분포를 보정한 것이 $$L^{\mathrm{CPI}}$$다. 그 근사 오차는 두 정책이 얼마나 다른지에 달려 있다. TRPO 논문은 실제 성능이 대리 목적에서 $$\max_s \mathrm{KL}(\pi \Vert \pi')$$에 비례하는 항을 뺀 값보다 크다는 하한을 증명했고, 그래서 KL 제약 아래에서 대리 목적을 최대화하면 실제 성능이 단조 증가함을 보장할 수 있었다(실제 알고리즘은 최대 KL 대신 평균 KL을 써서 보장은 근사적이다).
 
-PPO의 클리핑은 이 신뢰 영역의 흉내다. 하지만 정확한 대응은 아니다. 클리핑은 기울기를 0으로 만들 뿐 비율이 $$[1 - \epsilon, 1 + \epsilon]$$ 밖으로 나가는 것을 막지 못한다. 한 미니배치에서 비율이 범위 안이던 샘플도 다른 미니배치의 갱신 때문에 밖으로 밀려날 수 있고, 신경망의 일반화 때문에 클리핑된 샘플의 비율도 계속 움직인다. Engstrom et al.(2020, "Implementation Matters in Deep Policy Gradients", ICLR, arXiv:2005.12729)은 PPO가 TRPO보다 나은 성능의 상당 부분이 클리핑 자체보다 가치 함수 클리핑, 보상 스케일링, 학습률 감소 같은 코드 수준의 최적화에서 나온다고 보고했고, PPO가 실제로는 비율을 신뢰 영역 안에 가두지 못한다는 것도 실험으로 보였다. Rudin et al.이 적응형 학습률과 큰 미니배치 같은 수정을 강조하는 것도 같은 맥락에서 읽을 수 있다.
+PPO의 클리핑은 이 신뢰 영역의 흉내다. 하지만 정확한 대응은 아니다. 클리핑은 기울기를 0으로 만들 뿐 비율이 $$[1 - \epsilon, 1 + \epsilon]$$ 밖으로 나가는 것을 막지 못한다. 한 미니배치에서 비율이 범위 안이던 샘플도 다른 미니배치의 갱신 때문에 밖으로 밀려날 수 있고, 신경망의 일반화 때문에 클리핑된 샘플의 비율도 계속 움직인다. Engstrom et al.(2020, "Implementation Matters in Deep Policy Gradients", ICLR, arXiv:2005.12729)은 PPO가 TRPO보다 나은 누적 보상의 대부분이 클리핑 자체보다 가치 함수 클리핑, 보상 스케일링, 학습률 감소 같은 코드 수준의 최적화에서 나온다고 보고했고, PPO가 실제로는 비율을 신뢰 영역 안에 가두지 못한다는 것도 실험으로 보였다. Rudin et al.이 적응형 학습률과 큰 미니배치 같은 수정을 강조하는 것도 같은 맥락에서 읽을 수 있다.
+
+### 자연 정책 경사: TRPO가 실제로 푸는 문제
+
+TRPO의 한 걸음은 "대리 목적의 기울기 방향으로 가되 KL이 $$\delta$$를 넘지 않게"다. 이를 $$\Delta = \theta - \theta_{\text{old}}$$에 대한 최적화로 적고, 목적은 1차, 제약은 2차까지 근사한다.
+
+$$
+\max_{\Delta}\; g^\top \Delta \quad \text{s.t.} \quad \bar D_{\mathrm{KL}}(\theta_{\text{old}}, \theta_{\text{old}} + \Delta) \approx \frac{1}{2} \Delta^\top F \Delta \le \delta, \qquad F = \mathbb{E}\left[ \nabla_\theta \log \pi_\theta(a \mid s)\, \nabla_\theta \log \pi_\theta(a \mid s)^\top \right]
+$$
+
+KL의 테일러 전개에서 0차 항은 $$\Delta = 0$$에서 KL이 0이라 사라지고, 1차 항은 $$-\mathbb{E}[\nabla \log \pi]$$인데 이것이 앞에서 여러 번 쓴 점수 함수 보조정리에 따라 0이다. 그래서 첫 항이 2차이고, 그 헤시안이 피셔 정보 행렬 $$F$$다. 라그랑주 승수로 풀면 해는 다음과 같다.
+
+$$
+\Delta^\ast = \sqrt{\frac{2\delta}{g^\top F^{-1} g}}\; F^{-1} g
+$$
+
+$$F^{-1} g$$가 Kakade(2001)의 자연 정책 경사다. 보통의 기울기 $$g$$는 파라미터 공간의 유클리드 거리로 "가장 가파른 방향"이지만, 자연 경사는 정책 분포 사이의 KL 거리로 가장 가파른 방향이다. 같은 정책을 다른 방식으로 매개변수화해도 같은 정책 변화를 만든다는 성질이 여기서 나온다. TRPO는 수백만 차원의 $$F$$를 만들지 않고 피셔-벡터 곱만으로 켤레 기울기법을 돌려 $$Fx = g$$를 근사적으로 푼 뒤, 대리 목적이 실제로 개선되고 KL 제약이 지켜질 때까지 보폭을 지수적으로 줄이는 선 탐색을 한다(TRPO 부록 C).
+
+이 장의 선형 가우시안 정책이면 $$F$$를 손으로 계산할 수 있다. 앞의 `logp_grad`가 내는 점수 함수 $$\frac{z}{\sigma^2}\phi(s)$$와 $$\frac{z^2}{\sigma^2} - 1$$을 넣으면, $$z \sim \mathcal{N}(0, \sigma^2)$$의 홀수 차 모멘트가 0이라 교차 항이 사라진다.
+
+$$
+F = \begin{bmatrix} \dfrac{1}{\sigma^2}\, \mathbb{E}_s\!\left[\phi(s)\phi(s)^\top\right] & 0 \\ 0 & 2 \end{bmatrix}, \qquad F^{-1} g = \begin{bmatrix} \sigma^2\, \mathbb{E}_s\!\left[\phi\phi^\top\right]^{-1} g_w \\ g_{\log\sigma} / 2 \end{bmatrix}
+$$
+
+오른쪽 아래의 2는 $$z^2/\sigma^2 - 1$$이 자유도 1인 카이제곱에서 1을 뺀 값이라 분산이 2인 데서 나온다. 해석이 두 가지 있다. 첫째, 평균 파라미터 방향에 $$\sigma^2$$가 곱해진다. 탐색 잡음이 줄어들면 보통의 점수 함수는 $$1/\sigma$$로 커져 기울기가 폭주하는데, 자연 경사는 이것을 정확히 상쇄한다. 학습 후반에 $$\sigma$$가 작아지며 학습이 불안정해지는 현상을 자연 경사가 막는 이유다. 둘째, $$\mathbb{E}[\phi\phi^\top]^{-1}$$이 위치와 속도 특징의 스케일 차이를 지운다. 관측 정규화가 하는 일을 이론 쪽에서 본 모습이다. 이 장의 실험 코드는 자연 경사를 구현하지 않았고 Adam과 이점 정규화를 쓴다. Adam의 대각 스케일링은 기울기 크기의 이동 평균으로 나누는 다른 종류의 전처리이지 피셔 행렬이 아니다.
 
 ### GAE의 편향을 정확히 적기
 
@@ -625,6 +683,18 @@ $$
 $$
 
 이다. 둘째 항을 정리하면 $$-e(s_t) + \gamma(1 - \lambda) \sum_{l \ge 0} (\gamma\lambda)^l e(s_{t+l+1})$$이 된다. $$-e(s_t)$$는 $$s_t$$에만 의존하므로 기준선처럼 정책 경사에서 기댓값 0으로 사라진다. 남는 편향은 $$(1 - \lambda)$$에 비례하고, 미래 상태에서의 가치 오차를 $$(\gamma\lambda)^l$$로 할인 평균한 것이다. $$\lambda = 1$$이면 정확히 0이고 $$\lambda$$가 작을수록, 그리고 $$e$$가 클수록 커진다. 실험의 "V 부정확"에서 $$\lambda = 0$$의 편향(3.66)이 $$\lambda = 0.95$$(1.72)의 약 두 배였던 것이 이 식의 정성적 예측과 맞는다. 정량적으로 $$(1 - \lambda)$$ 비율(20배)만큼 차이 나지 않는 것은 $$\lambda = 0.95$$에서 더 먼 미래의 오차들이 합쳐지는 효과와 에피소드 끝의 잘림 때문이다.
+
+### 2부에서 이어지는 질문
+
+이 장은 의도적으로 모델 없는 강화학습만 다뤘다. 남겨 둔 질문은 2부에서 장을 나눠 다시 본다.
+
+| 이 장에서 남은 질문 | 이어지는 장 |
+| --- | --- |
+| 보행 정책을 RL로 학습하는 것과 ZMP·선형 역진자·MPC로 설계하는 것은 무엇이 다른가 | [18장: 걷는 로봇](/blog/robotics-18-legged-locomotion/) |
+| 샘플 효율이 낮다는 약점을 동역학 모델을 학습해 줄일 수 있는가 (PETS, MBPO, Dreamer, TD-MPC) | [21장: 모델 기반 학습과 월드 모델](/blog/robotics-21-world-models/) |
+| 비교표의 "안전 보장이 약하다"를 제약 MDP, 제어 장벽 함수 안전 필터로 보완할 수 있는가 | [22장: 안전한 로봇](/blog/robotics-22-safe-robotics/) |
+
+특히 보상 해킹 실험과 22장은 같은 문제의 다른 면이다. 원치 않는 행동을 보상 페널티로 막으면 가중치 하나에 따라 막히기도 하고 안 막히기도 한다. 제약으로 따로 떼어 내면 "얼마나 덜 하게"가 아니라 "넘지 말 것"을 직접 적을 수 있다.
 
 ## 정리
 
@@ -651,6 +721,17 @@ $$
 4. 정책 경사 정리의 상태 분포 형태를 증명하라. $$\nabla_\theta V^\pi(s_0)$$를 한 번 펼친 뒤 재귀를 무한히 전개하고, $$\sum_t \gamma^t \Pr(s_t = s \mid s_0)$$가 어디서 나타나는지 보여라. 이어서 구현에서 $$\gamma^t$$를 뺀 추정량이 어떤 스칼라 함수의 기울기도 아닐 수 있음을 작은 MDP 반례로 보여라. 힌트: Nota & Thomas(2020)를 참고한다.
 5. GAE의 편향 식에서 $$-e(s_t)$$ 항이 정책 경사에 기여하지 않음을 보이고, 남은 편향의 크기가 $$\Vert e \Vert_\infty$$에 대해 $$\frac{\gamma(1-\lambda)}{1 - \gamma\lambda} \Vert e \Vert_\infty$$로 위에서 막힘을 보여라. 롤아웃이 $$n$$스텝에서 잘리고 $$V(s_{t+n})$$로 부트스트랩될 때 이 경계가 어떻게 바뀌는지 유도하고, Rudin et al.의 25스텝 관찰과 연결해 논하라.
 6. PPO의 $$L^{\mathrm{CLIP}}$$이 $$r = 1$$ 근방에서 $$L^{\mathrm{CPI}}$$와 1차까지 같음을 보여라. 그다음 클리핑이 비율을 $$[1-\epsilon, 1+\epsilon]$$ 안에 가두지 못하는 구체적 예를 하나 만들어라(파라미터를 공유하는 두 상태, 이점 부호가 반대인 경우). 힌트: 한 샘플은 클리핑되어 기울기가 0이어도 다른 샘플의 기울기가 공유 파라미터를 계속 움직인다.
+7. 위 가우시안 정책의 피셔 행렬을 직접 유도하고, 같은 정책을 $$\sigma$$ 대신 $$\log\sigma$$로, 또 분산 $$\sigma^2$$으로 매개변수화했을 때 보통 기울기와 자연 기울기가 각각 어떻게 바뀌는지 비교하라. 자연 기울기로 만든 정책 변화가 매개변수화와 무관함을 1차 근사에서 보여라.
+8. 행동 $$N$$개의 추정치가 서로 독립이 아니라 상관계수 $$\rho$$로 묶여 있으면 $$\mathbb{E}[\max_a \hat Q]$$가 어떻게 바뀌는가. 두 비평자 $$Q_1, Q_2$$가 같은 데이터로 학습되어 오차가 상관될 때 클리핑된 이중 Q의 과대추정 억제 효과가 왜 약해지는지 설명하라.
+
+### 풀이 힌트
+
+1. $$1/(1 - 0.99) = 100$$스텝이고 50Hz에서 2초다. 200Hz에서 같은 2초는 400스텝이므로 $$\gamma_{200} = 0.99^{1/4} \approx 0.99749$$다. 제어 주기를 바꿀 때 $$\gamma$$를 그대로 두면 초 단위 지평이 4분의 1로 줄어든다.
+2. 같은 배치로 맞춘 가치 함수는 그 배치의 $$\hat G_t$$를 일부 외운다. $$\hat G_t$$에는 $$a_t$$의 효과가 들어 있으므로 기준선이 $$a_t$$와 상관되고, 보조정리의 "상태에만 의존" 조건이 깨진다. 특징 수가 많고 배치가 작을수록 외우는 양이 커진다. 학습 곡선이 얼마나 달라지는지는 직접 실행해 확인할 문제로 남긴다.
+4. $$\nabla V^\pi(s) = \sum_a \nabla \pi(a \mid s) Q^\pi(s, a) + \gamma \sum_a \pi(a \mid s) \sum_{s'} P(s' \mid s, a) \nabla V^\pi(s')$$에서 둘째 항을 같은 식으로 계속 펼치면 $$k$$번째 항에 $$\gamma^k \Pr(s_k = x \mid s_0)$$가 곱해진다. 반례는 Nota & Thomas의 원문에 있으니, 먼저 직접 만들어 보고 대조한다.
+5. 남은 편향 $$\gamma(1 - \lambda)\sum_{l \ge 0}(\gamma\lambda)^l e(s_{t+l+1})$$의 절댓값을 $$\Vert e \Vert_\infty \cdot \gamma(1-\lambda)\sum_l (\gamma\lambda)^l$$로 막으면 된다. $$n$$스텝에서 잘리면 마지막 항 하나가 $$\gamma(\gamma\lambda)^{n-1} e(s_{t+n})$$으로 모이고, 경계는 $$\left[\gamma(1-\lambda)\frac{1 - (\gamma\lambda)^{n-1}}{1 - \gamma\lambda} + \gamma(\gamma\lambda)^{n-1}\right]\Vert e \Vert_\infty$$가 된다. $$n$$이 작을수록 둘째 항이 커져 $$\gamma$$에 가까워진다. 롤아웃이 짧을수록 비평자 오차가 이점에 거의 그대로 들어온다는 뜻이다.
+6. $$\epsilon > 0$$이면 $$r = 1$$에서 클리핑이 어느 경우에도 활성화되지 않으므로 두 목적의 값과 기울기가 같다. 반례는 상태 두 개가 파라미터 하나를 공유하고 이점 부호가 반대인 경우로 만들면, 한쪽 샘플이 클리핑된 뒤에도 다른 쪽의 기울기가 같은 파라미터를 같은 방향으로 계속 민다.
+8. 완전 상관($$\rho = 1$$)이면 최댓값과 최솟값이 같아져 과대추정도 억제도 사라진다. 두 비평자의 초기화와 미니배치를 다르게 두는 이유가 여기 있다.
 
 ## 더 읽을거리
 
@@ -660,10 +741,11 @@ $$
 2. OpenAI Spinning Up, [Part 3: Intro to Policy Optimization](https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html). 로그 미분 트릭, reward-to-go, 기준선을 코드와 함께 다시 본다.
 3. Schulman et al., GAE (arXiv:1506.02438) 3절. 이 장의 기울기 추정량 실험과 대조하며 읽는다.
 4. Schulman et al., PPO (arXiv:1707.06347). 3절과 Figure 1을 위의 경우 분석 표와 비교한다.
-5. Schulman et al., TRPO (arXiv:1502.05477). PPO가 무엇을 근사하는지 이해하기 위해.
-6. Haarnoja et al., SAC (arXiv:1801.01290)와 후속판 (arXiv:1812.05905).
-7. Ng, Harada, Russell, "Policy Invariance Under Reward Transformations", ICML 1999.
+5. Schulman et al., TRPO (arXiv:1502.05477). PPO가 무엇을 근사하는지 이해하기 위해. 자연 경사 절과 함께 부록 C의 켤레 기울기·선 탐색 구현을 읽는다. 자연 경사의 원전은 Kakade, "A Natural Policy Gradient", NeurIPS 2001이다.
+6. Fujimoto et al., TD3 (arXiv:1802.09477) → Haarnoja et al., SAC (arXiv:1801.01290)와 후속판 (arXiv:1812.05905). TD3를 먼저 읽으면 SAC가 두 Q 함수의 최솟값을 쓰는 이유가 보인다.
+7. Ng, Harada, Russell, "Policy Invariance Under Reward Transformations: Theory and Application to Reward Shaping", ICML 1999, 278~287쪽.
 8. Hwangbo et al. (arXiv:1901.08652) → Rudin et al. (arXiv:2109.11978). 2년 사이 보행 학습 파이프라인의 변화가 보인다. 코드는 [legged_gym](https://leggedrobotics.github.io/legged_gym/).
-9. Engstrom et al., "Implementation Matters in Deep Policy Gradients" (arXiv:2005.12729).
+9. Engstrom et al., "Implementation Matters in Deep Policy Gradients: A Case Study on PPO and TRPO", ICLR 2020 (arXiv:2005.12729).
+10. Nota & Thomas, "Is the Policy Gradient a Gradient?" (arXiv:1906.07073). 연습문제 4의 반례와 대조한다.
 
 다음 장에서는 보상 대신 사람의 시연에서 배우는 쪽으로 간다. [12장: 모방 학습 논문 정독](/blog/robotics-12-imitation-learning-papers/)

@@ -1,7 +1,7 @@
-"""처음 만나는 로보틱스 9장 실험: 구성공간, 그래프 탐색, 샘플링 기반 계획.
+"""처음 만나는 로보틱스 9장 실험: 구성공간, 그래프 탐색, 샘플링 기반 계획, CHOMP 방식 궤적 최적화.
 
 실행: python experiment.py   (numpy, matplotlib 필요)
-출력: 이 파일과 같은 폴더에 PNG 4장, 표준 출력에 본문 수치.
+출력: 이 파일과 같은 폴더에 PNG 5장, 표준 출력에 본문 수치.
 """
 from __future__ import annotations
 
@@ -425,6 +425,80 @@ def main() -> None:
     ax.set_title("격자 해상도를 고정하면 셀 수는 차원에 지수로 는다")
     ax.legend(); ax.grid(alpha=0.25, which="both")
     fig.tight_layout(); fig.savefig(os.path.join(HERE, "curse-of-dimensionality.png"), dpi=130); plt.close(fig)
+
+    # ---------------- 5. CHOMP ----------------
+    print("[chomp] 웨이포인트 40개, eps=0.6, lambda=4.0, 400회 공변 경사 하강")
+    straight = np.linspace(START, GOAL, 40)
+    from_sc = resample(sc, 40)
+    fig, ax = plt.subplots(figsize=(5.6, 5.6))
+    for r in RECTS:
+        ax.add_patch(plt.Rectangle((r[0], r[1]), r[2] - r[0], r[3] - r[1], color="#8b949e"))
+    for name, init, col in (("직선 초기화", straight, "#cf222e"), ("숏컷 RRT 초기화", from_sc, "#1f6feb")):
+        out, hist = chomp(init)
+        ok = all(collision_free(out[i], out[i + 1]) for i in range(len(out) - 1))
+        print(f"[chomp] {name}: 길이 {path_len(init):.3f} -> {path_len(out):.3f}, 최소 여유 {clearance(init):.3f} -> {clearance(out):.3f}, "
+              f"장애물 비용 {hist[0]:.3f} -> {hist[-1]:.3f}, 충돌 없음={ok}")
+        ax.plot(init[:, 0], init[:, 1], ls=":", color=col, lw=1.2)
+        ax.plot(out[:, 0], out[:, 1], "-", color=col, lw=2.0, label=f"{name} → 최적화 ({'충돌 없음' if ok else '충돌'})")
+    ax.plot(*START, "o", color="#2da44e", ms=8); ax.plot(*GOAL, "o", color="#cf222e", ms=8)
+    ax.set_xlim(0, WORLD); ax.set_ylim(0, WORLD); ax.set_aspect("equal")
+    ax.set_title("CHOMP 방식 궤적 최적화: 점선은 초기값, 실선은 결과")
+    ax.legend(loc="lower right", fontsize=8)
+    fig.tight_layout(); fig.savefig(os.path.join(HERE, "chomp-local-minima.png"), dpi=130); plt.close(fig)
+
+
+# ---------------- 5. 최적화 기반 궤적 계획 (CHOMP 방식) ----------------
+def rect_sdf(pt, rect):
+    """축 정렬 사각형까지의 부호 거리와 그 기울기. 안쪽이면 음수."""
+    x0, y0, x1, y1 = rect
+    c = np.array([(x0 + x1) / 2, (y0 + y1) / 2]); h = np.array([(x1 - x0) / 2, (y1 - y0) / 2])
+    d = np.abs(pt - c) - h
+    sgn = np.sign(pt - c); sgn[sgn == 0] = 1.0
+    if np.all(d <= 0):                       # 안쪽: 가장 가까운 변 쪽으로
+        k = int(np.argmax(d)); g = np.zeros(2); g[k] = sgn[k]
+        return float(d[k]), g
+    dpos = np.maximum(d, 0.0); n = np.linalg.norm(dpos)
+    return float(n), sgn * dpos / n
+
+
+def obstacle_cost(pt, eps):
+    """CHOMP의 장애물 비용 c(d)와 기울기. 가장 가까운 사각형 기준."""
+    d, g = min((rect_sdf(pt, r) for r in RECTS), key=lambda t: t[0])
+    if d < 0:
+        return -d + eps / 2, -g
+    if d <= eps:
+        return (d - eps) ** 2 / (2 * eps), (d - eps) / eps * g
+    return 0.0, np.zeros(2)
+
+
+def clearance(path) -> float:
+    fine = np.vstack([np.linspace(path[i], path[i + 1], 20) for i in range(len(path) - 1)])
+    return min(min(rect_sdf(q, r)[0] for r in RECTS) for q in fine)
+
+
+def resample(path, n):
+    seg = np.linalg.norm(np.diff(path, axis=0), axis=1)
+    sc = np.concatenate([[0], np.cumsum(seg)])
+    t = np.linspace(0, sc[-1], n)
+    return np.column_stack([np.interp(t, sc, path[:, 0]), np.interp(t, sc, path[:, 1])])
+
+
+def chomp(init, iters=400, eps=0.6, lam=4.0, eta=0.02):
+    """공변 경사 하강: 내부 웨이포인트만 움직이고 양 끝은 고정."""
+    xi = init[1:-1].copy(); n = len(xi)
+    K = np.eye(n) * 2 - np.eye(n, k=1) - np.eye(n, k=-1)   # 유한 차분 A = K (경계 포함)
+    Ainv = np.linalg.inv(K)
+    bnd = np.zeros((n, 2)); bnd[0] = -init[0]; bnd[-1] = -init[-1]
+    hist = []
+    for _ in range(iters):
+        g_smooth = K @ xi + bnd                             # 1/2 |D xi|^2 의 기울기
+        g_obs = np.zeros_like(xi); c_tot = 0.0
+        for i in range(n):
+            c, g = obstacle_cost(xi[i], eps)
+            g_obs[i] = g; c_tot += c
+        xi = xi - eta * Ainv @ (g_smooth + lam * g_obs)     # 공변 갱신: A^-1 로 전처리
+        hist.append(c_tot)
+    return np.vstack([init[0], xi, init[-1]]), hist
 
 
 if __name__ == "__main__":

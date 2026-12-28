@@ -5,6 +5,7 @@
 3) 포즈 그래프 최적화: SE(2) Gauss-Newton으로 오도메트리 드리프트를 루프 클로저 하나로 바로잡는다.
 4) 강건 커널: 잘못된 루프 클로저가 섞였을 때 L2와 Cauchy 커널을 비교한다.
 5) 희소성과 주변화: 정보 행렬에서 포즈를 주변화하면 랜드마크 블록이 조밀해지는 것을 센다.
+6) 궤적 평가와 불확실성: 3)과 같은 데이터로 ATE(정렬 전후)·RPE와 포즈별 주변 공분산을 계산한다.
 
 실행: python experiment.py  (numpy, scipy, matplotlib 필요)
 """
@@ -503,6 +504,56 @@ def marginalization_experiment(rng):
     fig.savefig(f"{OUT}/marginalization-fill-in.png", dpi=130)
     plt.close(fig)
 
+# ---------------------------------------------------------------------------
+# 6) 궤적 평가(ATE 정렬, RPE)와 주변 공분산 복원
+# ---------------------------------------------------------------------------
+def align_se2(X, Xgt):
+    """Umeyama/Horn 방식의 강체 정렬(스케일 없음): Xgt ~ R X + t 가 되도록."""
+    P, Q = X[:, :2], Xgt[:, :2]
+    mp, mq = P.mean(0), Q.mean(0)
+    U, _, Vt = np.linalg.svd((P - mp).T @ (Q - mq))
+    D = np.diag([1.0, np.sign(np.linalg.det(Vt.T @ U.T))])
+    R = Vt.T @ D @ U.T
+    t = mq - R @ mp
+    th = np.arctan2(R[1, 0], R[0, 0])
+    Y = X.copy()
+    Y[:, :2] = (R @ P.T).T + t
+    Y[:, 2] = wrap(X[:, 2] + th)
+    return Y
+
+
+def rpe(X, Xgt, delta):
+    errs = []
+    for i in range(len(X) - delta):
+        d_est = relative(X[i], X[i + delta])
+        d_gt = relative(Xgt[i], Xgt[i + delta])
+        e = relative(d_gt, d_est)
+        errs.append(np.hypot(e[0], e[1]))
+    return float(np.sqrt(np.mean(np.square(errs))))
+
+
+def evaluation_experiment(rng):
+    """pose_graph_experiment와 같은 시드로 같은 데이터를 다시 만든다."""
+    Xgt = square_trajectory(n_side=25, laps=1)
+    n = len(Xgt)
+    edges, X0, Om = build_odometry(Xgt, rng)
+    z_lc = relative(Xgt[-1], Xgt[0]) + rng.normal(0, [0.05, 0.05, np.deg2rad(1.0)])
+    edges_lc = edges + [(n - 1, 0, z_lc, Om)]
+    X, _, H_lc = optimize_pose_graph(X0, edges_lc)
+    _, _, H_od = optimize_pose_graph(X0, edges, iters=1)   # 오도메트리만: 해는 X0 그대로
+    print("[궤적 평가와 불확실성]")
+    for name, Y in [("오도메트리 적분", X0), ("루프 클로저 후", X)]:
+        print(f"  {name}: ATE(정렬 없음) {ate(Y, Xgt):.3f} m, ATE(SE(2) 정렬) {ate(align_se2(Y, Xgt), Xgt):.3f} m, "
+              f"RPE(1스텝) {rpe(Y, Xgt, 1):.4f} m, RPE(25스텝=한 변) {rpe(Y, Xgt, 25):.3f} m")
+    S_lc, S_od = np.linalg.inv(H_lc), np.linalg.inv(H_od)
+    sig = lambda S, k: float(np.sqrt(np.trace(S[3 * k:3 * k + 2, 3 * k:3 * k + 2])))
+    ks = [0, 25, 50, 75, 99]
+    print("  포즈별 위치 표준편차 [m] (H 역행렬의 2x2 대각 블록):")
+    print("    포즈       " + "  ".join(f"{k:6d}" for k in ks))
+    print("    오도메트리 " + "  ".join(f"{sig(S_od, k):6.3f}" for k in ks))
+    print("    루프 후    " + "  ".join(f"{sig(S_lc, k):6.3f}" for k in ks))
+
+
 
 if __name__ == "__main__":
     occupancy_experiment(np.random.default_rng(0))
@@ -510,3 +561,4 @@ if __name__ == "__main__":
     pose_graph_experiment(np.random.default_rng(2))
     robust_experiment(np.random.default_rng(3))
     marginalization_experiment(np.random.default_rng(4))
+    evaluation_experiment(np.random.default_rng(2))

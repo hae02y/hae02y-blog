@@ -7,6 +7,7 @@
 2) Q/R 가중치 트레이드오프
 3) 토크 제한(tanh 스쿼싱) 진자 스윙업 iLQR: 상태 기반 정규화 + 백트래킹 라인 서치
 4) 입력 제약 선형 MPC(박스 제약 QP, FISTA) vs 포화(clip) LQR, 트랙 제약 MPC(내부점 QP)와 재귀적 실현 가능성 점검
+5) LQR 강건성: 입력 이득 배율과 입력 지연에 대한 안정 범위(연속·이산 비교)
 """
 from __future__ import annotations
 
@@ -671,9 +672,42 @@ def part4_mpc(plant: CartPole, A, B, Q, R, K_inf, P_inf):
     plt.close(fig)
 
 
+def part5_margins(plant: CartPole, A, B, Q, R, K_inf):
+    """LQR 강건성: 입력 이득 배율 beta와 입력 지연에 대한 폐루프 안정 범위 (선형 모델)."""
+    print("\n== 5. LQR 이득 여유와 지연 여유 (선형 모델) ==")
+    M, m, l, g = plant.M, plant.m, plant.l, plant.g
+    Ac = np.array([[0, 0, 1, 0], [0, 0, 0, 1], [0, -m * g / M, 0, 0], [0, (M + m) * g / (M * l), 0, 0]])
+    Bc = np.array([[0], [0], [1 / M], [-1 / (M * l)]])
+    Pc = sla.solve_continuous_are(Ac, Bc, Q, R)
+    Kc = np.linalg.solve(R, Bc.T @ Pc)
+    betas = np.round(np.arange(0.01, 20.0001, 0.01), 2)
+    ok_d = [b for b in betas if np.max(np.abs(np.linalg.eigvals(A - b * B @ K_inf))) < 1]
+    ok_c = [b for b in betas if np.max(np.real(np.linalg.eigvals(Ac - b * Bc @ Kc))) < 0]
+    print(f"연속시간 LQR: beta 안정 구간 [{min(ok_c):.2f}, {max(ok_c):.2f}] (스캔 0.01~20, 간격 0.01)")
+    print(f"이산시간 LQR (dt={plant.dt}): beta 안정 구간 [{min(ok_d):.2f}, {max(ok_d):.2f}]")
+    # 입력 지연 d 스텝: u_k = -K x_{k-d}. 상태를 [x_k, x_{k-1}, ..., x_{k-d}]로 늘린다.
+    n = A.shape[0]
+    max_ok = 0
+    for d in range(0, 21):
+        N = n * (d + 1)
+        Abig = np.zeros((N, N))
+        Abig[:n, :n] = A
+        Abig[:n, n * d:n * (d + 1)] += -B @ K_inf
+        for i in range(1, d + 1):
+            Abig[n * i:n * (i + 1), n * (i - 1):n * i] = np.eye(n)
+        rho = np.max(np.abs(np.linalg.eigvals(Abig)))
+        if rho < 1:
+            max_ok = d
+        else:
+            print(f"지연 {d}스텝({d * plant.dt * 1000:.0f} ms)에서 처음 불안정: 스펙트럼 반경 {rho:.4f}")
+            break
+    print(f"안정을 유지하는 최대 입력 지연: {max_ok}스텝 ({max_ok * plant.dt * 1000:.0f} ms)")
+
+
 if __name__ == "__main__":
     cp = CartPole()
     A, B, Q, R, K_inf, P_inf = part1_lqr(cp)
     part2_tradeoff(cp, A, B)
     part3_ilqr()
     part4_mpc(cp, A, B, Q, R, K_inf, P_inf)
+    part5_margins(cp, A, B, Q, R, K_inf)
