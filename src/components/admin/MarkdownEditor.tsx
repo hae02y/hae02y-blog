@@ -8,13 +8,15 @@ interface MarkdownEditorProps {
   name: string;
   defaultValue?: string;
   rows?: number;
+  onBusyChange?: (busy: boolean) => void;
+  onEdit?: () => void;
   placeholder?: string;
 }
 
 const btnCls =
   'rounded-md border border-black/10 bg-white px-2.5 py-1 text-xs font-medium text-black/70 transition hover:bg-black hover:text-white dark:border-white/15 dark:bg-white/[0.05] dark:text-white/70 dark:hover:bg-white dark:hover:text-black';
 
-export default function MarkdownEditor({ name, defaultValue, rows = 18, placeholder }: MarkdownEditorProps) {
+export default function MarkdownEditor({ name, defaultValue, rows = 18, onBusyChange, onEdit, placeholder }: MarkdownEditorProps) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -24,6 +26,7 @@ export default function MarkdownEditor({ name, defaultValue, rows = 18, placehol
 
   function sync() {
     if (ref.current) setPreview(ref.current.value);
+    onEdit?.();
   }
 
   function wrap(pre: string, post = pre) {
@@ -56,9 +59,10 @@ export default function MarkdownEditor({ name, defaultValue, rows = 18, placehol
   }
 
   async function handleFiles(files: FileList | null) {
-    if (!files || files.length === 0) return;
+    if (uploading || !files || files.length === 0) return;
     setError('');
     setUploading(true);
+    onBusyChange?.(true);
     try {
       for (const file of Array.from(files)) {
         const fd = new FormData();
@@ -75,6 +79,7 @@ export default function MarkdownEditor({ name, defaultValue, rows = 18, placehol
       setError(e instanceof Error ? e.message : '업로드 실패');
     } finally {
       setUploading(false);
+      onBusyChange?.(false);
       if (fileRef.current) fileRef.current.value = '';
     }
   }
@@ -101,6 +106,7 @@ export default function MarkdownEditor({ name, defaultValue, rows = 18, placehol
       {error && <p className="px-3 pt-2 text-xs text-red-500">{error}</p>}
       <div className={showPreview ? 'grid md:grid-cols-2 md:divide-x md:divide-black/10 md:dark:divide-white/10' : ''}>
         <textarea
+          aria-label="본문 (마크다운)"
           ref={ref}
           name={name}
           defaultValue={defaultValue}

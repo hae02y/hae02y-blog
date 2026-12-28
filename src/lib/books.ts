@@ -26,7 +26,6 @@ export type BookDetail = BookMeta & {
 };
 
 const UNDATED = '미분류';
-const READING_GROUP = '읽는 중';
 
 function normalizeStatus(value: string | null): BookStatus {
   return value === 'reading' ? 'reading' : 'finished';
@@ -78,28 +77,3 @@ export const getBook = cache(async (slug: string): Promise<BookDetail | undefine
     .limit(1);
   return rows[0] ? rowToDetail(rows[0]) : undefined;
 });
-
-export async function getBooksByYear(): Promise<{ year: string; books: BookMeta[] }[]> {
-  const all = await getAllBooks();
-  const reading = all.filter(book => book.status === 'reading');
-  const finished = all.filter(book => book.status === 'finished');
-
-  const grouped = new Map<string, BookMeta[]>();
-  for (const book of finished) {
-    const list = grouped.get(book.year) ?? [];
-    list.push(book);
-    grouped.set(book.year, list);
-  }
-
-  const yearGroups = Array.from(grouped.entries())
-    .sort((a, b) => {
-      if (a[0] === UNDATED) return 1;
-      if (b[0] === UNDATED) return -1;
-      return b[0].localeCompare(a[0]);
-    })
-    .map(([year, books]) => ({ year, books }));
-
-  return reading.length > 0
-    ? [{ year: READING_GROUP, books: reading }, ...yearGroups]
-    : yearGroups;
-}

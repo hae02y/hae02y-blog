@@ -1,3 +1,4 @@
+import DeleteButton from '@/components/admin/DeleteButton';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { asc } from 'drizzle-orm';
@@ -29,7 +30,7 @@ export default async function AdminAppsPage() {
               <p className="truncate text-xs text-black/40 dark:text-white/40">{app.href}</p>
             </div>
             <Link href={`/admin/apps/edit/${app.id}`} className="text-xs text-black/55 hover:underline dark:text-white/55">수정</Link>
-            <form action={deleteAppAction.bind(null, app.id)}><button type="submit" className="text-xs text-red-500 hover:text-red-600">삭제</button></form>
+            <form action={deleteAppAction.bind(null, app.id)}><DeleteButton title={app.name} /></form>
           </li>
         ))}
         {apps.length === 0 && <li className="py-10 text-center text-sm text-black/40 dark:text-white/40">등록된 앱이 없습니다.</li>}

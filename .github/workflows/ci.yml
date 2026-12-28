@@ -29,8 +29,8 @@ jobs:
       DATABASE_URL: postgres://postgres@127.0.0.1:5432/postgres
       NEXT_TELEMETRY_DISABLED: 1
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: yarn
@@ -43,6 +43,7 @@ jobs:
           yarn build
       - name: Check navigation, search, links and transfer sizes in Chrome
         run: |
+          export BOOKS_ADMIN_PASSWORD="$(openssl rand -hex 24)"
           yarn start -H 127.0.0.1 -p 3257 &
           trap 'kill $! || true' EXIT
           curl -fsS --retry 12 --retry-delay 1 --retry-connrefused http://127.0.0.1:3257/robots.txt >/dev/null

@@ -51,6 +51,12 @@ try {
   await page.locator('article a[href="/Insight/books/sample/"]').click();
   await page.waitForURL('**/Insight/books/sample/');
 
+  await visit('/Insight/books/');
+  await page.locator('#shelf-all').press('End');
+  await page.getByRole('region', { name: '독서 통계' }).waitFor();
+  await page.locator('#shelf-stats').press('ArrowLeft');
+  assert.equal(await page.locator('#shelf-year').getAttribute('aria-selected'), 'true');
+
   await visit('/blog/local-rag-ollama/');
   const image = page.locator('.brunch-img').first();
   await image.scrollIntoViewIfNeeded();
@@ -67,6 +73,23 @@ try {
   await page.locator('dialog[open] img').evaluate(img => img.decode());
   await page.keyboard.press('Escape');
   await page.locator('dialog[open]').waitFor({ state: 'detached' });
+  // A disposable password is generated only for the local CI server.
+  if (process.env.CI && process.env.BOOKS_ADMIN_PASSWORD) {
+    await visit('/admin/login/');
+    await page.fill('[name=password]', process.env.BOOKS_ADMIN_PASSWORD);
+    await page.click('form button[type=submit]');
+    await page.waitForURL('**/admin/');
+    await visit('/admin/posts/new/?type=blog');
+    await page.fill('#title', '임시 제목');
+    await page.fill('textarea', '작성 중인 내용');
+    await page.getByText('임시본 삭제').waitFor();
+    await page.reload();
+    await page.getByText('임시본 복구').click();
+    assert.equal(await page.inputValue('textarea'), '작성 중인 내용');
+    await visit('/admin/posts/new/?type=essay');
+    assert.equal(await page.inputValue('textarea'), '');
+    assert.equal(await page.getByText('임시본 복구').count(), 0);
+  }
   assert.deepEqual(errors, []);
   console.log('Checked links, TECH scripts (bytes), mobile image (bytes)', paths.length, bytes, report.bytes);
 } finally {

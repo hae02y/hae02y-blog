@@ -1,4 +1,4 @@
-import { getAllBooks, getBooksByYear } from '@/lib/books';
+import { getAllBooks } from '@/lib/books';
 import BooksView from '@/components/insight/BooksView';
 import EssayTabs from '@/components/insight/EssayTabs';
 import { createPageMetadata } from '@/lib/seo';
@@ -16,17 +16,14 @@ export const metadata: Metadata = createPageMetadata({
 export const dynamic = 'force-dynamic';
 
 export default async function BooksPage() {
-  const [books, booksByYear] = await Promise.all([getAllBooks(), getBooksByYear()]);
+  const books = await getAllBooks();
 
   return (
     <div className="relative mx-auto min-h-screen px-4 pt-7 md:pt-14">
       <main className="mx-auto w-full max-w-[935px]">
         <EssayTabs active="books" />
 
-        <BooksView
-          books={books}
-          booksByYear={booksByYear}
-        />
+        <BooksView books={books} />
 
         <div className="mt-12 text-center">
           <a href="/Insight/books/admin" className="font-mono text-[11px] uppercase tracking-[0.2em] text-black/30 transition hover:text-black/60 dark:text-white/30 dark:hover:text-white/60">

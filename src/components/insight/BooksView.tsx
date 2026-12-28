@@ -8,13 +8,13 @@ import type { BookMeta } from '@/lib/books';
 
 interface BooksViewProps {
   books: BookMeta[];
-  booksByYear: { year: string; books: BookMeta[] }[];
 }
 
 
 function Cover({ book }: { book: BookMeta }) {
-  return book.cover ? (
-    <img src={book.cover} alt={`${book.title} 표지`} loading="lazy" className="h-full w-full object-cover" />
+  const [failed, setFailed] = useState(false);
+  return book.cover && !failed ? (
+    <img onError={() => setFailed(true)} src={book.cover} alt={`${book.title} 표지`} loading="lazy" className="h-full w-full object-cover" />
   ) : (
     <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#efe4d6] to-[#d9c6b0] p-3 text-center text-xs font-medium leading-snug text-black/60 break-keep dark:from-white/10 dark:to-white/[0.04] dark:text-white/60 md:text-sm">
       {book.title}
@@ -55,19 +55,33 @@ function Grid({ books }: { books: BookMeta[] }) {
   );
 }
 
-type Tab = 'all' | 'reading' | 'year';
+function average(books: BookMeta[]) {
+  const rated = books.flatMap(book => book.rating ? [book.rating] : []);
+  return rated.length ? (rated.reduce((sum, rating) => sum + rating, 0) / rated.length).toFixed(1) : '—';
+}
 
-export default function BooksView({ books, booksByYear }: BooksViewProps) {
+type Tab = 'all' | 'reading' | 'year' | 'stats';
+
+export default function BooksView({ books }: BooksViewProps) {
   const [tab, setTab] = useState<Tab>('all');
 
   const reading = books.filter(book => book.status === 'reading');
-  // Year view lists finished books only; the reading group has its own tab.
-  const years = booksByYear.filter(group => group.books.some(book => book.status === 'finished'));
+  // The server orders finished books by read date, with undated titles last.
+  const finished = books.filter(book => book.status === 'finished');
+  const groups = new Map<string, BookMeta[]>();
+  for (const book of finished) {
+    const group = groups.get(book.year) ?? [];
+    group.push(book);
+    groups.set(book.year, group);
+  }
+  const years = Array.from(groups, ([year, books]) => ({ year, books }));
+  const maximum = Math.max(1, ...years.map(group => group.books.length));
 
-  const tabs: { key: Tab; label: string; count: number }[] = [
+  const tabs: { key: Tab; label: string; count?: number }[] = [
     { key: 'all', label: '전체', count: books.length },
     { key: 'reading', label: '읽는 중', count: reading.length },
-    { key: 'year', label: '연도별', count: years.length },
+    { key: 'year', label: '연도별' },
+    { key: 'stats', label: '통계' },
   ];
 
   return (
@@ -81,15 +95,26 @@ export default function BooksView({ books, booksByYear }: BooksViewProps) {
           <div
             role="tablist"
             aria-label="서재 보기"
-            className="flex justify-center gap-10 border-t border-black/10 dark:border-white/15 md:gap-16"
+            className="flex justify-center gap-4 border-t border-black/10 dark:border-white/15 md:gap-16"
           >
-            {tabs.map(item => {
+            {tabs.map((item, index) => {
               const active = item.key === tab;
               return (
                 <button
                   key={item.key}
                   type="button"
                   role="tab"
+                  id={`shelf-${item.key}`}
+                  aria-controls="shelf-panel"
+                  tabIndex={active ? 0 : -1}
+                  onKeyDown={event => {
+                    const move = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1 };
+                    if (!Object.hasOwn(move, event.key)) return;
+                    event.preventDefault();
+                    const next = tabs[(move[event.key as keyof typeof move] + tabs.length) % tabs.length];
+                    setTab(next.key);
+                    document.getElementById(`shelf-${next.key}`)?.focus();
+                  }}
                   aria-selected={active}
                   onClick={() => setTab(item.key)}
                   className={cn(
@@ -100,13 +125,40 @@ export default function BooksView({ books, booksByYear }: BooksViewProps) {
                   )}
                 >
                   {item.label}
-                  {item.key !== 'year' && <span className="ml-1.5 font-normal opacity-60">{item.count}</span>}
+                  {item.count != null && <span className="ml-1.5 font-normal opacity-60">{item.count}</span>}
                 </button>
               );
             })}
           </div>
 
-          <div role="tabpanel" aria-label={tabs.find(item => item.key === tab)?.label}>
+          <div id="shelf-panel" role="tabpanel" aria-labelledby={`shelf-${tab}`} tabIndex={0}>
+            {tab === 'stats' && (
+              <section className="mx-auto max-w-xl py-8" aria-label="독서 통계">
+                <dl className="grid grid-cols-3 divide-x divide-current/20 text-center">
+                  {[['완독', finished.length + '권'], ['읽는 중', reading.length + '권'], ['평균 별점', average(finished)]].map(([label, value]) => (
+                    <div key={label}>
+                      <dt className="text-xs opacity-70">{label}</dt>
+                      <dd className="mt-2 text-2xl font-semibold tabular-nums">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="mt-5 text-center text-xs opacity-70">평균은 별점을 남긴 완독 도서만 포함합니다.</p>
+                <h2 className="mt-10 text-base font-semibold">연도별 완독</h2>
+                {years.map(group => (
+                  <div key={group.year} className="mt-5 grid grid-cols-[4rem_1fr_3rem_3rem] items-center gap-2 text-sm tabular-nums">
+                    <span>{group.year === '미분류' ? '날짜 없음' : group.year}</span>
+                    <div aria-hidden className="h-2 bg-black/10 dark:bg-white/10">
+                      <div className="h-full bg-current" style={{ width: `${100 * group.books.length / maximum}%` }} />
+                    </div>
+                    <span className="text-right">{group.books.length}권</span>
+                    <span className="text-right"><span className="sr-only">평균 별점 </span>★ {average(group.books)}</span>
+                  </div>
+                ))}
+              </section>
+            )}
+            {(tab === 'year' || tab === 'stats') && !finished.length && (
+              <p className="py-12 text-center text-sm opacity-70">아직 완독한 책이 없습니다.</p>
+            )}
             {tab === 'all' && <Grid books={books} />}
 
             {tab === 'reading' &&
@@ -119,7 +171,7 @@ export default function BooksView({ books, booksByYear }: BooksViewProps) {
             {tab === 'year' && (
               <div className="space-y-10 pt-4 md:space-y-14 md:pt-6">
                 {years.map(group => {
-                  const finished = group.books.filter(book => book.status === 'finished');
+                  const finished = group.books;
                   return (
                     <section key={group.year} aria-labelledby={`books-${group.year}`}>
                       <div className="mb-3 flex items-baseline gap-3 md:mb-4">

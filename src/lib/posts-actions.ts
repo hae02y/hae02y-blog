@@ -2,7 +2,7 @@
 
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { and, eq, ne } from 'drizzle-orm';
+import { and, eq, ne, sql } from 'drizzle-orm';
 import { getDb, schema } from '@/db';
 import type { PostRow } from '@/db/schema';
 import { isAdmin, startAdminSession, endAdminSession, verifyPassword } from '@/lib/books-admin';
@@ -118,7 +118,7 @@ export async function adminLogoutAction(): Promise<void> {
   redirect('/');
 }
 
-export async function createPostAction(formData: FormData): Promise<{ error: string } | void> {
+export async function createPostAction(formData: FormData): Promise<{ error: string } | { saved: true }> {
   requireAdmin();
   const data = parseForm(formData);
   if (!data.title) return { error: 'title' };
@@ -135,20 +135,25 @@ export async function createPostAction(formData: FormData): Promise<{ error: str
   revalidatePath('/sitemap.xml');
 
   revalidatePath(data.type === 'blog' ? '/blog' : '/Insight');
-  redirect(`${ADMIN}/posts?type=${data.type}`);
+  return { saved: true };
 }
 
-export async function updatePostAction(type: string, slug: string, formData: FormData): Promise<{ error: string } | void> {
+export async function updatePostAction(type: string, slug: string, formData: FormData): Promise<{ error: string } | { saved: true }> {
   requireAdmin();
   const data = parseForm(formData);
   if (!data.title) return { error: 'title' };
+  const version = String(formData.get('version') ?? '');
+  if (!Number.isFinite(Date.parse(version))) return { error: 'conflict' };
   if (!await validSeries(data, slug)) return { error: 'series' };
 
   try {
-    await getDb()
+    const [saved] = await getDb()
       .update(schema.posts)
-      .set({ ...data, updatedAt: new Date() })
-      .where(and(eq(schema.posts.type, type), eq(schema.posts.slug, slug)));
+      .set({ ...data, type, updatedAt: new Date() })
+      .where(and(eq(schema.posts.type, type), eq(schema.posts.slug, slug),
+        sql`date_trunc('milliseconds', ${schema.posts.updatedAt}) = ${new Date(version).toISOString()}::timestamptz`))
+      .returning({ id: schema.posts.id });
+    if (!saved) return { error: 'conflict' };
   } catch (error) {
     if (isSeriesConstraint(error)) return { error: 'series' };
     throw error;
@@ -158,7 +163,7 @@ export async function updatePostAction(type: string, slug: string, formData: For
 
   revalidatePath(type === 'blog' ? '/blog' : '/Insight');
   revalidatePath(type === 'blog' ? `/blog/${encodeURIComponent(slug)}` : `/Insight/${encodeURIComponent(slug)}`);
-  redirect(`${ADMIN}/posts?type=${type}`);
+  return { saved: true };
 }
 
 export async function deletePostAction(type: string, slug: string): Promise<void> {

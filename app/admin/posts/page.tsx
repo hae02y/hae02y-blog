@@ -1,3 +1,4 @@
+import DeleteButton from '@/components/admin/DeleteButton';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { eq, desc } from 'drizzle-orm';
@@ -48,7 +49,7 @@ export default async function AdminPostsPage({ searchParams }: { searchParams: {
             </div>
             <Link href={`/admin/posts/edit/${type}/${encodeURIComponent(post.slug)}`} className="text-xs text-black/55 underline-offset-2 transition hover:text-black hover:underline dark:text-white/55 dark:hover:text-white">수정</Link>
             <form action={deletePostAction.bind(null, type, post.slug)}>
-              <button type="submit" className="text-xs text-red-500/80 transition hover:text-red-600">삭제</button>
+              <DeleteButton title={post.title} />
             </form>
           </li>
         ))}

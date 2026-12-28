@@ -203,7 +203,10 @@ export default function PointerParticles() {
       if (canvas.width) releaseCanvas();
     };
 
-    const draw = (now: number) => {
+    const draw = () => {
+      // The frame timestamp can precede the click handled during a busy frame.
+      // Sample the same clock as the click, after all queued input.
+      const now = performance.now();
       frame = null;
       if (pendingMove) {
         pendingMove = false;

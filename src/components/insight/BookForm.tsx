@@ -22,6 +22,7 @@ export default function BookForm({ action, defaults, submitLabel }: BookFormProp
   const [author, setAuthor] = useState(d.author ?? '');
   const [date, setDate] = useState(d.readDate ?? '');
   const [status, setStatus] = useState(d.status ?? 'finished');
+  const [bodyBusy, setBodyBusy] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [lines, setLines] = useState<string[]>([]);
@@ -52,7 +53,7 @@ export default function BookForm({ action, defaults, submitLabel }: BookFormProp
   }
 
   return (
-    <form action={action} onSubmit={event => { if (busy) event.preventDefault(); }} className="space-y-5">
+    <form action={action} onSubmit={event => { if (busy || bodyBusy) event.preventDefault(); }} className="space-y-5">
       <div>
         <ImageUploadField
           name="cover" label="표지 이미지" defaultValue={d.cover ?? ''} placeholder="이미지 URL 또는 사진 업로드"
@@ -131,12 +132,12 @@ export default function BookForm({ action, defaults, submitLabel }: BookFormProp
       <div>
         <label className={labelCls}>내 생각 (마크다운)</label>
         <div className="mt-1.5">
-          <MarkdownEditor name="content" defaultValue={d.content ?? ''} rows={12} placeholder="이 책을 읽고 느낀 점을 자유롭게… (🖼 이미지 업로드 가능)" />
+          <MarkdownEditor onBusyChange={setBodyBusy} name="content" defaultValue={d.content ?? ''} rows={12} placeholder="이 책을 읽고 느낀 점을 자유롭게… (🖼 이미지 업로드 가능)" />
         </div>
       </div>
 
       <div className="flex items-center gap-3 pt-2">
-        <button type="submit" disabled={busy} className="rounded-full bg-black px-6 py-2.5 text-sm font-medium text-white transition hover:opacity-85 disabled:opacity-50 dark:bg-white dark:text-black">
+        <button type="submit" disabled={busy || bodyBusy} className="rounded-full bg-black px-6 py-2.5 text-sm font-medium text-white transition hover:opacity-85 disabled:opacity-50 dark:bg-white dark:text-black">
           {submitLabel}
         </button>
         <a href="/Insight/books/admin" className="text-sm text-black/50 transition hover:text-black dark:text-white/50 dark:hover:text-white">

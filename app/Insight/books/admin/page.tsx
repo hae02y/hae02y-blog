@@ -1,3 +1,4 @@
+import DeleteButton from '@/components/admin/DeleteButton';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { isAdmin } from '@/lib/books-admin';
@@ -48,9 +49,7 @@ export default async function BooksAdminPage() {
               수정
             </Link>
             <form action={deleteBookAction.bind(null, book.slug)}>
-              <button type="submit" className="text-xs text-red-500/80 transition hover:text-red-600">
-                삭제
-              </button>
+              <DeleteButton title={book.title} />
             </form>
           </li>
         ))}
