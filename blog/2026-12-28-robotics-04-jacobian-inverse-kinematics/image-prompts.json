@@ -1,0 +1,11 @@
+{
+  "created": "2026-12-31",
+  "method": "image_gen",
+  "slug": "robotics-04-jacobian-inverse-kinematics",
+  "heading": "## 해석적 역기구학: 2링크 팔의 elbow up과 elbow down",
+  "file": "elbow-solutions.webp",
+  "alt": "어깨와 손끝을 고정해도 팔꿈치를 위나 아래에 두는 두 가지 관절 해가 나온다.",
+  "before": "3링크 팔에 손끝 방향 $$\\varphi$$까지 지정하면 ",
+  "prompt": "대상 제목(이미지에 인쇄하지 말 것): ## 해석적 역기구학: 2링크 팔의 elbow up과 elbow down. 핵심 메시지: 어깨와 손끝을 고정해도 팔꿈치를 위나 아래에 두는 두 가지 관절 해가 나온다. One precise planar geometry diagram. Single shared shoulder dot on left and shared wrist dot on right at same height. Draw exactly a diamond (rhombus), no diagonals. Orange solid two segments from left vertex via top vertex to right. Slate two segments from same left vertex via bottom vertex to same right. Four black joint dots only. Label left “어깨”, right “손끝”, top “팔꿈치 위”, bottom “팔꿈치 아래”. No arrows, no hands. Landscape 3:2 editorial engineering textbook illustration, carefully designed for mobile at 335px. Clean warm white background, precise thin charcoal and blue slate lines with restrained burnt orange emphasis. Flat schematic, generous margins, large bold sans serif Korean labels exactly as supplied only, no extra text, no logo, no title, no small print, no chart numbers, no decoration. Clear physical geometry and correct directions. Conceptual illustration, not experimental results.",
+  "markdown": "![어깨와 손끝을 고정해도 팔꿈치를 위나 아래에 두는 두 가지 관절 해가 나온다.](./elbow-solutions.webp)"
+}

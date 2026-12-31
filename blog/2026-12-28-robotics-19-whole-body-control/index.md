@@ -16,6 +16,8 @@ tags: [Robotics, Whole-Body Control, Humanoid, Quadratic Programming, Centroidal
 
 같은 강체 동역학인데 무엇이 그렇게 다른지부터 정리한다.
 
+![바닥에 고정된 팔과 달리 휴머노이드는 발과 지면의 접촉을 통해 몸을 지탱한다.](./robot-bases.webp)
+
 | 항목 | 고정 기저 팔 (5·6장) | 부유 기저 휴머노이드 (이 장) |
 | --- | --- | --- |
 | 일반화 좌표 | 관절각 $$q \in \mathbb{R}^n$$ | 몸통 자세 6개 + 관절각 $$n$$개 |

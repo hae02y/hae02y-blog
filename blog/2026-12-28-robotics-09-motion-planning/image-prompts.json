@@ -1,0 +1,11 @@
+{
+  "created": "2026-12-31",
+  "method": "image_gen",
+  "slug": "robotics-09-motion-planning",
+  "heading": "### 좁은 통로 실험",
+  "file": "narrow-passage.webp",
+  "alt": "넓은 공간 두 곳을 잇는 좁은 통로에는 무작위 표본이 드물게 떨어진다.",
+  "before": "대응 방법은 크게 세 갈래다.",
+  "prompt": "대상 제목(이미지에 인쇄하지 말 것): ## 실패하는 곳: 좁은 통로와 충돌 검사. 핵심 메시지: 넓은 공간 두 곳을 잇는 좁은 통로에는 무작위 표본이 드물게 떨어진다. One top-down free-space map in a rectangular outline. Two large white rooms left and right. Two big dark slate rectangular obstacles extending inward from top and bottom center leave only a slim horizontal white passage at middle, open between the rooms. Irregular scattered small dark sample dots inside both white rooms, none inside obstacles. Just one highlighted orange dot in throat. Only label “좁은 통로” with leader to throat. Landscape 3:2 editorial engineering textbook illustration, carefully designed for mobile at 335px. Clean warm white background, precise thin charcoal and blue slate lines with restrained burnt orange emphasis. Flat schematic, generous margins, large bold sans serif Korean labels exactly as supplied only, no extra text, no logo, no title, no small print, no chart numbers, no decoration. Clear physical geometry and correct directions. Conceptual illustration, not experimental results.",
+  "markdown": "![넓은 공간 두 곳을 잇는 좁은 통로에는 무작위 표본이 드물게 떨어진다.](./narrow-passage.webp)"
+}

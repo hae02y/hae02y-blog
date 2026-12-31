@@ -54,6 +54,10 @@ $$
 \tau(t) = K_p e(t) + K_i \int_0^t e(s)\,ds + K_d \dot e(t)
 $$
 
+![목표와 출력의 차이를 비례·적분·미분 항으로 나눠 계산한 뒤 세 항을 합쳐 제어 입력을 만든다.](./pid-loop.webp)
+
+*그림 출처 · [PID en](https://commons.wikimedia.org/wiki/File:PID_en.svg) · Arturo Urquizo · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · 흰 배경 및 WebP 변환*
+
 이론은 여기까지가 쉽다. 하지만 이 식을 그대로 코드로 옮기면 세 군데에서 문제가 생긴다.
 
 ### 함정 1: 이산화

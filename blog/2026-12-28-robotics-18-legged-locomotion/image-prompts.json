@@ -1,0 +1,11 @@
+{
+  "created": "2026-12-31",
+  "method": "image_gen",
+  "slug": "robotics-18-legged-locomotion",
+  "heading": "### 정적 안정과 지지 다각형",
+  "file": "support-triangle.webp",
+  "alt": "세 접촉점이 만드는 삼각형 안에 질량 중심이 투영된 정적 지지의 예다.",
+  "before": "하지만 정적 안정만으로 걸으려면 매우 느려야 한다. 몸이 ",
+  "prompt": "대상 제목(이미지에 인쇄하지 말 것): ## 넘어지지 않는다는 것의 두 가지 뜻. 핵심 메시지: 세 접촉점이 만드는 삼각형 안에 질량 중심이 투영된 정적 지지의 예다. Exactly one pale orange triangle with a small dark circular dot centered on each of its three vertices to represent point contacts. One orange dot in the triangle center. Label “접촉점” to outer vertex and “질량 중심 투영” to center dot. No feet or robots, no border outside this triangle. Landscape 3:2 editorial engineering textbook illustration, carefully designed for mobile at 335px. Clean warm white background, precise thin charcoal and blue slate lines with restrained burnt orange emphasis. Flat schematic, generous margins, large bold sans serif Korean labels exactly as supplied only, no extra text, no logo, no title, no small print, no chart numbers, no decoration. Clear physical geometry and correct directions. Conceptual illustration, not experimental results.",
+  "markdown": "![세 접촉점이 만드는 삼각형 안에 질량 중심이 투영된 정적 지지의 예다.](./support-triangle.webp)"
+}

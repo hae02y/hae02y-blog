@@ -55,6 +55,10 @@ $$
 x = f\frac{X}{Z}, \qquad y = f\frac{Y}{Z}
 $$
 
+![바늘구멍을 통과한 빛이 반대쪽 벽에 뒤집힌 상을 만든다. 수식에서는 앞쪽 가상 영상면을 쓴다.](./pinhole-rays.webp)
+
+*그림 출처 · [Pinhole-camera](https://commons.wikimedia.org/wiki/File:Pinhole-camera.svg) · DrBob · Pbroks13 · [Public domain](https://creativecommons.org/publicdomain/mark/1.0/) · 흰 배경 및 WebP 변환*
+
 이 식 하나에 카메라의 본질이 들어 있다. $$Z$$로 나누기 때문에 멀리 있는 물체는 작게 보이고, 같은 광선 위의 점 $$(X, Y, Z)$$와 $$(2X, 2Y, 2Z)$$는 같은 위치에 찍힌다. 깊이 정보는 투영 순간에 사라진다.
 
 실제 렌즈는 바늘구멍이 아니지만, 투영 중심(입사동 중심)을 구멍으로 보면 대부분 핀홀 모델에 왜곡 보정을 더한 것으로 충분히 근사된다. 깨지는 경우는 뒤의 어안 렌즈 절에서 본다.

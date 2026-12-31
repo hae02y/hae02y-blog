@@ -1,0 +1,15 @@
+{
+  "created": "2026-12-31",
+  "method": "licensed-source",
+  "slug": "robotics-10-optimal-control-mpc",
+  "heading": "### 비선형 모델과 선형화",
+  "file": "cart-pole.webp",
+  "alt": "수평 힘을 받는 카트가 움직이면 경첩에 연결된 막대의 기울기도 변한다.",
+  "before": "$$\\theta = 0$$, $$\\dot\\theta = 0",
+  "source": "https://commons.wikimedia.org/wiki/File:Cart-pendulum.svg",
+  "author": "Krishnavedala",
+  "license": "CC0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "conversion": "White background, WebP, equivalent right arrow glyph U+2192 over F for font compatibility",
+  "markdown": "![수평 힘을 받는 카트가 움직이면 경첩에 연결된 막대의 기울기도 변한다.](./cart-pole.webp)\n\n*그림 출처 · [Cart-pendulum](https://commons.wikimedia.org/wiki/File:Cart-pendulum.svg) · Krishnavedala · [CC0](https://creativecommons.org/publicdomain/zero/1.0/) · 흰 배경 및 WebP 변환*"
+}

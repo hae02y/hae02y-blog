@@ -1,0 +1,11 @@
+{
+  "created": "2026-12-31",
+  "method": "image_gen",
+  "slug": "robotics-23-multi-robot",
+  "heading": "### 문제 정의",
+  "file": "vertex-conflict.webp",
+  "alt": "두 로봇이 같은 시간에 같은 칸으로 이동하면 정점 충돌이 일어난다.",
+  "before": "![MAPF 논문의 맞바꾸기 충돌 정의 발췌",
+  "prompt": "대상 제목(이미지에 인쇄하지 말 것): ## 부딪히지 않는 경로를 한꺼번에: MAPF. 핵심 메시지: 두 로봇이 같은 시간에 같은 칸으로 이동하면 정점 충돌이 일어난다. Single horizontal row of FIVE white square grid cells. In cell two a small slate blue robot seen from above, in cell four a small orange robot. Center cell three highlighted pale orange. Two short arrows pointing INTO center cell from robots, one rightward from left robot, one leftward from right robot. Label below central cell “같은 시각, 같은 칸”. No other text. Landscape 3:2 editorial engineering textbook illustration, carefully designed for mobile at 335px. Clean warm white background, precise thin charcoal and blue slate lines with restrained burnt orange emphasis. Flat schematic, generous margins, large bold sans serif Korean labels exactly as supplied only, no extra text, no logo, no title, no small print, no chart numbers, no decoration. Clear physical geometry and correct directions. Conceptual illustration, not experimental results.",
+  "markdown": "![두 로봇이 같은 시간에 같은 칸으로 이동하면 정점 충돌이 일어난다.](./vertex-conflict.webp)"
+}

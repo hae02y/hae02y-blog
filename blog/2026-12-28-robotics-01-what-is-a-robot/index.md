@@ -46,6 +46,10 @@ Rodney Brooks는 1986년 논문에서 이 구조를 뒤집었다. 장애물 회�
 
 관절은 두 강체 사이의 상대 운동을 제한한다. 관절 하나가 허용하는 자유도를 $$f$$라고 쓰면 대표적인 관절은 다음과 같다.
 
+![회전 관절은 점선으로 표시한 한 축 둘레로만 회전하므로 자유도가 하나다.](./revolute-joint.webp)
+
+*그림 출처 · [Revolute joint](https://commons.wikimedia.org/wiki/File:Revolute_joint.svg) · Jamesontai · [Public domain](https://creativecommons.org/publicdomain/mark/1.0/) · 흰 배경 및 WebP 변환*
+
 | 관절 | 기호 | 허용 자유도 f | 예시 |
 | --- | --- | --- | --- |
 | 회전 관절 | R | 1 | 로봇 팔의 대부분 관절, 문 경첩 |

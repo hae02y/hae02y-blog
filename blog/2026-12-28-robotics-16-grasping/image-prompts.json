@@ -1,0 +1,11 @@
+{
+  "created": "2026-12-31",
+  "method": "image_gen",
+  "slug": "robotics-16-grasping",
+  "heading": "### 쿨롱 마찰 원뿔",
+  "file": "contact-cone.webp",
+  "alt": "접촉면의 법선을 중심으로 마찰 원뿔 안쪽에 있는 힘이 미끄럼 없이 전달될 수 있다.",
+  "before": "원뿔 밖의 힘을 가하려고 하면 손가락이 미끄러진다. $$\\",
+  "prompt": "대상 제목(이미지에 인쇄하지 말 것): ## 접촉 하나가 낼 수 있는 힘. 핵심 메시지: 접촉면의 법선을 중심으로 마찰 원뿔 안쪽에 있는 힘이 미끄럼 없이 전달될 수 있다. Flat 2D vector textbook drawing. Dark horizontal line at bottom with black dot at center. Dashed vertical line up from dot labelled “법선”. Pale peach triangular fan with apex at dot opening upwards symmetric about dashed line, boundaries solid burnt orange, label outside “마찰 원뿔”. Exactly one black arrow starts at dot and points up slightly right strictly INSIDE fan, labeled “접촉력”. No other arrows. Landscape 3:2 editorial engineering textbook illustration, carefully designed for mobile at 335px. Clean warm white background, precise thin charcoal and blue slate lines with restrained burnt orange emphasis. Flat schematic, generous margins, large bold sans serif Korean labels exactly as supplied only, no extra text, no logo, no title, no small print, no chart numbers, no decoration. Clear physical geometry and correct directions. Conceptual illustration, not experimental results.",
+  "markdown": "![접촉면의 법선을 중심으로 마찰 원뿔 안쪽에 있는 힘이 미끄럼 없이 전달될 수 있다.](./contact-cone.webp)"
+}

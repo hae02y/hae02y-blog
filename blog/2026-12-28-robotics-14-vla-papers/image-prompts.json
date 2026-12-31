@@ -1,0 +1,11 @@
+{
+  "created": "2026-12-31",
+  "method": "image_gen",
+  "slug": "robotics-14-vla-papers",
+  "heading": "## 교차 구현체 데이터: 같은 행동 벡터, 다른 움직임",
+  "file": "action-frames.webp",
+  "alt": "같은 +x 명령도 기준 좌표계가 돌아가면 실제 이동 방향이 달라진다.",
+  "before": "모델은 이 차이를 관측에서 추론해야 한다. 카메라 시점과 ",
+  "prompt": "대상 제목(이미지에 인쇄하지 말 것): ## 교차 구현체 데이터: 같은 행동 벡터, 다른 움직임. 핵심 메시지: 같은 +x 명령도 기준 좌표계가 돌아가면 실제 이동 방향이 달라진다. Two top-down identical views of a robot gripper on a square table with a single orange arrow originating at gripper in each. Left arrow points horizontally right and is labeled “+x”. Right arrow points vertically up and is labeled “+x”. Only other labels below: “기준 A” and “기준 B”. No axis triads. Landscape 3:2 editorial engineering textbook illustration, carefully designed for mobile at 335px. Clean warm white background, precise thin charcoal and blue slate lines with restrained burnt orange emphasis. Flat schematic, generous margins, large bold sans serif Korean labels exactly as supplied only, no extra text, no logo, no title, no small print, no chart numbers, no decoration. Clear physical geometry and correct directions. Conceptual illustration, not experimental results.",
+  "markdown": "![같은 +x 명령도 기준 좌표계가 돌아가면 실제 이동 방향이 달라진다.](./action-frames.webp)"
+}

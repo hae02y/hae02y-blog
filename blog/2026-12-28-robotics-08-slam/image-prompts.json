@@ -1,0 +1,11 @@
+{
+  "created": "2026-12-31",
+  "method": "image_gen",
+  "slug": "robotics-08-slam",
+  "heading": "### 틀린 루프 클로저는 어디서 오나",
+  "file": "corridor-aliasing.webp",
+  "alt": "서로 다른 두 복도의 문과 벽 배치가 비슷하면 로봇이 이미 방문한 곳으로 오인할 수 있다.",
+  "before": "사무실 복도의 똑같은 문, 주차장의 똑같은 기둥 배열, 창",
+  "prompt": "대상 제목(이미지에 인쇄하지 말 것): ## 루프 클로저와 데이터 연관: 한 번의 실수가 지도를 찢는다. 핵심 메시지: 서로 다른 두 복도의 문과 벽 배치가 비슷하면 로봇이 이미 방문한 곳으로 오인할 수 있다. Two side by side nearly identical first-person robot camera views down an office corridor, matching doors and lamps at corresponding positions, slight difference in distant end wall and one orange object. Labels “복도 A” and “복도 B”. No arrows. Landscape 3:2 editorial engineering textbook illustration, carefully designed for mobile at 335px. Clean warm white background, precise thin charcoal and blue slate lines with restrained burnt orange emphasis. Flat schematic, generous margins, large bold sans serif Korean labels exactly as supplied only, no extra text, no logo, no title, no small print, no chart numbers, no decoration. Clear physical geometry and correct directions. Conceptual illustration, not experimental results.",
+  "markdown": "![서로 다른 두 복도의 문과 벽 배치가 비슷하면 로봇이 이미 방문한 곳으로 오인할 수 있다.](./corridor-aliasing.webp)"
+}

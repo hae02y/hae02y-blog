@@ -1,0 +1,11 @@
+{
+  "created": "2026-12-31",
+  "method": "image_gen",
+  "slug": "robot-imitation-learning",
+  "heading": "### 장난감 트랙에서 재현하기",
+  "file": "track-departure.webp",
+  "alt": "트랙 중심선에서 벗어나면 시연에서 드물게 본 상태에서도 복귀 방향을 결정해야 한다.",
+  "before": "실험 조건은 다음과 같다.",
+  "prompt": "대상 제목(이미지에 인쇄하지 말 것): ## 한 번 벗어나면 돌아오는 법을 모른다. 핵심 메시지: 트랙 중심선에서 벗어나면 시연에서 드물게 본 상태에서도 복귀 방향을 결정해야 한다. Overhead view of a winding light gray road, dashed dark centerline, several small dark dots directly on centerline indicating training positions. One small orange wheeled robot off center on shoulder. Large labels “시연 경로” pointing to centerline and “이탈 상태” pointing to robot. No plotted data. Landscape 3:2 editorial engineering textbook illustration, carefully designed for mobile at 335px. Clean warm white background, precise thin charcoal and blue slate lines with restrained burnt orange emphasis. Flat schematic, generous margins, large bold sans serif Korean labels exactly as supplied only, no extra text, no logo, no title, no small print, no chart numbers, no decoration. Clear physical geometry and correct directions. Conceptual illustration, not experimental results.",
+  "markdown": "![트랙 중심선에서 벗어나면 시연에서 드물게 본 상태에서도 복귀 방향을 결정해야 한다.](./track-departure.webp)"
+}

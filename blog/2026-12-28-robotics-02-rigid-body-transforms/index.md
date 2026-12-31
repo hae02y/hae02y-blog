@@ -81,6 +81,10 @@ $$
 R(\psi, \theta, \phi) = R_z(\psi)\, R_y(\theta)\, R_x(\phi)
 $$
 
+![기체의 앞뒤 축을 중심으로 돌면 롤, 좌우 축은 피치, 위아래 축은 요다.](./aircraft-axes.webp)
+
+*그림 출처 · [Flight dynamics with text ortho](https://commons.wikimedia.org/wiki/File:Flight_dynamics_with_text_ortho.svg) · Aashmango4793 · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · 흰 배경 및 WebP 변환*
+
 문제는 "오일러각"이라는 말이 하나의 정의가 아니라는 점이다. 축 순서만 해도 ZYX, ZYZ, XYZ 등 12가지가 있고, 각 회전을 고정된 세계 축에 대해 하는지(외재적, extrinsic) 매번 돌아간 몸체 축에 대해 하는지(내재적, intrinsic)에 따라 또 갈린다. 외재적 XYZ와 내재적 ZYX가 같은 행렬을 만드는 것처럼 이름이 다른데 같은 것도 있다. SciPy의 `Rotation.from_euler`는 대문자 축 이름(`"ZYX"`)을 내재적, 소문자(`"zyx"`)를 외재적으로 해석한다. 각도 세 개를 주고받는 인터페이스라면 순서와 내재·외재 여부를 반드시 함께 적어야 한다.
 
 ### 각속도와의 관계에서 특이점이 보인다

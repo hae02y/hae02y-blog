@@ -1,0 +1,15 @@
+{
+  "created": "2026-12-31",
+  "method": "licensed-source",
+  "slug": "robotics-07-state-estimation",
+  "heading": "### 갱신 단계 유도",
+  "file": "kalman-update.webp",
+  "alt": "이전 추정값을 운동 모델로 예측하고 새 측정으로 갱신한 결과를 다음 시점에 다시 쓴다.",
+  "before": "스칼라로 쓰면 직관이 더 분명하다. $$H = 1$$이면 ",
+  "source": "https://commons.wikimedia.org/wiki/File:Basic_concept_of_Kalman_filtering.svg",
+  "author": "Petteri Aimonen",
+  "license": "CC0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "conversion": "White background, WebP",
+  "markdown": "![이전 추정값을 운동 모델로 예측하고 새 측정으로 갱신한 결과를 다음 시점에 다시 쓴다.](./kalman-update.webp)\n\n*그림 출처 · [Basic concept of Kalman filtering](https://commons.wikimedia.org/wiki/File:Basic_concept_of_Kalman_filtering.svg) · Petteri Aimonen · [CC0](https://creativecommons.org/publicdomain/zero/1.0/) · 흰 배경 및 WebP 변환*"
+}

@@ -25,6 +25,10 @@ tags: [Robotics, Kinematics, Forward Kinematics, Denavit-Hartenberg, Product of 
 | 나선 관절 (helical) | H | 1 | 각도 $$\theta$$ | 회전과 병진이 피치 $$h$$로 묶임 | 볼 스크류 |
 | 원통·구면·유니버설 | C, S, U | 2~3 | 여러 개 | 1자유도 관절의 조합으로 모델링 | 손목, 수동 링크 |
 
+![직선 관절은 가이드에 따라 한 축으로 미끄러지며 이동 거리가 관절 변수가 된다.](./prismatic-joint.webp)
+
+*그림 출처 · [Prismatic joint](https://commons.wikimedia.org/wiki/File:Prismatic_joint.svg) · Jamesontai at English Wikipedia · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · 흰 배경 및 WebP 변환*
+
 R, P, H를 묶어 하위 쌍(lower pair)이라 부른다. 두 몸체가 점이나 선이 아니라 면으로 닿는 관절이라는 뜻이다. 기구학 모델에서는 2~3자유도 관절도 길이 0인 가상 링크를 끼워 R과 P의 연속으로 쪼갠다. 그래서 순기구학 공식은 R과 P 두 종류만 다룰 수 있으면 충분하다.
 
 링크와 관절이 갈림길 없이 한 줄로 이어진 구조를 직렬 사슬(serial chain) 또는 열린 기구학 사슬이라 한다. 바닥에 고정된 링크를 0번, 손끝 쪽을 $$n$$번이라 번호 붙이면 관절 $$i$$는 링크 $$i-1$$과 링크 $$i$$를 잇는다. 관절 변수를 모은 벡터 $$\theta = (\theta_1, \dots, \theta_n)$$이 로봇의 구성(configuration)이고, 순기구학은 다음 사상을 계산하는 일이다.

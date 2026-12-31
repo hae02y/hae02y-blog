@@ -146,6 +146,8 @@ $$
 
 로봇 조작에서 `pickup(cup)`의 전제조건은 `clear(cup)`만이 아니다. 손이 닿는 파지 자세가 있어야 하고, 팔이 그 자세까지 충돌 없이 가야 한다. Garrett et al.의 TAMP 서베이는 이 문제의 구조를 다음 문장으로 정리한다.
 
+![컵 위가 비어 있어도 그리퍼가 접근하는 경로를 다른 물체가 막을 수 있다.](./blocked-approach.webp)
+
 ![TAMP 서베이 1장, 계획을 혼합 이산-연속 탐색으로 보는 문장 발췌](./paper-tamp-hybrid-search.png)
 
 <small>원문: Garrett et al., "Integrated Task and Motion Planning", arXiv:2010.01083v1, 1 Introduction. 라이선스: arXiv 기본 라이선스(인용 목적 발췌). 번역은 필자.</small>

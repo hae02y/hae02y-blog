@@ -1,0 +1,15 @@
+{
+  "created": "2026-12-31",
+  "method": "licensed-source",
+  "slug": "robotics-01-what-is-a-robot",
+  "heading": "### 강체 하나의 자유도",
+  "file": "revolute-joint.webp",
+  "alt": "회전 관절은 점선으로 표시한 한 축 둘레로만 회전하므로 자유도가 하나다.",
+  "before": "| 관절 | 기호 | 허용 자유도 f | 예시 |",
+  "source": "https://commons.wikimedia.org/wiki/File:Revolute_joint.svg",
+  "author": "Jamesontai",
+  "license": "PD",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "conversion": "White background, WebP",
+  "markdown": "![회전 관절은 점선으로 표시한 한 축 둘레로만 회전하므로 자유도가 하나다.](./revolute-joint.webp)\n\n*그림 출처 · [Revolute joint](https://commons.wikimedia.org/wiki/File:Revolute_joint.svg) · Jamesontai · [Public domain](https://creativecommons.org/publicdomain/mark/1.0/) · 흰 배경 및 WebP 변환*"
+}

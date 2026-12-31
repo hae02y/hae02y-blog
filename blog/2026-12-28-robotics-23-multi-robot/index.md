@@ -179,6 +179,8 @@ flowchart LR
 
 > 번역: "정점 충돌. $$\pi_i$$와 $$\pi_j$$ 사이의 정점 충돌(vertex conflict)은 두 계획에 따라 에이전트들이 같은 시각에 같은 정점을 점유하도록 계획되었을 때, 그리고 그때에만 발생한다."
 
+![두 로봇이 같은 시간에 같은 칸으로 이동하면 정점 충돌이 일어난다.](./vertex-conflict.webp)
+
 ![MAPF 논문의 맞바꾸기 충돌 정의 발췌](./paper-mapf-swapping.png)
 
 <small>원문: Stern et al., arXiv:1906.08291, 2.1절 충돌 정의. 라이선스: arXiv 기본 라이선스(인용 목적 발췌). 번역은 필자.</small>

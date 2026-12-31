@@ -1,0 +1,11 @@
+{
+  "created": "2026-12-31",
+  "method": "image_gen",
+  "slug": "robotics-22-safe-robotics",
+  "heading": "### 최소 개입",
+  "file": "command-projection.webp",
+  "alt": "안전 제약을 벗어난 명령을 허용 영역에서 가장 가까운 점으로 옮기는 단일 선형 제약의 예다.",
+  "before": "식으로는 다음 QP가 된다.",
+  "prompt": "대상 제목(이미지에 인쇄하지 말 것): ## CBF-QP 안전 필터. 핵심 메시지: 안전 제약을 벗어난 명령을 허용 영역에서 가장 가까운 점으로 옮기는 단일 선형 제약의 예다. Minimal geometric illustration in control input space. A single vertical dark line divides the canvas exactly in half. Left side filled pale slate blue labeled “허용 영역”, right white. One solid orange dot exactly on boundary labeled “수정 명령” below. One solid dark dot on right half same height labeled “원래 명령” below. Exactly one straight horizontal arrow from right point LEFTWARD to orange point. No axes. Landscape 3:2 editorial engineering textbook illustration, carefully designed for mobile at 335px. Clean warm white background, precise thin charcoal and blue slate lines with restrained burnt orange emphasis. Flat schematic, generous margins, large bold sans serif Korean labels exactly as supplied only, no extra text, no logo, no title, no small print, no chart numbers, no decoration. Clear physical geometry and correct directions. Conceptual illustration, not experimental results.",
+  "markdown": "![안전 제약을 벗어난 명령을 허용 영역에서 가장 가까운 점으로 옮기는 단일 선형 제약의 예다.](./command-projection.webp)"
+}

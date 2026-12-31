@@ -181,6 +181,10 @@ $$
 \end{aligned}
 $$
 
+![수평 힘을 받는 카트가 움직이면 경첩에 연결된 막대의 기울기도 변한다.](./cart-pole.webp)
+
+*그림 출처 · [Cart-pendulum](https://commons.wikimedia.org/wiki/File:Cart-pendulum.svg) · Krishnavedala · [CC0](https://creativecommons.org/publicdomain/zero/1.0/) · 흰 배경 및 WebP 변환*
+
 $$\theta = 0$$, $$\dot\theta = 0$$, $$u = 0$$ 근처에서 $$\sin\theta \approx \theta$$, $$\cos\theta \approx 1$$로 두고 2차 이상 항을 버리면 선형 모델이 된다.
 
 $$

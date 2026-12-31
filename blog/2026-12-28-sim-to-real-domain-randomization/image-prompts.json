@@ -1,0 +1,11 @@
+{
+  "created": "2026-12-31",
+  "method": "image_gen",
+  "slug": "sim-to-real-domain-randomization",
+  "heading": "## 시뮬레이터와 실물 사이의 틈",
+  "file": "actuator-lag.webp",
+  "alt": "명령이 전달되는 동안 실제 관절이 목표 각도에 뒤처지는 지연의 예다.",
+  "before": "이 네 가지는 서로 섞인다. 지연이 있으면 같은 제어 이득",
+  "prompt": "대상 제목(이미지에 인쇄하지 말 것): ## 시뮬레이터와 실물 사이의 틈. 핵심 메시지: 명령이 전달되는 동안 실제 관절이 목표 각도에 뒤처지는 지연의 예다. One joint pivot at bottom center with two straight lever positions from same pivot. Solid slate lever tilted toward upper left, dotted orange ghost lever tilted toward upper right. One short curved arrow from left toward right above pivot, indicating motion. Only labels “현재 각도” above left and “목표 각도” above right. No numbers. Landscape 3:2 editorial engineering textbook illustration, carefully designed for mobile at 335px. Clean warm white background, precise thin charcoal and blue slate lines with restrained burnt orange emphasis. Flat schematic, generous margins, large bold sans serif Korean labels exactly as supplied only, no extra text, no logo, no title, no small print, no chart numbers, no decoration. Clear physical geometry and correct directions. Conceptual illustration, not experimental results.",
+  "markdown": "![명령이 전달되는 동안 실제 관절이 목표 각도에 뒤처지는 지연의 예다.](./actuator-lag.webp)"
+}

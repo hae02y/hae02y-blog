@@ -1,0 +1,11 @@
+{
+  "created": "2026-12-31",
+  "method": "image_gen",
+  "slug": "robotics-21-world-models",
+  "heading": "### 두 종류의 불확실성",
+  "file": "model-disagreement.webp",
+  "alt": "같은 상태와 행동을 입력해도 여러 모델이 서로 다른 다음 위치를 예측할 수 있다.",
+  "before": "인식적 불확실성을 재는 대표적인 두 방법이 이 장의 두 논",
+  "prompt": "대상 제목(이미지에 인쇄하지 말 것): ## 동역학 모델을 학습한다는 것. 핵심 메시지: 같은 상태와 행동을 입력해도 여러 모델이 서로 다른 다음 위치를 예측할 수 있다. Top view of a wheeled robot on left. From one common start at robot front, exactly three curved thin paths radiate toward three separate orange dots on right, diverging like fan. Above left “현재 위치”, above right “모델별 예측”. No chart axes, no extra markings. Landscape 3:2 editorial engineering textbook illustration, carefully designed for mobile at 335px. Clean warm white background, precise thin charcoal and blue slate lines with restrained burnt orange emphasis. Flat schematic, generous margins, large bold sans serif Korean labels exactly as supplied only, no extra text, no logo, no title, no small print, no chart numbers, no decoration. Clear physical geometry and correct directions. Conceptual illustration, not experimental results.",
+  "markdown": "![같은 상태와 행동을 입력해도 여러 모델이 서로 다른 다음 위치를 예측할 수 있다.](./model-disagreement.webp)"
+}

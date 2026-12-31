@@ -75,6 +75,8 @@ def expert_track(obs: np.ndarray) -> float:
     return float(np.clip(w, -OMEGA_MAX, OMEGA_MAX))
 ```
 
+![트랙 중심선에서 벗어나면 시연에서 드물게 본 상태에서도 복귀 방향을 결정해야 한다.](./track-departure.webp)
+
 실험 조건은 다음과 같다.
 
 1. 전문가가 잡음이 거의 없는 상태(조향 잡음 표준편차 0.02)로 200스텝짜리 시연 20개, 총 4,000개 라벨을 만든다.

@@ -1,0 +1,12 @@
+{
+  "created": "2026-12-31",
+  "method": "image_gen",
+  "slug": "robotics-13-sim-to-real-papers",
+  "heading": "### 원문에 적힌 무작위화 항목과 범위",
+  "file": "visual-randomization.webp",
+  "alt": "물체의 위치는 고정하고 배경과 조명을 바꿔 같은 장면을 서로 다른 모습으로 만든다.",
+  "before": "모델은 VGG-16을 변형한 구조다. 표준 VGG 합성곱 ",
+  "prompt": "대상 제목(이미지에 인쇄하지 말 것): ## Tobin 2017: 실물을 또 하나의 변형으로 보이게 만든다. 핵심 메시지: 물체의 위치는 고정하고 배경과 조명을 바꿔 같은 장면을 서로 다른 모습으로 만든다. Three vertically divided adjacent views of the very same still life from the same elevated angle. A small orange cube left and blue cylinder right centered on a tabletop. Only change lighting direction and surface material from light wood to dark slate to white checker pattern. No arrows, no text or labels. Landscape 3:2 editorial engineering textbook illustration, carefully designed for mobile at 335px. Clean warm white background, precise thin charcoal and blue slate lines with restrained burnt orange emphasis. Flat schematic, generous margins, large bold sans serif Korean labels exactly as supplied only, no extra text, no logo, no title, no small print, no chart numbers, no decoration. Clear physical geometry and correct directions. Conceptual illustration, not experimental results.",
+  "crop": "1536x755+0+253",
+  "markdown": "![물체의 위치는 고정하고 배경과 조명을 바꿔 같은 장면을 서로 다른 모습으로 만든다.](./visual-randomization.webp)"
+}

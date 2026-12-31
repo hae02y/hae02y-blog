@@ -208,6 +208,10 @@ $$
 
 괄호 안의 $$y_k = z_k - H\bar{x}_k$$를 혁신(innovation)이라 한다. 예측이 측정을 얼마나 못 맞혔는가이다. 칼만 이득은 그 놀라움을 상태 공간으로 얼마나 반영할지 정하는 비율이다.
 
+![이전 추정값을 운동 모델로 예측하고 새 측정으로 갱신한 결과를 다음 시점에 다시 쓴다.](./kalman-update.webp)
+
+*그림 출처 · [Basic concept of Kalman filtering](https://commons.wikimedia.org/wiki/File:Basic_concept_of_Kalman_filtering.svg) · Petteri Aimonen · [CC0](https://creativecommons.org/publicdomain/zero/1.0/) · 흰 배경 및 WebP 변환*
+
 스칼라로 쓰면 직관이 더 분명하다. $$H = 1$$이면 $$K = \bar{\sigma}^2 / (\bar{\sigma}^2 + r^2)$$이다. 예측이 불확실할수록 $$K$$는 1에 가까워져 측정을 믿고, 측정이 불확실할수록 0에 가까워져 예측을 믿는다. 사후 분산 $$\sigma^2 = \bar{\sigma}^2 r^2/(\bar{\sigma}^2 + r^2)$$은 두 분산 어느 쪽보다도 작다. 두 정보를 합치면 각자보다 확실해진다.
 
 ### 1D 예제: 측정만 쓸 때와 비교

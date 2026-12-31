@@ -1,0 +1,11 @@
+{
+  "created": "2026-12-31",
+  "method": "image_gen",
+  "slug": "robotics-11-reinforcement-learning",
+  "heading": "### 이 장의 실험 과제를 MDP로 적으면",
+  "file": "point-mass.webp",
+  "alt": "원점을 향해 가는 점 질량은 속도와 반대 방향으로 가속해 속력을 줄일 수 있다.",
+  "before": "| MDP 요소 | 이 장의 점 질량 | 네 발 보행 로봇",
+  "prompt": "대상 제목(이미지에 인쇄하지 말 것): ## 문제를 MDP로 적기. 핵심 메시지: 원점을 향해 가는 점 질량은 속도와 반대 방향으로 가속해 속력을 줄일 수 있다. One horizontal thin charcoal line. On left a solid dark ball and on right an orange target ring marked “원점”. From ball draw rightward blue arrow above horizontal line with label “속도”, and leftward orange arrow below horizontal line with label “가속도”. The arrows must point in opposite directions. Minimal physics diagram. Landscape 3:2 editorial engineering textbook illustration, carefully designed for mobile at 335px. Clean warm white background, precise thin charcoal and blue slate lines with restrained burnt orange emphasis. Flat schematic, generous margins, large bold sans serif Korean labels exactly as supplied only, no extra text, no logo, no title, no small print, no chart numbers, no decoration. Clear physical geometry and correct directions. Conceptual illustration, not experimental results.",
+  "markdown": "![원점을 향해 가는 점 질량은 속도와 반대 방향으로 가속해 속력을 줄일 수 있다.](./point-mass.webp)"
+}

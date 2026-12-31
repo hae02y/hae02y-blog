@@ -1,0 +1,15 @@
+{
+  "created": "2026-12-31",
+  "method": "licensed-source",
+  "slug": "robotics-20-mobile-navigation",
+  "heading": "### 차동 구동 기구학",
+  "file": "differential-drive.webp",
+  "alt": "두 바퀴의 속도가 다르면 로봇은 바퀴 축의 연장선 위에 있는 순간 회전 중심을 기준으로 돈다.",
+  "before": "자세 $$q = (x, y, \\theta)$$의 시간 변화",
+  "source": "https://commons.wikimedia.org/wiki/File:Differential_Drive_Kinematics_of_a_Wheeled_Mobile_Robot.svg",
+  "author": "Mr.Doctor.No",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "conversion": "White background, WebP",
+  "markdown": "![두 바퀴의 속도가 다르면 로봇은 바퀴 축의 연장선 위에 있는 순간 회전 중심을 기준으로 돈다.](./differential-drive.webp)\n\n*그림 출처 · [Differential Drive Kinematics of a Wheeled Mobile Robot](https://commons.wikimedia.org/wiki/File:Differential_Drive_Kinematics_of_a_Wheeled_Mobile_Robot.svg) · Mr.Doctor.No · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · 흰 배경 및 WebP 변환*"
+}

@@ -1,0 +1,11 @@
+{
+  "created": "2026-12-31",
+  "method": "image_gen",
+  "slug": "robotics-19-whole-body-control",
+  "heading": "## 팔에서 몸 전체로: 무엇이 달라지나",
+  "file": "robot-bases.webp",
+  "alt": "바닥에 고정된 팔과 달리 휴머노이드는 발과 지면의 접촉을 통해 몸을 지탱한다.",
+  "before": "| 항목 | 고정 기저 팔 (5·6장) | 부유 기저 휴머",
+  "prompt": "대상 제목(이미지에 인쇄하지 말 것): ## 팔에서 몸 전체로: 무엇이 달라지나. 핵심 메시지: 바닥에 고정된 팔과 달리 휴머노이드는 발과 지면의 접촉을 통해 몸을 지탱한다. Side by side on same horizontal ground. Left a six axis industrial robot arm on bolted plinth. Right an anatomically plausible biped humanoid robot with slightly bent knees and both feet flat. Highlight only contact surfaces at base and beneath both soles in orange. Labels “고정 기저” left and “부유 기저” right. No arrows. Landscape 3:2 editorial engineering textbook illustration, carefully designed for mobile at 335px. Clean warm white background, precise thin charcoal and blue slate lines with restrained burnt orange emphasis. Flat schematic, generous margins, large bold sans serif Korean labels exactly as supplied only, no extra text, no logo, no title, no small print, no chart numbers, no decoration. Clear physical geometry and correct directions. Conceptual illustration, not experimental results.",
+  "markdown": "![바닥에 고정된 팔과 달리 휴머노이드는 발과 지면의 접촉을 통해 몸을 지탱한다.](./robot-bases.webp)"
+}

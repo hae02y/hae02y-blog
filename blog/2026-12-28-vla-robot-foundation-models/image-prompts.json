@@ -1,0 +1,11 @@
+{
+  "created": "2026-12-31",
+  "method": "image_gen",
+  "slug": "vla-robot-foundation-models",
+  "heading": "## 카메라 한 장과 문장 하나가 관절 명령이 되기까지",
+  "file": "cup-transfer.webp",
+  "alt": "빨간 컵을 접시로 옮기라는 지시를 수행하려면 컵에 접근해 잡고 접시까지 이동해야 한다.",
+  "before": "앞쪽 절반은 이미 익숙한 비전-언어 모델(VLM)과 같다.",
+  "prompt": "대상 제목(이미지에 인쇄하지 말 것): ## 카메라 한 장과 문장 하나가 관절 명령이 되기까지. 핵심 메시지: 빨간 컵을 접시로 옮기라는 지시를 수행하려면 컵에 접근해 잡고 접시까지 이동해야 한다. Two matched side-by-side tabletop scenes with white robotic gripper descending vertically. Left gripper open over red mug at left with white plate on its right. Right gripper holding same red mug just above white plate to right. Clear silhouettes. Labels “접근” and “이동” only, no arrows. Landscape 3:2 editorial engineering textbook illustration, carefully designed for mobile at 335px. Clean warm white background, precise thin charcoal and blue slate lines with restrained burnt orange emphasis. Flat schematic, generous margins, large bold sans serif Korean labels exactly as supplied only, no extra text, no logo, no title, no small print, no chart numbers, no decoration. Clear physical geometry and correct directions. Conceptual illustration, not experimental results.",
+  "markdown": "![빨간 컵을 접시로 옮기라는 지시를 수행하려면 컵에 접근해 잡고 접시까지 이동해야 한다.](./cup-transfer.webp)"
+}

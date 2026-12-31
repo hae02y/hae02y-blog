@@ -1,0 +1,15 @@
+{
+  "created": "2026-12-31",
+  "method": "licensed-source",
+  "slug": "robotics-02-rigid-body-transforms",
+  "heading": "### 세 번 돌려서 만든다",
+  "file": "aircraft-axes.webp",
+  "alt": "기체의 앞뒤 축을 중심으로 돌면 롤, 좌우 축은 피치, 위아래 축은 요다.",
+  "before": "문제는 \"오일러각\"이라는 말이 하나의 정의가 아니라는 점이",
+  "source": "https://commons.wikimedia.org/wiki/File:Flight_dynamics_with_text_ortho.svg",
+  "author": "Aashmango4793",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "conversion": "White background, WebP",
+  "markdown": "![기체의 앞뒤 축을 중심으로 돌면 롤, 좌우 축은 피치, 위아래 축은 요다.](./aircraft-axes.webp)\n\n*그림 출처 · [Flight dynamics with text ortho](https://commons.wikimedia.org/wiki/File:Flight_dynamics_with_text_ortho.svg) · Aashmango4793 · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · 흰 배경 및 WebP 변환*"
+}

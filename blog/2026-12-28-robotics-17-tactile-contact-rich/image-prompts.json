@@ -1,0 +1,11 @@
+{
+  "created": "2026-12-31",
+  "method": "image_gen",
+  "slug": "robotics-17-tactile-contact-rich",
+  "heading": "### 모따기와 순응",
+  "file": "chamfer.webp",
+  "alt": "구멍 입구의 모서리를 비스듬히 깎으면 핀이 들어갈 수 있는 입구가 넓어진다.",
+  "before": "경사면이 수평과 이루는 각을 $$\\alpha$$, 마찰각을",
+  "prompt": "대상 제목(이미지에 인쇄하지 말 것): ## 페그 인 홀: 접촉 조작의 고전 문제. 핵심 메시지: 구멍 입구의 모서리를 비스듬히 깎으면 핀이 들어갈 수 있는 입구가 넓어진다. Cross-section comparison, geometry only. Two dark grey solid blocks side by side, each with a deep U-shaped rectangular slot cut from top. Left has square sharp corners at slot mouth, right has matching 45-degree chamfers on both sides of mouth creating a funnel entrance wider at top, same slot width below. Both chamfers highlighted orange. NO pegs or other objects. Only labels left “직각 입구” right “모따기”. Landscape 3:2 editorial engineering textbook illustration, carefully designed for mobile at 335px. Clean warm white background, precise thin charcoal and blue slate lines with restrained burnt orange emphasis. Flat schematic, generous margins, large bold sans serif Korean labels exactly as supplied only, no extra text, no logo, no title, no small print, no chart numbers, no decoration. Clear physical geometry and correct directions. Conceptual illustration, not experimental results.",
+  "markdown": "![구멍 입구의 모서리를 비스듬히 깎으면 핀이 들어갈 수 있는 입구가 넓어진다.](./chamfer.webp)"
+}

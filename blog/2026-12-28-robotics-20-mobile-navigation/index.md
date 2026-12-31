@@ -24,6 +24,10 @@ $$
 
 두 바퀴가 같은 속도로 돌면 직진하고, 반대 방향으로 같은 속도로 돌면 제자리에서 회전한다. 이 역관계를 풀면 상위 계층이 내린 속도 명령 $$(v, \omega)$$을 바퀴 명령으로 바꿀 수 있다. ROS에서 `cmd_vel`이라는 이름으로 흐르는 메시지가 바로 이 $$(v, \omega)$$이고, 바퀴 단위로 바꾸는 일은 모터 드라이버 쪽 노드가 맡는다.
 
+![두 바퀴의 속도가 다르면 로봇은 바퀴 축의 연장선 위에 있는 순간 회전 중심을 기준으로 돈다.](./differential-drive.webp)
+
+*그림 출처 · [Differential Drive Kinematics of a Wheeled Mobile Robot](https://commons.wikimedia.org/wiki/File:Differential_Drive_Kinematics_of_a_Wheeled_Mobile_Robot.svg) · Mr.Doctor.No · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · 흰 배경 및 WebP 변환*
+
 자세 $$q = (x, y, \theta)$$의 시간 변화는 흔히 유니사이클(unicycle) 모델로 쓴다.
 
 $$

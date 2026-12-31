@@ -108,6 +108,8 @@ $$u$$는 전문가의 복구 능력이다. 논문 각주는 전문가 정책이 
 
 알고리즘 3.1은 개요 글에서 옮겼다. $$\pi_i = \beta_i\pi^* + (1-\beta_i)\hat\pi_i$$로 궤적을 모으고, 방문 상태에 전문가 라벨을 붙여 누적한 뒤 전체 데이터로 다음 정책을 학습한다. 논문은 이것을 지금까지 본 모든 손실에서 사후 최선의 정책을 고르는 Follow-The-Leader 온라인 학습으로 해석하고, 그 해석에서 정리 3.2를 얻는다.
 
+![DAgger는 학습 중 방문한 상태에 전문가 행동을 붙여 기존 데이터에 더한다.](./dagger-labels.webp)
+
 ![DAgger 논문 정리 3.2 발췌](./paper-dagger-thm.png)
 
 <small>원문: Ross, Gordon, Bagnell, "A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning", arXiv:1011.0686 (AISTATS 2011), 3절. 라이선스: arXiv 기본 라이선스(인용 목적 발췌).</small>

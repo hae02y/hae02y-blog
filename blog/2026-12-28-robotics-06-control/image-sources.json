@@ -1,0 +1,15 @@
+{
+  "created": "2026-12-31",
+  "method": "licensed-source",
+  "slug": "robotics-06-control",
+  "heading": "### 피드백이 하는 일",
+  "file": "pid-loop.webp",
+  "alt": "목표와 출력의 차이를 비례·적분·미분 항으로 나눠 계산한 뒤 세 항을 합쳐 제어 입력을 만든다.",
+  "before": "이론은 여기까지가 쉽다. 하지만 이 식을 그대로 코드로 옮",
+  "source": "https://commons.wikimedia.org/wiki/File:PID_en.svg",
+  "author": "Arturo Urquizo",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "conversion": "White background, WebP",
+  "markdown": "![목표와 출력의 차이를 비례·적분·미분 항으로 나눠 계산한 뒤 세 항을 합쳐 제어 입력을 만든다.](./pid-loop.webp)\n\n*그림 출처 · [PID en](https://commons.wikimedia.org/wiki/File:PID_en.svg) · Arturo Urquizo · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · 흰 배경 및 WebP 변환*"
+}

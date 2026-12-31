@@ -1,0 +1,11 @@
+{
+  "created": "2026-12-31",
+  "method": "image_gen",
+  "slug": "robotics-24-llm-task-planning",
+  "heading": "### 원문: 왜 혼합 탐색인가",
+  "file": "blocked-approach.webp",
+  "alt": "컵 위가 비어 있어도 그리퍼가 접근하는 경로를 다른 물체가 막을 수 있다.",
+  "before": "![TAMP 서베이 1장, 계획을 혼합 이산-연속 탐색으로",
+  "prompt": "대상 제목(이미지에 인쇄하지 말 것): ## TAMP: 기호와 기하가 만나는 곳. 핵심 메시지: 컵 위가 비어 있어도 그리퍼가 접근하는 경로를 다른 물체가 막을 수 있다. Side view on white tabletop: open parallel jaw robot gripper reaching horizontally from left toward small orange cup on right; tall solid slate rectangular obstacle sits BETWEEN gripper and cup, visibly blocking horizontal approach. Clear space above cup. Labels “그리퍼” above gripper, “장애물” above block, “컵” above cup. No arrows. Landscape 3:2 editorial engineering textbook illustration, carefully designed for mobile at 335px. Clean warm white background, precise thin charcoal and blue slate lines with restrained burnt orange emphasis. Flat schematic, generous margins, large bold sans serif Korean labels exactly as supplied only, no extra text, no logo, no title, no small print, no chart numbers, no decoration. Clear physical geometry and correct directions. Conceptual illustration, not experimental results.",
+  "markdown": "![컵 위가 비어 있어도 그리퍼가 접근하는 경로를 다른 물체가 막을 수 있다.](./blocked-approach.webp)"
+}

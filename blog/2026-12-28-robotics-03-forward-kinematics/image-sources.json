@@ -1,0 +1,15 @@
+{
+  "created": "2026-12-31",
+  "method": "licensed-source",
+  "slug": "robotics-03-forward-kinematics",
+  "heading": "## 링크, 관절, 그리고 사슬",
+  "file": "prismatic-joint.webp",
+  "alt": "직선 관절은 가이드에 따라 한 축으로 미끄러지며 이동 거리가 관절 변수가 된다.",
+  "before": "R, P, H를 묶어 하위 쌍(lower pair)이라 부",
+  "source": "https://commons.wikimedia.org/wiki/File:Prismatic_joint.svg",
+  "author": "Jamesontai at English Wikipedia",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "conversion": "White background, WebP",
+  "markdown": "![직선 관절은 가이드에 따라 한 축으로 미끄러지며 이동 거리가 관절 변수가 된다.](./prismatic-joint.webp)\n\n*그림 출처 · [Prismatic joint](https://commons.wikimedia.org/wiki/File:Prismatic_joint.svg) · Jamesontai at English Wikipedia · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · 흰 배경 및 WebP 변환*"
+}

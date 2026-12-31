@@ -1,0 +1,11 @@
+{
+  "created": "2026-12-31",
+  "method": "image_gen",
+  "slug": "robotics-12-imitation-learning-papers",
+  "heading": "### 알고리즘과 핵심 정리",
+  "file": "dagger-labels.webp",
+  "alt": "DAgger는 학습 중 방문한 상태에 전문가 행동을 붙여 기존 데이터에 더한다.",
+  "before": "![DAgger 논문 정리 3.2 발췌",
+  "prompt": "대상 제목(이미지에 인쇄하지 말 것): ## DAgger: 모방 학습을 no-regret 온라인 학습으로. 핵심 메시지: DAgger는 학습 중 방문한 상태에 전문가 행동을 붙여 기존 데이터에 더한다. Three large icons in one row connected left to right by exactly two rightward arrows. Robot on curved path labeled “방문 상태”, expert hand indicating orange direction labeled “전문가 행동”, stack of records with plus sign labeled “데이터 누적”. No other text. Landscape 3:2 editorial engineering textbook illustration, carefully designed for mobile at 335px. Clean warm white background, precise thin charcoal and blue slate lines with restrained burnt orange emphasis. Flat schematic, generous margins, large bold sans serif Korean labels exactly as supplied only, no extra text, no logo, no title, no small print, no chart numbers, no decoration. Clear physical geometry and correct directions. Conceptual illustration, not experimental results.",
+  "markdown": "![DAgger는 학습 중 방문한 상태에 전문가 행동을 붙여 기존 데이터에 더한다.](./dagger-labels.webp)"
+}
