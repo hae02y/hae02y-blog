@@ -1,53 +1,42 @@
 'use client';
 
 import { useState } from 'react';
-import { BookOpen, Star } from 'lucide-react';
+import { Star } from 'lucide-react';
 import Link from 'next/link';
-import { cn } from '@/lib/utils';
+import BookCover from './BookCover';
 import type { BookMeta } from '@/lib/books';
 
 interface BooksViewProps {
   books: BookMeta[];
 }
 
-
-function Cover({ book }: { book: BookMeta }) {
-  const [failed, setFailed] = useState(false);
-  return book.cover && !failed ? (
-    <img onError={() => setFailed(true)} src={book.cover} alt={`${book.title} 표지`} loading="lazy" className="h-full w-full object-cover" />
-  ) : (
-    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#efe4d6] to-[#d9c6b0] p-3 text-center text-xs font-medium leading-snug text-black/60 break-keep dark:from-white/10 dark:to-white/[0.04] dark:text-white/60 md:text-sm">
-      {book.title}
-    </div>
-  );
-}
-
 function GridTile({ book }: { book: BookMeta }) {
   return (
-    <Link href={book.href} className="group relative block aspect-[3/4] overflow-hidden bg-black/5 dark:bg-white/5">
-      <Cover book={book} />
-      {book.status === 'reading' && (
-        <span className="absolute right-1.5 top-1.5 rounded-full bg-black/55 p-1 text-white backdrop-blur" title="읽는 중">
-          <BookOpen className="h-3 w-3 md:h-3.5 md:w-3.5" aria-hidden />
-          <span className="sr-only">읽는 중</span>
-        </span>
-      )}
-      <span className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-black/55 p-3 text-center text-white opacity-0 transition duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
-        <span className="line-clamp-2 text-xs font-semibold leading-snug break-keep md:text-sm">{book.title}</span>
+    <Link href={book.href} className="shelf-tile">
+      <div className="shelf-mat">
+        <BookCover cover={book.cover} title={book.title} />
+      </div>
+      <span className="shelf-title">{book.title}</span>
+      <div className="shelf-caption">
+        {book.status === 'reading' ? (
+          <span className="shelf-reading">읽는 중</span>
+        ) : book.date ? (
+          <time dateTime={book.date}>{book.date.replaceAll('-', '. ')}</time>
+        ) : <span>완독</span>}
         {book.rating ? (
-          <span className="inline-flex items-center gap-1 text-xs font-semibold md:text-sm">
-            <Star className="h-3.5 w-3.5 fill-current" aria-hidden />
-            {Math.round(book.rating)}
+          <span className="shelf-score">
+            <Star size={13} fill="currentColor" aria-hidden />
+            <span className="sr-only">별점 </span>{Math.round(book.rating)}
           </span>
         ) : null}
-      </span>
+      </div>
     </Link>
   );
 }
 
 function Grid({ books }: { books: BookMeta[] }) {
   return (
-    <div className="-mx-4 grid grid-cols-3 gap-[2px] md:mx-0 md:gap-1">
+    <div className="shelf-grid">
       {books.map(book => (
         <GridTile key={book.slug} book={book} />
       ))}
@@ -86,16 +75,14 @@ export default function BooksView({ books }: BooksViewProps) {
 
   return (
     <div>
-      <h1 className="sr-only">서재</h1>
-
       {books.length === 0 ? (
-        <p className="py-20 text-center text-sm text-black/45 dark:text-white/45">아직 기록한 책이 없습니다.</p>
+        <p className="py-20 text-center text-sm text-[var(--sub)]">아직 기록한 책이 없습니다.</p>
       ) : (
         <>
           <div
             role="tablist"
             aria-label="서재 보기"
-            className="flex justify-center gap-4 border-t border-black/10 dark:border-white/15 md:gap-16"
+            className="shelf-tabs"
           >
             {tabs.map((item, index) => {
               const active = item.key === tab;
@@ -117,15 +104,9 @@ export default function BooksView({ books }: BooksViewProps) {
                   }}
                   aria-selected={active}
                   onClick={() => setTab(item.key)}
-                  className={cn(
-                    '-mt-px border-t py-3 text-xs font-semibold tracking-[0.12em] transition',
-                    active
-                      ? 'border-black text-black dark:border-white dark:text-white'
-                      : 'border-transparent text-black/40 hover:text-black/70 dark:text-white/40 dark:hover:text-white/70',
-                  )}
                 >
                   {item.label}
-                  {item.count != null && <span className="ml-1.5 font-normal opacity-60">{item.count}</span>}
+                  {item.count != null && <span className="ml-1 font-normal">{item.count}</span>}
                 </button>
               );
             })}
@@ -133,7 +114,7 @@ export default function BooksView({ books }: BooksViewProps) {
 
           <div id="shelf-panel" role="tabpanel" aria-labelledby={`shelf-${tab}`} tabIndex={0}>
             {tab === 'stats' && (
-              <section className="mx-auto max-w-xl py-8" aria-label="독서 통계">
+              <section className="shelf-stats mx-auto max-w-xl py-8" aria-label="독서 통계">
                 <dl className="grid grid-cols-3 divide-x divide-current/20 text-center">
                   {[['완독', finished.length + '권'], ['읽는 중', reading.length + '권'], ['평균 별점', average(finished)]].map(([label, value]) => (
                     <div key={label}>
@@ -147,8 +128,8 @@ export default function BooksView({ books }: BooksViewProps) {
                 {years.map(group => (
                   <div key={group.year} className="mt-5 grid grid-cols-[4rem_1fr_3rem_3rem] items-center gap-2 text-sm tabular-nums">
                     <span>{group.year === '미분류' ? '날짜 없음' : group.year}</span>
-                    <div aria-hidden className="h-2 bg-black/10 dark:bg-white/10">
-                      <div className="h-full bg-current" style={{ width: `${100 * group.books.length / maximum}%` }} />
+                    <div aria-hidden className="h-2 bg-[var(--rule)]">
+                      <div className="h-full bg-[var(--mark)]" style={{ width: `${100 * group.books.length / maximum}%` }} />
                     </div>
                     <span className="text-right">{group.books.length}권</span>
                     <span className="text-right"><span className="sr-only">평균 별점 </span>★ {average(group.books)}</span>
@@ -165,11 +146,11 @@ export default function BooksView({ books }: BooksViewProps) {
               (reading.length > 0 ? (
                 <Grid books={reading} />
               ) : (
-                <p className="py-16 text-center text-sm text-black/45 dark:text-white/45">지금 읽는 책이 없습니다.</p>
+                <p className="py-16 text-center text-sm text-[var(--sub)]">지금 읽는 책이 없습니다.</p>
               ))}
 
             {tab === 'year' && (
-              <div className="space-y-10 pt-4 md:space-y-14 md:pt-6">
+              <div className="space-y-10 md:space-y-14">
                 {years.map(group => {
                   const finished = group.books;
                   return (
@@ -177,12 +158,12 @@ export default function BooksView({ books }: BooksViewProps) {
                       <div className="mb-3 flex items-baseline gap-3 md:mb-4">
                         <h2
                           id={`books-${group.year}`}
-                          className="m-0 text-2xl font-semibold tracking-[-0.04em] text-black dark:text-white md:text-3xl"
+                          className="shelf-year"
                         >
                           {group.year}
                         </h2>
-                        <span className="font-mono text-xs text-black/40 dark:text-white/40">{finished.length}권</span>
-                        <span className="h-px flex-1 bg-black/10 dark:bg-white/15" />
+                        <span className="text-sm text-[var(--sub)]">{finished.length}권</span>
+                        <span className="h-px flex-1 bg-[var(--rule)]" />
                       </div>
                       <Grid books={finished} />
                     </section>

@@ -1,9 +1,9 @@
-import { ArrowRight, ArrowUpRight, BookOpen } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 import SiteFooter from '@/components/SiteFooter';
 import type { InsightPostMeta } from '@/lib/docs';
 import type { getEssayPage } from '@/lib/posts';
-import './essay.css';
+import EssayTabs from './EssayTabs';
 
 interface ArchiveProps {
   archive: Awaited<ReturnType<typeof getEssayPage>>;
@@ -24,14 +24,7 @@ export default function EssayArchive({ archive, current }: ArchiveProps) {
   return (
     <div className="essay-paper">
       <main className="essay-edition">
-        <header className="essay-mast">
-          <h1>Essays<span>.</span></h1>
-          <p>생각과 책, 여행을 오래 기억하기 위한 기록.</p>
-          <nav aria-label="에세이와 서재">
-            <Link href="/Insight/" aria-current="page">에세이</Link>
-            <Link href="/Insight/books/"><BookOpen size={16} aria-hidden />서재</Link>
-          </nav>
-        </header>
+        <EssayTabs active="essay" />
 
         {lead && (
           <article>

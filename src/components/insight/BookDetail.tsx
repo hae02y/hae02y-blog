@@ -1,108 +1,58 @@
 import Link from 'next/link';
+import SiteFooter from '@/components/SiteFooter';
 import { siteConfig } from '@/config/site';
 import type { BookDetail as BookDetailType } from '@/lib/books';
 import { MarkdownRenderer } from '@/lib/markdown-renderer';
-import SiteFooter from '@/components/SiteFooter';
+import BookCover from './BookCover';
+import './essay.css';
+import './shelf.css';
 
-interface BookDetailProps {
-  book: BookDetailType;
-}
-
-function ProfileLine() {
-  return (
-    <>
-      <span className="h-8 w-8 shrink-0 overflow-hidden rounded-full border border-black/10 dark:border-white/15">
-        <img src={siteConfig.profile.image} alt="" className="h-full w-full object-cover" />
-      </span>
-      <Link href="/Insight/books/" className="text-sm font-semibold text-black dark:text-white">
-        hae02y
-      </Link>
-      <span className="text-sm text-black/40 dark:text-white/40">· 서재</span>
-    </>
-  );
-}
-
-function formatDate(date?: string): string | undefined {
-  if (!date) return undefined;
-  return date.replaceAll('-', '.');
-}
-
-export default function BookDetail({ book }: BookDetailProps) {
+export default function BookDetail({ book }: { book: BookDetailType }) {
   const content = book.content.trim();
   const rounded = book.rating ? Math.round(book.rating) : 0;
 
   return (
-    <div className="relative mx-auto min-h-screen px-4 pt-7 md:pt-14">
-      <main className="mx-auto w-full max-w-[935px]">
-        <article className="-mx-4 overflow-clip border-y border-black/10 bg-white dark:border-white/15 dark:bg-white/[0.02] md:mx-0 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,400px)] md:rounded-lg md:border">
-          <div className="flex items-center gap-3 border-b border-black/10 px-4 py-3 dark:border-white/15 md:hidden">
-            <ProfileLine />
+    <div className="essay-paper shelf">
+      <main className="essay-edition">
+        <header className="shelf-heading">
+          <Link className="essay-home" href="/Insight/books/" aria-label="서재 목록">Books<span>.</span></Link>
+        </header>
+        <article className="shelf-entry">
+          <div className="shelf-mat">
+            <BookCover cover={book.cover} title={book.title} detail />
           </div>
-          <div className="relative aspect-[4/5] bg-black/[0.04] dark:bg-white/[0.04] md:aspect-auto md:min-h-[520px]">
-            {book.cover ? (
-              <img src={book.cover} alt={`${book.title} 표지`} className="absolute inset-0 h-full w-full object-contain md:sticky md:bottom-auto md:top-16 md:max-h-[min(80vh,680px)] md:p-8" />
-            ) : (
-              <div className="absolute inset-0 flex items-center justify-center p-6 text-center text-lg font-medium text-black/45 break-keep dark:text-white/45">
-                {book.title}
+          <div className="shelf-note">
+            <div className="shelf-byline">
+              <Link href="/Insight/books/">
+                <img src={siteConfig.profile.image} alt="" width={30} height={30} />
+                hae02y
+              </Link>
+              {book.status === 'reading' ? (
+                <span className="shelf-reading">읽는 중</span>
+              ) : book.date ? (
+                <time dateTime={book.date}>{book.date.replaceAll('-', '. ')}</time>
+              ) : <span>완독</span>}
+            </div>
+            <h1>{book.title}</h1>
+            {book.author && <p className="shelf-author">{book.author}</p>}
+            {rounded > 0 && (
+              <p className="shelf-stars" aria-label={`별점 ${rounded}점`}>
+                {'★'.repeat(rounded)}
+                <span className="opacity-25">{'★'.repeat(Math.max(0, 5 - rounded))}</span>
+              </p>
+            )}
+            {book.description && book.description.trim() !== content && (
+              <p className="shelf-intro">{book.description}</p>
+            )}
+            {content && (
+              <div className="brunch-content">
+                <MarkdownRenderer content={book.content} assetBasePath={book.assetBasePath} />
               </div>
             )}
-          </div>
-
-          <div className="flex min-w-0 flex-col md:border-l md:border-black/10 md:dark:border-white/15">
-            <div className="hidden items-center gap-3 border-b border-black/10 px-4 py-3 dark:border-white/15 md:flex">
-              <ProfileLine />
-            </div>
-
-            <div className="flex min-w-0 flex-1 flex-col px-4 py-4 [overflow-wrap:anywhere]">
-              <div className="flex items-center gap-2">
-                {book.status === 'reading' ? (
-                  <span className="rounded-full bg-emerald-600/90 px-2 py-0.5 text-[10px] font-medium text-white">읽는 중</span>
-                ) : book.date ? (
-                  <span className="font-mono text-xs text-black/45 dark:text-white/45">{formatDate(book.date)}</span>
-                ) : null}
-              </div>
-              <h1 className="mb-0 mt-2 text-2xl font-semibold leading-tight tracking-[-0.04em] text-black break-keep dark:text-white">
-                {book.title}
-              </h1>
-              {book.author && <p className="mt-1.5 text-sm text-black/55 dark:text-white/55">{book.author}</p>}
-              {rounded > 0 && (
-                <p className="mt-3 font-mono text-lg tracking-[0.1em] text-amber-500 dark:text-amber-300" aria-label={`별점 ${rounded}점`}>
-                  {'★'.repeat(rounded)}
-                  <span className="opacity-25">{'★'.repeat(Math.max(0, 5 - rounded))}</span>
-                </p>
-              )}
-              {book.description && book.description.trim() !== content && (
-                <p className="mt-4 text-sm leading-6 text-black/80 break-keep dark:text-white/80">
-                  <span className="mr-1.5 font-semibold text-black dark:text-white">hae02y</span>
-                  {book.description}
-                </p>
-              )}
-
-              {content && (
-                <div className="brunch-content mt-4 w-full p-0 text-base leading-7 [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
-                  <MarkdownRenderer content={book.content} assetBasePath={book.assetBasePath} />
-                </div>
-              )}
-
-              <div className="mt-auto flex items-center gap-3 pt-6">
-                {book.link && (
-                  <a
-                    href={book.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center rounded-lg bg-black px-4 py-2 text-sm font-semibold text-white transition hover:opacity-85 dark:bg-white dark:text-black"
-                  >
-                    원문 보기 ↗
-                  </a>
-                )}
-                <Link
-                  href="/Insight/books/"
-                  className="inline-flex items-center rounded-lg bg-black/[0.06] px-4 py-2 text-sm font-semibold text-black transition hover:bg-black/10 dark:bg-white/10 dark:text-white dark:hover:bg-white/15"
-                >
-                  서재로
-                </Link>
-              </div>
-            </div>
+            <footer>
+              <Link href="/Insight/books/">서재로</Link>
+              {book.link && <a href={book.link} target="_blank" rel="noopener noreferrer">원문 보기 ↗</a>}
+            </footer>
           </div>
         </article>
       </main>

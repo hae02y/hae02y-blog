@@ -4,6 +4,7 @@ import EssayTabs from '@/components/insight/EssayTabs';
 import { createPageMetadata } from '@/lib/seo';
 import SiteFooter from '@/components/SiteFooter';
 import type { Metadata } from 'next';
+import '@/components/insight/shelf.css';
 
 export const metadata: Metadata = createPageMetadata({
   title: '서재',
@@ -19,14 +20,14 @@ export default async function BooksPage() {
   const books = await getAllBooks();
 
   return (
-    <div className="relative mx-auto min-h-screen px-4 pt-7 md:pt-14">
-      <main className="mx-auto w-full max-w-[935px]">
+    <div className="essay-paper shelf">
+      <main className="essay-edition">
         <EssayTabs active="books" />
 
         <BooksView books={books} />
 
         <div className="mt-12 text-center">
-          <a href="/Insight/books/admin" className="font-mono text-[11px] uppercase tracking-[0.2em] text-black/30 transition hover:text-black/60 dark:text-white/30 dark:hover:text-white/60">
+          <a href="/Insight/books/admin" className="shelf-admin">
             ✎ 기록 추가 · 관리
           </a>
         </div>
