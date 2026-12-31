@@ -1,9 +1,11 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { ImagePlus } from 'lucide-react';
 import { prepareArticleImage } from '@/lib/article-image';
 
 interface ImageUploadFieldProps {
+  thumbnail?: boolean;
   name: string;
   label: string;
   defaultValue?: string;
@@ -13,7 +15,7 @@ interface ImageUploadFieldProps {
   onBusyChange?: (busy: boolean) => void;
 }
 
-export default function ImageUploadField({ name, label, defaultValue, placeholder, prepareFile, onUploaded, onBusyChange }: ImageUploadFieldProps) {
+export default function ImageUploadField({ thumbnail, name, label, defaultValue, placeholder, prepareFile, onUploaded, onBusyChange }: ImageUploadFieldProps) {
   const [url, setUrl] = useState(defaultValue ?? '');
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
@@ -43,6 +45,21 @@ export default function ImageUploadField({ name, label, defaultValue, placeholde
       onBusyChange?.(false);
       if (fileRef.current) fileRef.current.value = '';
     }
+  }
+
+  if (thumbnail) {
+    return (
+      <div className="ink-thumbnail">
+        <button type="button" disabled={uploading} onClick={() => fileRef.current?.click()}>
+          {url ? <img src={url} alt="썸네일" /> : <ImagePlus size={42} strokeWidth={1.4} />}
+          <span>{uploading ? '처리 중…' : url ? '썸네일 변경' : '썸네일 업로드'}</span>
+        </button>
+        <input ref={fileRef} type="file" accept="image/*" hidden onChange={e => handleFile(e.target.files?.[0])} />
+        <input name={name} value={url} aria-label={label} placeholder={placeholder} readOnly={uploading}
+          onChange={e => setUrl(e.target.value)} />
+        {error && <span role="alert">{error}</span>}
+      </div>
+    );
   }
 
   return (

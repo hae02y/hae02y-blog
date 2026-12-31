@@ -17,13 +17,5 @@ export default async function EditPostPage({ params, searchParams }: { params: {
   const series = type === 'blog' ? await getSeriesCatalog() : [];
   const action = updatePostAction.bind(null, type, slug);
 
-  return (
-    <div className="mx-auto min-h-screen max-w-[720px] px-4 pt-10 md:pt-16">
-      <h1 className="text-2xl font-semibold tracking-[-0.03em] text-black dark:text-white md:text-3xl">글 수정</h1>
-      <p className="mt-2 truncate text-sm text-black/45 dark:text-white/45">{post.title}</p>
-      <div className="mt-7">
-        <PostForm action={action} type={type} defaults={post} submitLabel="수정 저장" series={series} error={searchParams.error} />
-      </div>
-    </div>
-  );
+  return <PostForm action={action} type={type} defaults={post} submitLabel="수정 저장" series={series} error={searchParams.error} />;
 }

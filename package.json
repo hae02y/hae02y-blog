@@ -9,10 +9,16 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
     "@fontsource-variable/caveat": "^6.0.0",
     "@fontsource-variable/jetbrains-mono": "^6.0.0",
     "@giscus/react": "^3.1.0",
     "@headlessui/react": "^2.2.0",
+    "@lezer/highlight": "^1.2.5",
     "@mdx-js/react": "^3.0.0",
     "@next/mdx": "^16.2.7",
     "@radix-ui/react-accordion": "^1.2.3",

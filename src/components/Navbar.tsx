@@ -34,6 +34,7 @@ export default function Navbar() {
   }, [pathname]);
 
   // Hide navbar on full-screen portfolio and app routes — AFTER all hooks.
+  if (/^\/admin\/posts\/(new|edit)(\/|$)/.test(pathname)) return null;
   if (pathname.startsWith('/about') || pathname.startsWith('/me') || pathname.startsWith('/en/about') || pathname === '/apps' || pathname === '/apps/') return null;
 
   return (

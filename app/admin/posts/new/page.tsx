@@ -10,14 +10,6 @@ export default async function NewPostPage({ searchParams }: { searchParams: { ty
   if (!isAdmin()) redirect('/admin/login');
   const type = searchParams?.type === 'essay' ? 'essay' : 'blog';
   const series = type === 'blog' ? await getSeriesCatalog() : [];
-  const label = type === 'essay' ? '에세이' : '기술 글';
 
-  return (
-    <div className="mx-auto min-h-screen max-w-[720px] px-4 pt-10 md:pt-16">
-      <h1 className="text-2xl font-semibold tracking-[-0.03em] text-black dark:text-white md:text-3xl">새 {label}</h1>
-      <div className="mt-7">
-        <PostForm action={createPostAction} type={type} submitLabel="발행" series={series} error={searchParams.error} isNew />
-      </div>
-    </div>
-  );
+  return <PostForm action={createPostAction} type={type} submitLabel="출간하기" series={series} error={searchParams.error} isNew />;
 }

@@ -57,6 +57,7 @@ export function usePostDraft(key: string, base: string) {
     const saved = Date.now();
     if (write(JSON.stringify({ saved, base, values: snapshot(ref.current) }))) {
       setStatus('이 브라우저에 임시저장됨 · ' + new Date(saved).toLocaleTimeString('ko-KR'));
+      return true;
     }
   }
 
