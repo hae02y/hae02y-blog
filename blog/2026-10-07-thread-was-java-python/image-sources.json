@@ -1,0 +1,15 @@
+{
+  "created": "2026-12-31",
+  "method": "licensed-source",
+  "slug": "thread-was-java-python",
+  "heading": "## 먼저 동시성과 병렬성을 분리한다",
+  "file": "concurrency-parallelism.webp",
+  "alt": "위는 두 코어가 동시에 일하는 병렬 실행이고, 아래는 한 코어가 작업을 번갈아 진행하는 동시 실행의 예다.",
+  "source": "https://commons.wikimedia.org/wiki/File:Parallelism_vs_concurrency.png",
+  "author": "Azarboon",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "conversion": "WebP, white background, maximum width 1600px",
+  "before": "다음 두 요청을",
+  "markdown": "![위는 두 코어가 동시에 일하는 병렬 실행이고, 아래는 한 코어가 작업을 번갈아 진행하는 동시 실행의 예다.](./concurrency-parallelism.webp)\n\n*그림 출처 · [Parallelism vs concurrency](https://commons.wikimedia.org/wiki/File:Parallelism_vs_concurrency.png) · Azarboon · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · WebP 변환 및 흰 배경 적용*"
+}

@@ -23,6 +23,10 @@ WAS(Web Application Server)를 기준으로 보면 하나의 HTTP 요청은 대�
 - **동시성(concurrency)**: 여러 작업을 번갈아 진행하며 전체 대기 시간을 겹치는 것
 - **병렬성(parallelism)**: 여러 CPU 코어에서 작업을 실제로 동시에 실행하는 것
 
+![위는 두 코어가 동시에 일하는 병렬 실행이고, 아래는 한 코어가 작업을 번갈아 진행하는 동시 실행의 예다.](./concurrency-parallelism.webp)
+
+*그림 출처 · [Parallelism vs concurrency](https://commons.wikimedia.org/wiki/File:Parallelism_vs_concurrency.png) · Azarboon · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · WebP 변환 및 흰 배경 적용*
+
 다음 두 요청을 생각해보자.
 
 ```text

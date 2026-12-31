@@ -1,0 +1,15 @@
+{
+  "created": "2026-12-31",
+  "method": "licensed-source",
+  "slug": "cdn-infrastructure-development-backend-frontend",
+  "heading": "## CDN이 실제 요청에서 하는 일",
+  "file": "edge-distribution.webp",
+  "alt": "원본 서버에서 여러 엣지로 콘텐츠가 퍼진다. 캐시가 적중하면 사용자에게 가까운 엣지가 직접 응답한다.",
+  "source": "https://commons.wikimedia.org/wiki/File:Content_Distribution_Network_diagram.svg",
+  "author": "Avelludo",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "conversion": "WebP, white background, maximum width 1600px",
+  "before": "브라우저가 `https://www.example.com/assets/app.8f31c.js`",
+  "markdown": "![원본 서버에서 여러 엣지로 콘텐츠가 퍼진다. 캐시가 적중하면 사용자에게 가까운 엣지가 직접 응답한다.](./edge-distribution.webp)\n\n*그림 출처 · [Content Distribution Network diagram](https://commons.wikimedia.org/wiki/File:Content_Distribution_Network_diagram.svg) · Avelludo · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · WebP 변환 및 흰 배경 적용*"
+}

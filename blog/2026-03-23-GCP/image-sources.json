@@ -1,0 +1,15 @@
+{
+  "created": "2026-12-31",
+  "method": "licensed-source",
+  "slug": "gcp",
+  "heading": "### GCP 계층 구조",
+  "file": "resource-hierarchy.webp",
+  "alt": "조직 아래 폴더와 프로젝트가 갈라지고 프로젝트마다 VM과 스토리지 같은 리소스가 속한다.",
+  "source": "https://docs.cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy",
+  "author": "Google Cloud",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "conversion": "WebP, white background, maximum width 1600px",
+  "before": "**Organization**",
+  "markdown": "![조직 아래 폴더와 프로젝트가 갈라지고 프로젝트마다 VM과 스토리지 같은 리소스가 속한다.](./resource-hierarchy.webp)\n\n*그림 출처 · [Google Cloud resource hierarchy](https://docs.cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy) · Google Cloud · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · WebP 변환 및 흰 배경 적용*"
+}

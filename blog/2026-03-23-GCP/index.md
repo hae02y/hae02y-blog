@@ -21,6 +21,10 @@ Organization
             └─ Resource
 ```
 
+![조직 아래 폴더와 프로젝트가 갈라지고 프로젝트마다 VM과 스토리지 같은 리소스가 속한다.](./resource-hierarchy.webp)
+
+*그림 출처 · [Google Cloud resource hierarchy](https://docs.cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy) · Google Cloud · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · WebP 변환 및 흰 배경 적용*
+
 **Organization**
 - 조직의 최상위 단위. 하나의 도메인을 기반으로 생성
 - 도메인 소유권을 증명하면 GCP Console에 조직이 생성된다

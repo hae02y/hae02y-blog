@@ -61,6 +61,10 @@ CA는 Certificate Authority, 인증기관이다. 보통 최종 서버 인증서 
        └─ example.com 서버 인증서
 ```
 
+![빨간 화살표는 인증서에 서명하는 방향이다. 클라이언트는 서버 인증서에서 출발해 신뢰하는 루트까지 검증 경로를 확인한다.](./certificate-chain.webp)
+
+*그림 출처 · [Digital certificates chain of trust](https://commons.wikimedia.org/wiki/File:Digital_certificates_chain_of_trust.png) · Wikisosh · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · WebP 변환 및 흰 배경 적용*
+
 서버가 “이 루트를 믿으세요”라고 보내는 것만으로 신뢰가 만들어지지 않는다. 클라이언트의 신뢰 저장소에 이미 들어 있는 신뢰 기준까지 검증 경로가 연결되어야 한다. 브라우저, 운영체제, 컨테이너, 런타임이 사용하는 신뢰 저장소는 다를 수 있다. 그래서 브라우저에서는 되는데 오래된 컨테이너의 클라이언트에서는 실패할 수 있다. 인증서 구조와 검증 경로의 기초는 [X.509 인증서 프로파일](https://datatracker.ietf.org/doc/html/rfc5280)에 정의되어 있다.
 
 ### 이름 확인은 IP 확인과 다르다

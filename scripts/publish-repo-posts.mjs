@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
 import pg from 'pg';
+import { publishIllustrations } from './publish-illustrations.mjs';
 
 const directories = [
   '2026-12-28-robotics-15-camera-3d-perception',
@@ -299,6 +300,7 @@ if (!process.env.DATABASE_URL) {
         throw error;
       }
     }
+    await publishIllustrations(client);
   } finally {
     await client.end();
   }

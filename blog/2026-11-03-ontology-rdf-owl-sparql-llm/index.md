@@ -40,6 +40,10 @@ flowchart LR
 
 ## 1. 작은 그래프를 Turtle로 만든다
 
+![왼쪽 주어가 paymentRunbook, 화살표가 runbookOf, 오른쪽 목적어가 paymentApi다. 런북이 어느 서비스에 속하는지 한 문장으로 표현한다.](./rdf-triple.webp)
+
+*그림 출처 · [RDF Triple Scheme](https://commons.wikimedia.org/wiki/File:RDF_Triple_Scheme.png) · Florian Thiery · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · WebP 변환 및 흰 배경 적용*
+
 아래를 `ontology.ttl`로 저장한다. `https://example.org/ops#`는 예제용 네임스페이스이고, `RUNBOOK-001`도 실제 운영 문서 번호가 아니다.
 
 ```turtle

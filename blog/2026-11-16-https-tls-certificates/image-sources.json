@@ -1,0 +1,15 @@
+{
+  "created": "2026-12-31",
+  "method": "licensed-source",
+  "slug": "https-tls-certificates",
+  "heading": "## 2. 인증서는 비밀번호가 아니라, 이름과 공개키를 묶은 문서다",
+  "file": "certificate-chain.webp",
+  "alt": "빨간 화살표는 인증서에 서명하는 방향이다. 클라이언트는 서버 인증서에서 출발해 신뢰하는 루트까지 검증 경로를 확인한다.",
+  "source": "https://commons.wikimedia.org/wiki/File:Digital_certificates_chain_of_trust.png",
+  "author": "Wikisosh",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "conversion": "WebP, white background, maximum width 1600px",
+  "before": "서버가 “이 루트를",
+  "markdown": "![빨간 화살표는 인증서에 서명하는 방향이다. 클라이언트는 서버 인증서에서 출발해 신뢰하는 루트까지 검증 경로를 확인한다.](./certificate-chain.webp)\n\n*그림 출처 · [Digital certificates chain of trust](https://commons.wikimedia.org/wiki/File:Digital_certificates_chain_of_trust.png) · Wikisosh · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · WebP 변환 및 흰 배경 적용*"
+}

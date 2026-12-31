@@ -149,6 +149,8 @@ Maven의 장점은 프로젝트를 처음 보는 사람도 실행 단계와 디�
 
 Gradle에서는 `compileJava`, `test`, `jar`, `build` 같은 task가 있고 task 사이의 의존 관계로 실행 그래프가 만들어진다. 필요한 task만 실행하고, 입력이 바뀌지 않은 작업은 결과를 재사용할 수 있다.
 
+![Java 프로젝트에서 jar와 test는 컴파일 결과를 함께 사용한다. 화살표는 선행 관계를 나타내며 중간 작업은 생략했다.](./build-branches.webp)
+
 Kotlin DSL을 사용한 최소 예시는 다음과 같다.
 
 ```kotlin

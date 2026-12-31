@@ -22,6 +22,10 @@ CDN(Content Delivery Network)은 정적 파일을 여러 지역에 복사해두�
 
 ## CDN이 실제 요청에서 하는 일
 
+![원본 서버에서 여러 엣지로 콘텐츠가 퍼진다. 캐시가 적중하면 사용자에게 가까운 엣지가 직접 응답한다.](./edge-distribution.webp)
+
+*그림 출처 · [Content Distribution Network diagram](https://commons.wikimedia.org/wiki/File:Content_Distribution_Network_diagram.svg) · Avelludo · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · WebP 변환 및 흰 배경 적용*
+
 브라우저가 `https://www.example.com/assets/app.8f31c.js`를 요청한다고 하자. DNS가 CDN의 엣지 주소를 반환하면 요청은 가장 가까운 엣지에서 먼저 처리된다. 엣지에 같은 캐시 키의 신선한 객체가 있으면 원본 서버에 가지 않고 바로 응답한다. 없거나 만료되었으면 CDN이 원본으로 요청을 보내고, 응답을 저장한 뒤 사용자에게 돌려준다.
 
 ```mermaid

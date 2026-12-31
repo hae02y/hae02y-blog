@@ -250,6 +250,8 @@ hermes tools
 | Messaging Gateway | 채널 응답 | 승인 없는 외부 발송 |
 | MCP | 사내 DB·GitHub·문서 연결 | 토큰 범위와 데이터 경계 |
 
+![문서 검토에 필요한 읽기만 허용하고 명령 실행과 외부 전송은 꺼 둔 권한 설계 예시다.](./tool-permissions.webp)
+
 처음에는 File Operations와 읽기 전용 검색만 켜고, 실제 작업이 필요할 때 터미널을 추가하는 방식이 안전하다. Hermes 문서의 Blank Slate setup은 도구·스킬·MCP·gateway를 기본 비활성화하고 필요한 것만 선택하도록 한다. 팀 서버나 고객 데이터에 접근하는 환경에서는 이 방식이 출발점이 되어야 한다.
 
 ## Terminal backend와 sandbox
