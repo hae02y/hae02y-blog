@@ -28,18 +28,19 @@ function formatDate(date?: string): string | undefined {
 }
 
 export default function BookDetail({ book }: BookDetailProps) {
+  const content = book.content.trim();
   const rounded = book.rating ? Math.round(book.rating) : 0;
 
   return (
     <div className="relative mx-auto min-h-screen px-4 pt-7 md:pt-14">
       <main className="mx-auto w-full max-w-[935px]">
-        <header className="-mx-4 overflow-hidden border-y border-black/10 bg-white dark:border-white/15 dark:bg-white/[0.02] md:mx-0 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,400px)] md:rounded-lg md:border">
+        <article className="-mx-4 overflow-clip border-y border-black/10 bg-white dark:border-white/15 dark:bg-white/[0.02] md:mx-0 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,400px)] md:rounded-lg md:border">
           <div className="flex items-center gap-3 border-b border-black/10 px-4 py-3 dark:border-white/15 md:hidden">
             <ProfileLine />
           </div>
           <div className="relative aspect-[4/5] bg-black/[0.04] dark:bg-white/[0.04] md:aspect-auto md:min-h-[520px]">
             {book.cover ? (
-              <img src={book.cover} alt={`${book.title} 표지`} className="absolute inset-0 h-full w-full object-contain md:p-8" />
+              <img src={book.cover} alt={`${book.title} 표지`} className="absolute inset-0 h-full w-full object-contain md:sticky md:bottom-auto md:top-16 md:max-h-[min(80vh,680px)] md:p-8" />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center p-6 text-center text-lg font-medium text-black/45 break-keep dark:text-white/45">
                 {book.title}
@@ -47,12 +48,12 @@ export default function BookDetail({ book }: BookDetailProps) {
             )}
           </div>
 
-          <div className="flex flex-col md:border-l md:border-black/10 md:dark:border-white/15">
+          <div className="flex min-w-0 flex-col md:border-l md:border-black/10 md:dark:border-white/15">
             <div className="hidden items-center gap-3 border-b border-black/10 px-4 py-3 dark:border-white/15 md:flex">
               <ProfileLine />
             </div>
 
-            <div className="flex flex-1 flex-col px-4 py-4">
+            <div className="flex min-w-0 flex-1 flex-col px-4 py-4 [overflow-wrap:anywhere]">
               <div className="flex items-center gap-2">
                 {book.status === 'reading' ? (
                   <span className="rounded-full bg-emerald-600/90 px-2 py-0.5 text-[10px] font-medium text-white">읽는 중</span>
@@ -60,7 +61,7 @@ export default function BookDetail({ book }: BookDetailProps) {
                   <span className="font-mono text-xs text-black/45 dark:text-white/45">{formatDate(book.date)}</span>
                 ) : null}
               </div>
-              <h1 className="mt-2 text-2xl font-semibold leading-tight tracking-[-0.04em] text-black break-keep dark:text-white">
+              <h1 className="mb-0 mt-2 text-2xl font-semibold leading-tight tracking-[-0.04em] text-black break-keep dark:text-white">
                 {book.title}
               </h1>
               {book.author && <p className="mt-1.5 text-sm text-black/55 dark:text-white/55">{book.author}</p>}
@@ -70,11 +71,17 @@ export default function BookDetail({ book }: BookDetailProps) {
                   <span className="opacity-25">{'★'.repeat(Math.max(0, 5 - rounded))}</span>
                 </p>
               )}
-              {book.description && (
+              {book.description && book.description.trim() !== content && (
                 <p className="mt-4 text-sm leading-6 text-black/80 break-keep dark:text-white/80">
                   <span className="mr-1.5 font-semibold text-black dark:text-white">hae02y</span>
                   {book.description}
                 </p>
+              )}
+
+              {content && (
+                <div className="brunch-content mt-4 w-full p-0 text-base leading-7 [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+                  <MarkdownRenderer content={book.content} assetBasePath={book.assetBasePath} />
+                </div>
               )}
 
               <div className="mt-auto flex items-center gap-3 pt-6">
@@ -97,24 +104,7 @@ export default function BookDetail({ book }: BookDetailProps) {
               </div>
             </div>
           </div>
-        </header>
-
-        {book.content.trim() && (
-          <article className="brunch-article mx-auto mt-10 max-w-[760px]">
-            <div className="brunch-content">
-              <MarkdownRenderer content={book.content} assetBasePath={book.assetBasePath} />
-            </div>
-          </article>
-        )}
-
-        <footer className="mx-auto mt-10 max-w-[760px]">
-          <Link
-            href="/Insight/books/"
-            className="font-mono text-xs uppercase tracking-[0.2em] text-black/45 transition hover:text-black dark:text-white/45 dark:hover:text-white"
-          >
-            ← 서재로 돌아가기
-          </Link>
-        </footer>
+        </article>
       </main>
       <SiteFooter />
     </div>
