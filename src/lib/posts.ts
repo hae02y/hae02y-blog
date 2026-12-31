@@ -143,6 +143,21 @@ export async function getPaginatedPosts(page: number): Promise<{ posts: BlogPost
 
 // ───────────────────────── Essay (Insight) ─────────────────────────
 
+// Replace only the original placeholder artwork. Custom covers always win.
+const editorialCovers = new Set([
+  '2026-06-04-want-to-do-well',
+  '2026-06-05-recording-less-lonely',
+  '2026-06-06-commute-thoughts',
+  '2026-06-07-slow-growth',
+  '2026-06-09-code-on-anxious-days',
+]);
+
+function essayCover({ slug, heroImage }: PostRow) {
+  return editorialCovers.has(slug) && heroImage === `/Insight/${slug}/cover.svg`
+    ? `/Insight/${slug}/editorial.webp`
+    : heroImage || undefined;
+}
+
 function rowToInsightMeta(row: PostRow): InsightPostMeta {
   const meta: InsightPostMeta = {
     slug: [row.slug],
@@ -153,7 +168,7 @@ function rowToInsightMeta(row: PostRow): InsightPostMeta {
     readingTime: rt(row.content ?? ''),
   };
   if (row.date) meta.date = row.date;
-  if (row.heroImage) meta.heroImage = row.heroImage;
+  meta.heroImage = essayCover(row);
   return meta;
 }
 
@@ -187,15 +202,19 @@ export const getInsightPage = cache(async (key: string): Promise<DocPage | undef
     .limit(1);
   const row = rows[0];
   if (!row) return undefined;
+  // A few early essays used a leading Markdown image as their cover.
+  const content = row.content ?? '';
+  const coverLine = `![cover](${row.heroImage})`;
+  const hasLeadCover = row.heroImage && content.trimStart().split(/\r?\n/, 1)[0] === coverLine;
   const page: DocPage = {
     slug: [row.slug],
     title: row.title,
-    content: row.content ?? '',
+    content: hasLeadCover ? content.trimStart().slice(coverLine.length) : content,
     updatedAt: row.updatedAt.toISOString(),
     authors: row.authors,
     description: row.description || undefined,
     tags: row.tags ?? [],
-    heroImage: row.heroImage || undefined,
+    heroImage: essayCover(row),
   };
   if (row.date) page.date = row.date;
   return page;
