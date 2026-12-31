@@ -158,10 +158,14 @@ function essayCover({ slug, heroImage }: PostRow) {
     : heroImage || undefined;
 }
 
+function essayHref(slug: string) {
+  return `/Insight/${slug.split('/').map(encodeURIComponent).join('/')}/`;
+}
+
 function rowToInsightMeta(row: PostRow): InsightPostMeta {
   const meta: InsightPostMeta = {
     slug: [row.slug],
-    href: `/Insight/${row.slug.split('/').map(encodeURIComponent).join('/')}/`,
+    href: essayHref(row.slug),
     title: row.title,
     description: row.description || '천천히 곱씹어 볼 생각의 기록입니다.',
     tags: row.tags ?? [],
@@ -174,14 +178,25 @@ function rowToInsightMeta(row: PostRow): InsightPostMeta {
 
 const ESSAYS_PER_PAGE = 6;
 
+function essayOrder() {
+  const { date, title, id } = schema.posts;
+  return [sql`nullif(${date}, '') desc nulls last`, title, id] as const;
+}
+
+export async function getEssayLinks() {
+  const { slug, title, type } = schema.posts;
+  const rows = await getDb().select({ slug, title }).from(schema.posts)
+    .where(eq(type, 'essay')).orderBy(...essayOrder());
+  return rows.map(row => ({ ...row, href: essayHref(row.slug) }));
+}
+
 export async function getEssayPage(page: number) {
   // Only the first page includes the featured essay, ahead of the six regular cards.
   const start = (page - 1) * ESSAYS_PER_PAGE;
-  const { type, date, title, id } = schema.posts;
-  const where = eq(type, 'essay');
+  const where = eq(schema.posts.type, 'essay');
   const [rows, [total]] = await Promise.all([
     getDb().select().from(schema.posts).where(where)
-      .orderBy(sql`nullif(${date}, '') desc nulls last`, title, id)
+      .orderBy(...essayOrder())
       .offset(page === 1 ? 0 : start + 1).limit(page === 1 ? ESSAYS_PER_PAGE + 1 : ESSAYS_PER_PAGE),
     getDb().select({ value: count() }).from(schema.posts).where(where),
   ]);

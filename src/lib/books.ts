@@ -58,10 +58,10 @@ function rowToDetail(row: BookRow): BookDetail {
 function compareMeta(a: BookMeta, b: BookMeta): number {
   // Currently-reading books surface first, then finished ones by read date desc.
   if (a.status !== b.status) return a.status === 'reading' ? -1 : 1;
-  if (a.date && b.date) return b.date.localeCompare(a.date);
-  if (a.date) return -1;
-  if (b.date) return 1;
-  return a.title.localeCompare(b.title, 'ko');
+  if (a.date && b.date && a.date !== b.date) return b.date.localeCompare(a.date);
+  if (a.date && !b.date) return -1;
+  if (b.date && !a.date) return 1;
+  return a.title.localeCompare(b.title, 'ko') || a.slug.localeCompare(b.slug, 'ko');
 }
 
 export const getAllBooks = cache(async (): Promise<BookMeta[]> => {

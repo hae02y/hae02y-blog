@@ -5,6 +5,7 @@ import { MarkdownRenderer } from '@/lib/markdown-renderer';
 import ReadingProgress from '@/components/blog/ReadingProgress';
 import { siteConfig } from '@/config/site';
 import SiteFooter from '@/components/SiteFooter';
+import ReadingNav from './ReadingNav';
 import './essay.css';
 
 interface InsightPostContentProps {
@@ -48,6 +49,7 @@ export default function InsightPostContent({ page, readingTime }: InsightPostCon
               {page.tags?.map(tag => <span key={tag}>#{tag}</span>)}
             </div>
           )}
+          <ReadingNav kind="essay" slug={page.slug.join('/')} />
           <div className="brunch-author">
             <img src={siteConfig.author.image} alt={siteConfig.author.name} className="brunch-author-img" />
             <div>

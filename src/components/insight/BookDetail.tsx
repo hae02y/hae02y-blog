@@ -4,6 +4,7 @@ import { siteConfig } from '@/config/site';
 import type { BookDetail as BookDetailType } from '@/lib/books';
 import { MarkdownRenderer } from '@/lib/markdown-renderer';
 import BookCover from './BookCover';
+import ReadingNav from './ReadingNav';
 import './essay.css';
 import './shelf.css';
 
@@ -55,6 +56,7 @@ export default function BookDetail({ book }: { book: BookDetailType }) {
             </footer>
           </div>
         </article>
+        <ReadingNav kind="book" slug={book.slug} />
       </main>
       <SiteFooter />
     </div>
